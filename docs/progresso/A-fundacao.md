@@ -1,8 +1,8 @@
 # Sessao A - Fundacao (feat/fundacao)
 
 ## Estado geral
-- Progresso: 85%
-- Fase atual: Fase 1. T11 concluido. T10 bloqueado pelo limite diario de deployments da Vercel. Falta: T10 (deploy READY e login) e T12 (PR).
+- Progresso: 90%
+- Fase atual: Fase 1. T11 e T12 feitos. T10 em curso: o preview ddaf11d ficou READY mas /login dava 500 (MIDDLEWARE_INVOCATION_FAILED). O projeto Vercel tinha framework=null e Node 26.x; corrigido para nextjs e 22.x. A aguardar novo deployment para confirmar o login.
 
 ## Checklist
 - [x] T1 Documento de progresso (2026-12-17 00:02 WAT)
@@ -14,15 +14,20 @@
 - [x] T7 Definicoes: utilizadores e permissoes com Server Action e chave secreta so no servidor (2026-12-17 00:25 WAT). A validar no deploy
 - [x] T8 Navegacao inferior por papel (2026-12-17 00:25 WAT)
 - [x] T9 Variaveis de ambiente na Vercel (2026-12-17 00:01 WAT)
-- [ ] T10 Deploy e verificacao. BLOQUEADO: ver Bloqueios
+- [ ] T10 Deploy e verificacao. Build READY (ddaf11d); login por confirmar apos correcao das definicoes do projeto
 - [x] T11 Testes de isolamento e dos 3 papeis: 37 verificacoes aprovadas (2026-12-17 00:38 WAT)
-- [ ] T12 Pull request
+- [x] T12 Pull request aberto, sem merge: https://github.com/negomapaangola-svg/gestao-ia/pull/2 (2026-12-17 00:44 WAT)
 
 ## Registo (mais recente primeiro)
-- 2026-12-17 00:40 WAT - get_issues (seguranca) corrido: so avisos 0029 (funcoes security definer executaveis por authenticated). Documento atualizado.
-- 2026-12-17 00:38 WAT - Teste SQL em transacao revertida (4 utilizadores, 2 lojas, SET ROLE authenticated e anon). 37 verificacoes aprovadas. Tabelas confirmadas com 0 linhas depois.
-- 2026-12-17 00:31 WAT - Tentativa de create_deployment recusada pela Vercel (402 api-deployments-free-per-day, limite de 100 por dia, retry em 1 dia).
-- 2026-12-17 00:35 WAT - Correcao do build: tipo explicito do parametro setAll em lib/supabase/server.ts e lib/supabase/middleware.ts (erro TS7006 no deployment dpl_GbpM1ud5Xkg2UVdkdwaiVSPrp7RB). Commit a6cc183.
+- 2026-12-17 00:55 WAT - Este commit regista o estado do T10 e dispara um novo deployment por Git. create_deployment pela API continua a dar 402 (limite diario); os deployments por push/PR funcionam.
+- 2026-12-17 00:50 WAT - Vercel (gestao-ia): update_project framework null -> nextjs e nodeVersion 26.x -> 22.x.
+- 2026-12-17 00:47 WAT - Preview dpl_EFxUfkFGFRsqgjnfpUBCg9kzBZhC (commit ddaf11d) READY. Build sem erros. GET /login devolveu 500 MIDDLEWARE_INVOCATION_FAILED e /manifest.webmanifest devolveu 404; sem logs de runtime. Causa provavel: framework=null no projeto.
+- 2026-12-17 00:44 WAT - PR #2 aberto de feat/fundacao para main, sem merge.
+- 2026-12-17 00:42 WAT - Commit ddaf11d: documento de progresso com resultado do T11.
+- 2026-12-17 00:40 WAT - get_issues (seguranca) corrido: so avisos 0029.
+- 2026-12-17 00:38 WAT - Teste SQL em transacao revertida. 37 verificacoes aprovadas. Tabelas com 0 linhas depois.
+- 2026-12-17 00:31 WAT - create_deployment recusado pela Vercel (402 api-deployments-free-per-day).
+- 2026-12-17 00:35 WAT - Correcao do build: tipo explicito de setAll em lib/supabase/server.ts e lib/supabase/middleware.ts. Commit a6cc183.
 - 2026-12-17 00:25 WAT - Autenticacao, criar loja, utilizadores e navegacao por papel. Commit fbfbde8.
 - 2026-12-17 00:10 WAT - Estrutura Next.js e design system. Commit 4e9ad2c.
 - 2026-12-17 00:02 WAT - Documento de progresso e migracao 0001 guardada. Commit b65c773.
@@ -53,11 +58,14 @@
 - Service worker minimo, sem cache.
 - Registo cria a conta pelo servidor com email ja confirmado (sem email de verificacao), para o dono entrar logo. Risco: qualquer pessoa pode criar conta; so ve a propria loja vazia. Rever com SMTP e confirmacao na Fase 2.
 - Utilizadores criados pelo dono: palavra-passe provisoria definida pelo dono, conta com email confirmado. Ao remover o ultimo vinculo a uma loja, a conta e apagada.
-- A navegacao inferior esta no layout raiz, para as sessoes B e C a terem sem trabalho extra. Cada pagina deve chamar exigirContexto([papeis]) de @/lib/sessao.
+- A navegacao inferior esta no layout raiz. Cada pagina deve chamar exigirContexto([papeis]) de @/lib/sessao.
 - Paginas de /vendas, /mercadorias e /clientes pertencem a B e C; nao foram criadas. /caixa foi criada vazia por ser modulo futuro.
+- Definicoes do projeto Vercel alteradas (fora das tarefas, necessario): framework nextjs e Node 22.x.
 
 ## Bloqueios e riscos
-- BLOQUEIO T10: a Vercel recusa novos deployments (402, limite gratuito de 100 por dia). Os pushes depois de 4e9ad2c nao geraram deployments. O codigo de T5 a T8 nunca foi compilado e o login nao foi testado no browser. Desbloqueia ao fim de cerca de 24 horas ou com plano pago na equipa negomapaangola-svg (decisao do utilizador).
+- T10: login ainda nao confirmado no browser. Se o 500 continuar com o framework corrigido, a proxima hipotese e o middleware (adicionar try/catch e registo do erro).
+- create_deployment pela API da Vercel esta limitado (402, 100 por dia). Deployments por push ao Git funcionam.
+- Nao fazer merge do PR antes de um preview READY com login a funcionar.
 - A chave secreta do Supabase foi partilhada no chat. Recomenda-se rodar a chave quando a Sessao A terminar.
 - Sem package-lock.json; a Vercel instala a partir do package.json.
 
@@ -70,5 +78,4 @@
 - Utilitarios: formatarKz (@/lib/format), createClient (@/lib/supabase/server e client), modulos e permissoes (@/lib/modulos).
 
 ## Proximo passo
-- T12: abrir o PR de feat/fundacao para main, sem merge.
-- T10: quando a Vercel permitir, criar o deployment, confirmar READY, corrigir erros de build e testar o login.
+- T10: ver o novo preview, abrir /login com web_fetch_vercel_url e confirmar que responde 200.
