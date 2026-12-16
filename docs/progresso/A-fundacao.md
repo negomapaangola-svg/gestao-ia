@@ -1,25 +1,26 @@
 # Sessao A - Fundacao (feat/fundacao)
 
 ## Estado geral
-- Progresso: 75%
-- Fase atual: Fase 1. Codigo de T1 a T9 escrito. A seguir: deploy e verificacao (T10), testes (T11) e PR (T12).
+- Progresso: 78%
+- Fase atual: Fase 1. Codigo de T1 a T9 escrito. T10 em curso: o primeiro build falhou por tipos implicitos; corrigido. A seguir: confirmar deployment READY, testes (T11) e PR (T12).
 
 ## Checklist
 - [x] T1 Documento de progresso (2026-12-17 00:02 WAT)
 - [x] T2 Estrutura da aplicacao (2026-12-17 00:10 WAT)
 - [x] T3 Design system em components/ui (2026-12-17 00:10 WAT)
 - [x] T4 Migracoes Supabase 0001 aplicadas e guardadas (2026-12-16 23:55 WAT). Falta get_issues final
-- [x] T5 Autenticacao: login, registo, sair, middleware (2026-12-17 00:25 WAT). Codigo escrito, a validar no deploy
-- [x] T6 Criar loja em 1 passo, /loja/nova (2026-12-17 00:25 WAT). Codigo escrito, a validar no deploy
-- [x] T7 Definicoes: utilizadores e permissoes com Server Action e chave secreta so no servidor (2026-12-17 00:25 WAT). Codigo escrito, a validar no deploy
+- [x] T5 Autenticacao: login, registo, sair, middleware (2026-12-17 00:25 WAT). A validar no deploy
+- [x] T6 Criar loja em 1 passo, /loja/nova (2026-12-17 00:25 WAT). A validar no deploy
+- [x] T7 Definicoes: utilizadores e permissoes com Server Action e chave secreta so no servidor (2026-12-17 00:25 WAT). A validar no deploy
 - [x] T8 Navegacao inferior por papel (2026-12-17 00:25 WAT)
 - [x] T9 Variaveis de ambiente na Vercel (2026-12-17 00:01 WAT)
-- [ ] T10 Deploy e verificacao
+- [ ] T10 Deploy e verificacao (build falhou em 4e9ad2c; correcao enviada)
 - [ ] T11 Testes
 - [ ] T12 Pull request
 
 ## Registo (mais recente primeiro)
-- 2026-12-17 00:25 WAT - Autenticacao, criar loja, utilizadores e navegacao por papel. Ficheiros: middleware.ts, lib/sessao.ts, lib/supabase/admin.ts, lib/supabase/middleware.ts, app/(auth)/, app/loja/nova/, app/definicoes/, app/caixa/, app/layout.tsx, components/ui/botao-submit.tsx. Commit: ver historico da branch.
+- 2026-12-17 00:35 WAT - Correcao do build: tipo explicito do parametro setAll em lib/supabase/server.ts e lib/supabase/middleware.ts (erro TS7006 no deployment dpl_GbpM1ud5Xkg2UVdkdwaiVSPrp7RB).
+- 2026-12-17 00:25 WAT - Autenticacao, criar loja, utilizadores e navegacao por papel. Commit fbfbde8.
 - 2026-12-17 00:10 WAT - Estrutura Next.js e design system. Commit 4e9ad2c.
 - 2026-12-17 00:02 WAT - Documento de progresso e migracao 0001 guardada. Commit b65c773.
 - 2026-12-17 00:01 WAT - Vercel (gestao-ia): criadas NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (Production, Preview, Development).
@@ -42,7 +43,6 @@
 ## Bloqueios e riscos
 - A chave secreta do Supabase foi partilhada no chat. Recomenda-se rodar a chave quando a Sessao A terminar.
 - Sem package-lock.json; a Vercel instala a partir do package.json.
-- Codigo ainda nao compilado ate ao primeiro deploy (T10).
 
 ## Notas para as sessoes B e C
 - Tabelas: public.lojas, public.membros, public.armazens (Loja = Armazem 1, Casa = Armazem 2).
@@ -53,4 +53,4 @@
 - Utilitarios: formatarKz (@/lib/format), createClient (@/lib/supabase/server e client), modulos e permissoes (@/lib/modulos).
 
 ## Proximo passo
-- T10: verificar o deployment de pre-visualizacao da feat/fundacao e corrigir o build se falhar.
+- T10: confirmar que o deployment da feat/fundacao fica READY e testar o login.
