@@ -1,0 +1,45 @@
+# Contrato da Fase 1 - Gestao IA
+
+Este ficheiro e a fonte unica de verdade entre as 3 sessoes. Qualquer mudanca aqui exige acordo das 3.
+
+## Sessoes e branches
+
+| Sessao | Branch | Pastas | Migracoes |
+|---|---|---|---|
+| A - Fundacao | feat/fundacao | /app/(auth), /app/definicoes, /components/ui, /lib | 0001-0099 |
+| B - Mercadorias | feat/mercadorias | /app/mercadorias, /features/mercadorias | 0100-0199 |
+| C - Vendas e clientes | feat/vendas | /app/vendas, /app/clientes, /features/vendas | 0200-0299 |
+
+Ordem de merge: A, depois B, depois C. Cada sessao so altera as suas pastas e tabelas.
+
+## Regras globais
+
+- Moeda: Kz. Dinheiro em numeric(14,2).
+- Quantidades: numeric(14,3).
+- Unidades: 'pcs' (so inteiros), 'kg' e 'ltrs' (decimais).
+- Toda a tabela de negocio tem loja_id uuid e RLS ativo com public.e_membro(loja_id).
+- Chaves primarias: uuid com gen_random_uuid().
+- Fuso: Africa/Luanda.
+- Papeis: dono, caixa, armazem. Caixa nao ve lucro nem apaga. Armazem so mexe em Mercadorias.
+- Cores: #F5F0E8 fundo, #1E1E1E texto e numeros, #0E9A6B acao principal e lucro. Vermelho #D64545 so para alerta. Bordas #E8E2D6.
+
+## Tabelas por dona
+
+A: lojas(id, nome, dono_id), membros(loja_id, user_id, papel), armazens(id, loja_id, nome) - por defeito 'Loja' e 'Casa'. Funcao public.e_membro(p_loja uuid).
+
+B: produtos(id, loja_id, nome, unidade, preco_custo, preco_venda, validade, ativo), stock_armazem(produto_id, armazem_id, loja_id, quantidade), entradas_stock(id, loja_id, produto_id, armazem_id, quantidade, custo, preco_venda, validade).
+
+C: clientes(id, loja_id, nome, telefone), vendas(id, loja_id, cliente_id, total, criado_por, criado_em), itens_venda(id, loja_id, venda_id, produto_id, armazem_id, quantidade, preco_unitario, custo_unitario), pagamentos_venda(id, loja_id, venda_id, metodo, valor) com metodo em ('dinheiro','tpa','transferencia','fiado'), caixa_movimentos(id, loja_id, tipo, valor, descricao, venda_id, criado_em).
+
+## Funcao partilhada
+
+confirmar_venda(...) - dona: C. Numa so transacao: grava venda, itens e pagamentos, baixa stock_armazem, regista caixa_movimentos. Fiado exige cliente_id. Guarda custo_unitario no item para o lucro.
+
+## Dependencias
+
+- B e C dependem de lojas, membros, armazens e e_membro() (A).
+- C depende de produtos e stock_armazem (B). Ate la, C usa dados de teste.
+
+## Fora da Fase 1
+
+Fecho de caixa, pagamento de fiados, Dashboard, Relatorios, Backup (Fases 2 e 3).
