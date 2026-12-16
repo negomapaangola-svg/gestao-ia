@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { RegistarSW } from "@/components/registar-sw";
+import { BarraNavegacao } from "@/components/ui/barra-navegacao";
+import { getContexto } from "@/lib/sessao";
+import { modulosDoPapel } from "@/lib/modulos";
 
 export const metadata: Metadata = {
   title: "Gestão IA",
@@ -15,11 +18,15 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export const dynamic = "force-dynamic";
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const ctx = await getContexto();
   return (
     <html lang="pt-AO">
-      <body className="min-h-screen bg-bege text-carvao antialiased">
+      <body className={`min-h-screen bg-bege text-carvao antialiased ${ctx ? "pb-40" : ""}`}>
         {children}
+        {ctx ? <BarraNavegacao modulos={modulosDoPapel(ctx.papel)} /> : null}
         <RegistarSW />
       </body>
     </html>

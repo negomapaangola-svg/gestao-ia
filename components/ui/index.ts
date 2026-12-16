@@ -1,4 +1,5 @@
 export { Button } from "./button";
+export { BotaoSubmit } from "./botao-submit";
 export { Card } from "./card";
 export { Input } from "./input";
 export { Valor } from "./valor";
