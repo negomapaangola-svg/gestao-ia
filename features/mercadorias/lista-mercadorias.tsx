@@ -1,0 +1,94 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Plus, Search } from "lucide-react";
+import { Badge, Button } from "@/components/ui";
+import { formatarKz } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { diasParaValidade, formatarQuantidade } from "./util";
+import type { Armazem, Produto } from "./tipos";
+
+type Props = { produtos: Produto[]; armazens: Armazem[]; podeEntrada: boolean };
+
+export function ListaMercadorias({ produtos, armazens, podeEntrada }: Props) {
+  const router = useRouter();
+  const [busca, setBusca] = useState("");
+  const [armazemId, setArmazemId] = useState<string | null>(null);
+
+  const linhas = useMemo(() => {
+    const termo = busca.trim().toLowerCase();
+    return produtos
+      .filter((p) => p.nome.toLowerCase().includes(termo))
+      .map((p) => {
+        const qtd = armazemId ? (p.stock[armazemId] ?? 0) : Object.values(p.stock).reduce((a, b) => a + b, 0);
+        return { p, qtd, dias: diasParaValidade(p.validade) };
+      });
+  }, [produtos, busca, armazemId]);
+
+  return (
+    <section className="flex flex-col gap-4">
+      <div className="relative">
+        <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-carvao" aria-hidden />
+        <input
+          value={busca}
+          onChange={(e) => setBusca(e.target.value)}
+          placeholder="Pesquisar mercadoria"
+          aria-label="Pesquisar mercadoria"
+          className="h-12 w-full rounded-xl border border-cinza bg-bege pl-12 pr-4 text-base text-carvao outline-none focus:border-verde"
+        />
+      </div>
+
+      <div className="flex gap-2">
+        {[{ id: null as string | null, nome: "Todos" }, ...armazens].map((a) => (
+          <button
+            key={a.id ?? "todos"}
+            type="button"
+            onClick={() => setArmazemId(a.id)}
+            className={cn(
+              "h-10 rounded-full border border-cinza px-4 text-sm text-carvao",
+              armazemId === a.id && "bg-cinza font-semibold",
+            )}
+          >
+            {a.nome}
+          </button>
+        ))}
+      </div>
+
+      {linhas.length === 0 ? (
+        <p className="py-8 text-center text-base text-carvao">Sem mercadoria.</p>
+      ) : (
+        <ul>
+          {linhas.map(({ p, qtd, dias }) => {
+            const semStock = qtd <= 0;
+            const alertaValidade = dias !== null && dias <= 30;
+            return (
+              <li key={p.id} className="flex items-center justify-between gap-3 border-b border-cinza py-3">
+                <div className="min-w-0">
+                  <p className="truncate text-base font-medium text-carvao">{p.nome}</p>
+                  <div className="mt-1 flex flex-wrap gap-2">
+                    {semStock ? <Badge alerta>Sem stock</Badge> : null}
+                    {alertaValidade ? (
+                      <Badge alerta>{dias < 0 ? "Vencido" : `Validade em ${dias} dias`}</Badge>
+                    ) : null}
+                  </div>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="text-base text-carvao">{formatarQuantidade(qtd, p.unidade)}</p>
+                  <p className="text-sm text-carvao">{formatarKz(p.preco_venda)}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {podeEntrada ? (
+        <Button fixo onClick={() => router.push("/mercadorias/entrada")}>
+          <Plus className="h-5 w-5" aria-hidden />
+          Entrada
+        </Button>
+      ) : null}
+    </section>
+  );
+}
