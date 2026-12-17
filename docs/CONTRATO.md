@@ -29,7 +29,7 @@ A: lojas(id, nome, dono_id), membros(loja_id, user_id, papel), armazens(id, loja
 
 B: produtos(id, loja_id, nome, unidade, preco_custo, preco_venda, validade, ativo), stock_armazem(produto_id, armazem_id, loja_id, quantidade), entradas_stock(id, loja_id, produto_id, armazem_id, quantidade, custo, preco_venda, validade).
 
-C: clientes(id, loja_id, nome, telefone), vendas(id, loja_id, cliente_id, total, criado_por, criado_em), itens_venda(id, loja_id, venda_id, produto_id, armazem_id, quantidade, preco_unitario, custo_unitario), pagamentos_venda(id, loja_id, venda_id, metodo, valor) com metodo em ('dinheiro','tpa','transferencia','fiado'), caixa_movimentos(id, loja_id, tipo, valor, descricao, venda_id, criado_em).
+C: clientes(id, loja_id, nome, telefone), vendas(id, loja_id, cliente_id, total, criado_por, criado_em), itens_venda(id, loja_id, venda_id, produto_id, armazem_id, quantidade, preco_unitario, custo_unitario), pagamentos_venda(id, loja_id, venda_id, metodo, valor) com metodo em ('dinheiro','tpa','transferencia','fiado'), caixa_movimentos(id, loja_id, tipo, metodo, valor, descricao, venda_id, criado_em) com metodo em ('dinheiro','tpa','transferencia') e tipo em ('entrada','saida').
 
 ## Funcao partilhada
 
