@@ -67,3 +67,19 @@ Dinheiro fisico = entradas em dinheiro (vendas + recebimentos em dinheiro) - sai
 - public.caixa_resumo(p_loja, p_data): dinheiro_vendas, tpa, transferencia (so vendas), recebimentos_dinheiro, pagamentos_clientes (todos os metodos), saidas_dinheiro, dinheiro_fisico, fechado (so conta fecho ativo).
 - Vendas = caixa_movimentos origem 'venda' (ou tabela vendas); recebimentos = origem 'recebimento_cliente'; nunca somar entre si.
 - Para dias fechados, usar so fechos com reaberto_em nulo; fechos reabertos sao historico.
+
+## Fase 2 - Sessao E (Clientes e Fiados), migracoes 0400-0402
+
+Tabela nova: recebimentos_fiado(id, loja_id, cliente_id, valor, metodo, caixa_movimento_id, data_operacional, criado_por, criado_em). Sem escrita direta: so por registar_pagamento_fiado.
+
+Divida do cliente = soma de pagamentos_venda com metodo 'fiado' (por vendas.cliente_id) menos a soma de recebimentos_fiado. Atraso: os recebimentos abatem as vendas a fiado mais antigas primeiro; dias_atraso conta desde a venda mais antiga ainda em aberto (Africa/Luanda).
+
+### Como o recebimento e lancado no Caixa
+registar_pagamento_fiado(p_loja, p_cliente, p_valor, p_metodo): SECURITY DEFINER, search_path vazio, execute revogado a anon, so dono e caixa. Na mesma transacao: bloqueia a linha da loja (como fechar_caixa), recusa se existir fecho ATIVO (reaberto_em nulo) do dia de hoje, recusa valor acima da falta, insere caixa_movimentos (tipo 'entrada', origem 'recebimento_cliente', metodo, cliente_id, venda_id nulo) e a linha em recebimentos_fiado. Nao toca em vendas, itens nem pagamentos_venda, por isso nao altera Vendas nem Lucro. data_operacional de caixa_movimentos e gerada.
+
+### Funcoes de leitura para a Sessao F (Total a receber)
+- total_a_receber(p_loja) returns numeric.
+- fiado_clientes(p_loja) returns (cliente_id, nome, telefone, deve, pago, falta, desde, dias_atraso), por maior atraso; so clientes com falta > 0.
+- saldo_fiado_cliente(p_loja, p_cliente) returns (deve, pago, falta).
+- historico_cliente(p_loja, p_cliente) returns (tipo 'compra'|'pagamento', data, valor, metodo, ref_id).
+Todas so para dono e caixa. Tambem: editar_cliente(p_loja, p_cliente, p_nome, p_telefone) e um trigger que impede apagar clientes com historico de fiado.
