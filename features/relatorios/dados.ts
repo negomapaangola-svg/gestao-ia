@@ -1,5 +1,4 @@
 import { createClient } from "@/lib/supabase/server";
-import { DIAS_PARADO, DIAS_VALIDADE } from "./config";
 import type { TipoAlerta } from "./apresentacao";
 
 export type Resumo = { vendasHoje: number; lucroHoje: number | null; caixa: number; vendasSemCusto: number | null };
@@ -63,8 +62,9 @@ export async function lerTopProdutos(lojaId: string, limite = 5): Promise<TopPro
   }));
 }
 
+// Sem p_dias_*: a funcao SQL usa os parametros da loja (definicoes_loja, 0700).
 export async function lerAlertas(lojaId: string): Promise<Alerta[]> {
-  const linhas = await chamar("alertas_loja", { p_loja: lojaId, p_dias_parado: DIAS_PARADO, p_dias_validade: DIAS_VALIDADE });
+  const linhas = await chamar("alertas_loja", { p_loja: lojaId });
   return linhas.map((r) => ({
     tipo: r.tipo as TipoAlerta,
     produtoId: String(r.produto_id),
