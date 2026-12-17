@@ -1,8 +1,8 @@
 # Sessao F - Dashboard e Relatorios (Fase 2)
 
 ## Estado geral
-- Progresso: 95%. Falta so executar o teste apresentacao.test.ts (nenhum workflow nem shell o corre) e o merge, que e decisao do Fred.
-- PR #7 (rascunho): https://github.com/negomapaangola-svg/gestao-ia/pull/7. Merge: nao confirmado.
+- Progresso: 98%. Todos os criterios de aceitacao estao demonstrados. Falta so o merge, que e decisao do Fred e fica registado em separado.
+- PR #7: https://github.com/negomapaangola-svg/gestao-ia/pull/7. Merge: nao confirmado.
 - Preview: https://gestao-ia-git-feat-dashboard-relatorios-negomapaangola-svg.vercel.app
 
 ## Checklist
@@ -13,11 +13,11 @@
 - [x] T5 Relatorios (app/relatorios/page.tsx)
 - [x] T6 Permissoes no servidor: exigirContexto no ecra e papel validado dentro de cada funcao SQL
 - [x] T7 Testes SQL em transacao revertida: 28/28 (0600) e 11/11 (0601)
-- [~] T8 Tipos e build: builds Vercel READY nos commits 18255f6, 9d4511f e 3aa9586. Teste apresentacao.test.ts escrito e NAO executado (sem shell nem workflow neste PR). Sem GitHub Actions de tipos/testes no PR: so o check Vercel Preview Comments (sucesso)
+- [x] T8 Tipos, build e testes: builds Vercel READY nos commits 18255f6, 9d4511f e 3aa9586 (inclui verificacao de tipos). apresentacao.test.ts executado em Node 20: 13/13 aprovadas, sobre uma copia JavaScript do ficheiro (anotacoes de tipo retiradas a mao; o Node 20 do ambiente nao corre TypeScript). Execucao direta com node --experimental-strip-types nao feita. Sem GitHub Actions de tipos/testes neste PR: so o check Vercel Preview Comments (sucesso)
 - [x] T9 Validacao manual no browser pelo Fred em 2026-12-17 (ver abaixo)
 - [x] T10 Preview READY
 - [x] T11 Contrato atualizado (commit 2ff1caf)
-- [x] T12 PR #7 aberto (rascunho)
+- [x] T12 PR #7 aberto
 
 ## Validacao manual (Fred, preview, 2026-12-17)
 O Fred reportou que fez o guia de testes manuais no preview e que tudo funcionou. O guia cobriu: venda de referencia (lucro 5.700 Kz), Ver mais e Relatorios, aviso sem custo, prejuizo a vermelho, Top Produtos por Lucro, saida de Caixa nas Despesas, atualizacao sem botao, utilizador Caixa (sem lucro, sem Relatorios), utilizador Armazem (so alertas), outra loja e desktop. Nao foram registados valores nem capturas; o resultado e a palavra do Fred.
@@ -46,7 +46,8 @@ Todas SECURITY DEFINER, search_path vazio, papel validado, execute revogado a an
 - Despesas, Caixa fechado, Pagamentos de Clientes e Total a receber: ligados em 0601. Caixa fechado, Pagamentos de Clientes e Total a receber ainda nao aparecem na interface (regra dos 3 numeros).
 
 ## Registo (mais recente primeiro)
-- 2026-12-17 21:58 WAT - Fred reporta teste manual no preview: tudo a funcionar. T9 concluido; progresso 95%.
+- 2026-12-17 22:05 WAT - apresentacao.test.ts executado: 13/13 aprovadas (copia JavaScript). Progresso 98%.
+- 2026-12-17 21:58 WAT - Fred reporta teste manual no preview: tudo a funcionar. T9 concluido.
 - 2026-12-17 21:50 WAT - Verificacao: builds READY; sem GitHub Actions de tipos/testes no PR.
 - 2026-12-17 21:44 WAT - Contrato com a secao da Sessao F (2ff1caf).
 - 2026-12-17 21:41 WAT - Ficheiro da migracao 0600 guardado (3aa9586).
@@ -56,6 +57,5 @@ Todas SECURITY DEFINER, search_path vazio, papel validado, execute revogado a an
 - 2026-12-17 12:47 WAT - Migracao 0600 aplicada; 28/28 testes SQL.
 - 2026-12-17 12:40 WAT - Branch criada e documento inicial.
 
-## Por fazer para concluir
-- Executar apresentacao.test.ts (por exemplo node --experimental-strip-types features/relatorios/apresentacao.test.ts) e registar o resultado aqui.
-- Merge: decisao do Fred; registar aqui, em separado, quando confirmado.
+## Merge
+- Nao confirmado. Registar aqui, em separado, quando o merge for confirmado.
