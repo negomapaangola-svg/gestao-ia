@@ -43,3 +43,27 @@ confirmar_venda(...) - dona: C. Numa so transacao: grava venda, itens e pagament
 ## Fora da Fase 1
 
 Fecho de caixa, pagamento de fiados, Dashboard, Relatorios, Backup (Fases 2 e 3).
+
+## Fase 2 - Sessao D (Caixa), migracoes 0300 e 0301
+
+caixa_movimentos ganha: origem ('venda','saida','recebimento_cliente'), cliente_id, criado_por, data_operacional (date, Africa/Luanda, gerada de criado_em). Coerencia obrigatoria por constraint:
+- venda: tipo entrada, venda_id obrigatorio, metodo obrigatorio. Escrita so por confirmar_venda.
+- saida: tipo saida, metodo dinheiro, sem venda_id, motivo obrigatorio em descricao. Escrita so por registar_saida(p_loja, p_valor, p_motivo).
+- recebimento_cliente: tipo entrada, metodo (dinheiro/tpa/transferencia), cliente_id obrigatorio, sem venda_id.
+
+fecho_caixa(loja_id, data, sistema_dinheiro, contado, diferenca, motivo, sistema_tpa, sistema_transferencia, pagamentos_clientes, fechado_por, fechado_em, reaberto_em, reaberto_por, motivo_reabertura). Um so fecho ATIVO (reaberto_em nulo) por loja e data. Escrita so por fechar_caixa(p_loja, p_contado, p_motivo, p_data) e reabrir_caixa(p_loja, p_motivo, p_data). Os fechos nunca sao apagados nem alterados, a nao ser a marca de reabertura.
+
+Reabertura: so o Dono, com motivo obrigatorio. Depois de reabrir, o dia volta a aceitar movimentos ate novo fecho; o fecho reaberto fica como historico e deixa de contar.
+
+Dinheiro fisico = entradas em dinheiro (vendas + recebimentos em dinheiro) - saidas. TPA e transferencia sao banco e nunca entram na contagem fisica.
+
+### O que a Sessao E deve fazer (recebimentos de fiado)
+- Cada recebimento = uma linha em caixa_movimentos com tipo 'entrada', origem 'recebimento_cliente', cliente_id, metodo (dinheiro, tpa ou transferencia), valor, venda_id nulo. Nao criar linha em vendas nem pagamentos_venda: nao conta como venda nova.
+- Fazer isto numa funcao security definer propria (papel dono ou caixa), na mesma transacao que atualiza a divida. Nao inserir direto.
+- O trigger bloquear_dia_fechado recusa o insert se existir fecho ativo para o dia da loja; a E deve mostrar essa mensagem e nao tentar contornar. Se o Dono reabrir o dia, o recebimento volta a ser aceite.
+- O recebimento entra uma so vez: em caixa_resumo.pagamentos_clientes (todos os metodos) e, se em dinheiro, no dinheiro fisico. Nao somar de novo a vendas.
+
+### Totais para a Sessao F
+- public.caixa_resumo(p_loja, p_data): dinheiro_vendas, tpa, transferencia (so vendas), recebimentos_dinheiro, pagamentos_clientes (todos os metodos), saidas_dinheiro, dinheiro_fisico, fechado (so conta fecho ativo).
+- Vendas = caixa_movimentos origem 'venda' (ou tabela vendas); recebimentos = origem 'recebimento_cliente'; nunca somar entre si.
+- Para dias fechados, usar so fechos com reaberto_em nulo; fechos reabertos sao historico.
