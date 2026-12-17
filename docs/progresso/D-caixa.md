@@ -1,66 +1,33 @@
-# Progresso - Sessao D (Caixa)
+# Progresso — Sessão D (Caixa)
 
-## Estado geral
-35% - Migracao 0300 aplicada e testada na base de dados (transacoes revertidas). Falta interface /caixa, testes de app, tipos, build, browser, preview e PR. Sem shell/browser neste ambiente: tsc, build e browser ficam por demonstrar.
-
-## Checklist
-- [x] D1 Branch feat/caixa e este documento (2026-12-17 12:33 WAT)
-- [x] D2 Leitura de CONTRATO.md, progresso A/B/C e do fluxo confirmar_venda
-- [x] D3 Migracao 0300_caixa aplicada no Supabase e guardada (2026-12-17 12:38 WAT)
-- [x] D4 Testes SQL (ver abaixo); teste de concorrencia real por fazer
-- [ ] D5 Caixa de Hoje (Dinheiro, TPA, Transferencia, Pagamentos de Clientes)
-- [ ] D6 Movimentos e Nova Saida
-- [ ] D7 Fechar Caixa
-- [x] D8 Contrato atualizado para a Sessao E e F
-- [ ] D9 Testes de app, tipos e build
-- [ ] D10 Validacao no browser (movel)
-- [ ] D11 Preview e PR para main
-- [ ] D12 Merge (registar so quando confirmado)
-
-## Criterios de aceitacao
-- [x] Venda de 700 Kz com 1.000 Kz entregues: so 700 Kz no dinheiro (SQL)
-- [x] TPA e Transferencia fora do dinheiro fisico (SQL)
-- [x] Saida de 200 Kz sobre 700 Kz deixa 500 Kz (SQL)
-- [x] Saida exige valor positivo e motivo (SQL)
-- [x] Fecho sem diferenca e com diferenca; motivo em falta recusado (SQL)
-- [x] Segundo fecho recusado (SQL)
-- [x] Saida e confirmar_venda recusadas depois do fecho; stock inalterado (SQL)
-- [ ] Venda/saida concorrente ao fecho (desenho: FOR UPDATE vs FOR SHARE na loja; teste com duas sessoes por fazer)
-- [x] Separacao entre lojas e papeis na BD (armazem sem acesso; caixa sem custo, lucro nem delete)
-- [x] Dia operacional em Africa/Luanda (22:59Z=16/12, 23:00Z=17/12)
-- [ ] Papeis e loja validados na UI/servidor da app
-- [ ] Fluxo no browser em ecra movel
-- [ ] Testes de app, tipos e build verdes
-- [ ] Preview funcional e PR aberto sem merge
-
-## Achados do codigo (main 0b6cd86)
-- confirmar_venda grava caixa_movimentos(tipo='entrada', metodo, valor, venda_id, descricao='Venda'); dinheiro usa o valor liquido (entregue - troco); TPA e transferencia uma linha cada; fiado nao cria movimento. Nao foi alterado.
-- caixa_movimentos so tem SELECT para authenticated; escrita por funcoes security definer.
-
-## Decisoes
-- Reutilizar confirmar_venda; o bloqueio do dia e por trigger em vendas e caixa_movimentos (tambem bloqueia venda so em fiado).
-- Fecho: FOR UPDATE na linha da loja; vendas/movimentos: FOR SHARE. Serializa fecho contra escritas concorrentes.
-- Fecho por data Africa/Luanda; so hoje ou passado; sem reabertura; fecho imutavel por trigger.
-- Saida nao e limitada pelo dinheiro do dia (nao ha saldo de abertura).
-- Recebimentos: ver CONTRATO.md.
-
-## Migracoes
-- 0300_caixa (aplicada em Gestao IA ilvwgmttdcrbhgepfpfi em 2026-12-17 12:38 WAT, aprovada por Fred). Ficheiro: supabase/migrations/0300_caixa.sql.
-
-## Testes SQL (transacao revertida, sem residuos)
-- Venda 700 com 1.000: troco 300, dinheiro fisico 700.
-- Venda 1.400 so TPA+Transf: dinheiro fisico 700, TPA 700, Transf 700.
-- Saida 200: dinheiro fisico 500, saidas 200.
-- Saida 0, negativa, sem motivo: recusadas.
-- Armazem: resumo, saida, fechar recusados. Dono de outra loja: recusado e ve 0 movimentos.
-- Caixa: delete negado, custo_unitario negado, lucro_vendas recusado.
-- Fecho 450 vs 500 sem motivo recusado; com motivo grava dif -50; fecho exato sem motivo OK; 2.o fecho recusado.
-- Apos fecho: saida e venda recusadas, stock inalterado; outra loja opera.
-- Update de fecho recusado. Fronteira de dia em Luanda correta; dia seguinte livre.
+## Estado — 17/12/2026, 12:44 WAT
+35% (estimativa). Migração 0300 aplicada no Supabase e versionada; contrato E/F atualizado. A interface /caixa continua sem implementação funcional.
 
 ## Commits, preview e PR
-- 2711d0f docs inicial
-- Commit da migracao, progresso e contrato (este)
+- Base main: 0b6cd86; documento inicial: 2711d0f; migração, contrato e resultados SQL: ab952c4.
+- Preview de ab952c4: https://gestao-156ohoa3a-negomapaangola-svg.vercel.app — READY na Vercel. Não é um preview funcional de /caixa; o estado READY não valida o fluxo.
+- PR para main por abrir; merge deve ser registado separadamente após confirmação.
 
-## Bloqueios
-- Sem shell/browser neste ambiente: tsc, build, testes de app e fluxo movel por correr.
+## Critérios demonstrados em SQL (lojas de teste, transações revertidas)
+- [x] Venda de 700 Kz com 1.000 Kz entregues: 300 Kz de troco e 700 Kz em dinheiro físico. O fluxo existente não foi duplicado.
+- [x] TPA e Transferência fora do dinheiro físico; saída de 200 Kz deixa 500 Kz. Saída nula em valor, negativa ou sem motivo recusada.
+- [x] Fecho exacto sem motivo; fecho 450 contra 500 com motivo e diferença de −50 Kz; sem motivo recusado. Segundo fecho e alteração do registo recusados.
+- [x] Venda e saída depois do fecho recusadas; stock inalterado; outra loja continua a operar.
+- [x] Isolamento entre lojas; Armazém sem acesso; Caixa sem acesso a custo/lucro e sem permissão de apagar movimentos.
+- [x] Mudança de dia em Africa/Luanda: 22:59 UTC e 23:00 UTC caem em dias operacionais distintos; o dia seguinte fica livre.
+
+## Pendências
+- [ ] Implementar Caixa de Hoje, movimentos, Nova Saída e Fechar Caixa, com sessão, papel e loja validados no servidor.
+- [ ] Demonstrar concorrência com duas sessões (fecho usa FOR UPDATE; vendas/saídas usam FOR SHARE na loja).
+- [ ] Correr testes da aplicação, verificação de tipos e build da implementação.
+- [ ] Validar preview funcional no browser móvel, registar URL e abrir PR.
+
+## Roteiro para o preview funcional (usar só lojas de teste)
+1. Entrar como Dono ou Caixa, vender por 700 Kz com 1.000 Kz entregues e confirmar uma única entrada de 700 Kz com hora, origem e método em /caixa.
+2. Fazer vendas por TPA e Transferência e confirmar que os dois valores aparecem separados sem alterar o dinheiro físico. Pagamentos de Clientes fica a zero nesta fase.
+3. Tentar saída sem motivo e com valor zero; depois registar 200 Kz com motivo. O dinheiro físico deve passar a 500 Kz imediatamente.
+4. Digitar 450 Kz em Contado na mão: Sistema diz 500 Kz e Diferença −50 Kz sem botão Calcular. Confirmar que o motivo é obrigatório. Numa segunda loja ou dia de teste, confirmar fecho exacto sem motivo.
+5. Recarregar e confirmar o fecho; tentar outro fecho, saída e venda no mesmo dia. Devem ser recusados, sem mexer no stock. Confirmar que Armazém não abre /caixa e que outra loja não vê os movimentos.
+
+## Decisões
+- Sem reabertura e sem saldo de abertura; saídas não limitadas ao saldo do dia. Recebimentos de fiado entram por origem e método, sem venda nova (ver CONTRATO.md).
