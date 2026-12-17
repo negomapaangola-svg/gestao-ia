@@ -1,21 +1,24 @@
 # Progresso - Sessao B (Mercadorias)
 
 ## Estado geral
-70% - Fase: base de dados e telas feitas, testes SQL aprovados. Falta: PR, base da A na main e preview READY (T9).
+100% - Fase: concluida. Preview READY e PR #3 aberto, sem merge. Falta so validar no browser (ver Bloqueios e riscos).
 
 ## Checklist
 - [x] T1 Documento de progresso (2026-12-17 00:00 WAT)
 - [x] T2 Migracao 0100 aplicada e guardada; get_issues sem erros, so avisos 0029 intencionais (2026-12-17 00:20 WAT)
-- [x] T3 Tela 1 Lista /mercadorias escrita (2026-12-17 09:41 WAT). Por compilar: falta a base da A
-- [x] T4 Tela 2 Entrada /mercadorias/entrada escrita (2026-12-17 09:41 WAT). Por compilar
-- [x] T5 Tela 3 Confirmar (passo 2 do mesmo formulario) escrita (2026-12-17 09:41 WAT). Por compilar
+- [x] T3 Tela 1 Lista /mercadorias (2026-12-17 09:41 WAT)
+- [x] T4 Tela 2 Entrada /mercadorias/entrada (2026-12-17 09:41 WAT)
+- [x] T5 Tela 3 Confirmar (passo 2 do mesmo formulario) (2026-12-17 09:41 WAT)
 - [x] T6 Vista produtos_venda e funcao listar_mercadorias_gestao (2026-12-17 00:05 WAT); notas abaixo
 - [x] T7 Tipos em features/mercadorias/tipos.ts (2026-12-17 09:41 WAT)
 - [x] T8 Testes SQL aprovados, em transacao revertida (2026-12-17 09:44 WAT)
-- [ ] T9 Deploy (depende da base da A na main)
-- [ ] T10 Pull request
+- [x] T9 Preview dpl_2g89WEo5H6dsjpqzna9NVdTRqZzj (commit 5a552c6) READY; build compilou com /mercadorias e /mercadorias/entrada (2026-12-17 10:00 WAT)
+- [x] T10 PR #3 aberto, sem merge: https://github.com/negomapaangola-svg/gestao-ia/pull/3 (2026-12-17 09:57 WAT)
 
 ## Registo
+- 2026-12-17 10:00 - Preview READY: https://gestao-ia-git-feat-mercadorias-negomapaangola-svg.vercel.app (protegido por SSO da Vercel). Os 2 deployments anteriores (526c99c e 48d32ae) deram ERROR por faltar a base da A; o 5a552c6 ja a inclui.
+- 2026-12-17 09:58 - PR #3: branch atualizada com a main (merge 5a552c6), depois do merge da A (PR #2).
+- 2026-12-17 09:57 - PR #3 aberto de feat/mercadorias para main.
 - 2026-12-17 09:45 - Testes T8 aprovados (ver abaixo). Nenhum dado de teste ficou na base: o bloco terminou com erro propositado que reverte tudo.
 - 2026-12-17 09:41 - Telas, acao de servidor, dados e tipos (commit 526c99c). Ficheiros: app/mercadorias/page.tsx, app/mercadorias/entrada/page.tsx, features/mercadorias/{tipos,util,dados,acoes}.ts, lista-mercadorias.tsx, entrada-form.tsx.
 - 2026-12-17 00:20 - Migracao 0100 guardada em supabase/migrations/0100_mercadorias.sql (commit 4a5f37f). get_issues: 4 avisos 0029, 2 meus e intencionais.
@@ -37,15 +40,16 @@
 - Nenhuma escrita direta nas tabelas: so via registar_entrada_stock (e confirmar_venda da Sessao C).
 - Funcoes SECURITY DEFINER com search_path fixo e verificacao de papel; execucao revogada a anon.
 - Colunas auxiliares fora do contrato: produtos.criado_em, entradas_stock.criado_em e criado_por (o enunciado pede criado_em/criado_por).
-- Tipos: ficheiro proprio com so as minhas tabelas, em vez do ficheiro gerado completo (inclui tabelas da C). O gerado (generate_typescript_types) foi verificado e bate certo.
+- Tipos: ficheiro proprio com so as minhas tabelas, em vez do ficheiro gerado completo (inclui tabelas da C).
 - Custo guardado por unidade (produtos.preco_custo e entradas_stock.custo). A margem e preco de venda menos custo, por unidade.
 - Cada entrada atualiza custo, preco de venda e validade do produto (ultimo valor), como pedido.
-- Base da A nao copiada: a feat/fundacao ainda muda. Plano: apos o merge da A, atualizar a branch com a main (update_pull_request_branch) e verificar o preview.
+- Base da A nao copiada: a branch foi atualizada com a main depois do merge da A.
 
 ## Bloqueios e riscos
-- Sessao A: PR #2 aberto; login em preview ainda por confirmar. Sem a base na minha branch nao ha build nem deploy (T9).
-- Codigo das telas nao compilado nem testado no browser; depende de @/components/ui (Button, Badge, Input), @/lib/sessao, @/lib/supabase/server, @/lib/format, @/lib/utils e @/lib/modulos.
-- Cada escrita via conector exige confirmacao do utilizador.
+- Telas por validar no browser (a pre-visualizacao esta protegida por SSO da Vercel e o fluxo cria dados reais): lista, entrada com pcs/kg/ltrs, confirmar por armazem e vista do Caixa sem custo e sem botao + Entrada.
+- Nao ha package-lock.json (herdado da A); a Vercel avisa sobre swc.
+- A chave secreta do Supabase foi partilhada no chat pela Sessao A: recomenda-se rodar a chave.
+- Cada escrita via conector exigiu confirmacao do utilizador.
 
 ## Notas para a Sessao C
 - Listar produtos para venda: select id, nome, unidade, preco_venda, validade, armazem_id, quantidade from public.produtos_venda where loja_id = :loja (uma linha por produto e armazem; produtos sem stock vem com armazem_id nulo e quantidade 0). Nao tem custo.
@@ -54,4 +58,4 @@
 - Quantidade em pcs so aceita inteiros: o trigger validar_quantidade_unidade corre tambem em stock_armazem.
 
 ## Proximo passo
-- Abrir o PR para a main, sem merge. Depois do merge da A: atualizar a branch com a main e verificar o preview READY.
+- O utilizador valida no browser e decide o merge do PR #3 (A ja foi feito; C depois).
