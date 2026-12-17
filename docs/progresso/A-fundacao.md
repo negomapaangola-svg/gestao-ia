@@ -1,33 +1,37 @@
 # Sessao A - Fundacao (feat/fundacao)
 
 ## Estado geral
-- Progresso: 90%
-- Fase atual: Fase 1. T11 e T12 feitos. T10 em curso: o preview ddaf11d ficou READY mas /login dava 500 (MIDDLEWARE_INVOCATION_FAILED). O projeto Vercel tinha framework=null e Node 26.x; corrigido para nextjs e 22.x. A aguardar novo deployment para confirmar o login.
+- Progresso: 95%
+- Fase atual: Fase 1. T1 a T12 feitos. Falta so validar no browser o fluxo registo, entrar, criar loja e adicionar utilizadores, e o merge do PR #2.
+- Preview: https://gestao-ia-git-feat-fundacao-negomapaangola-svg.vercel.app (protegido por SSO da Vercel)
 
 ## Checklist
 - [x] T1 Documento de progresso (2026-12-17 00:02 WAT)
 - [x] T2 Estrutura da aplicacao (2026-12-17 00:10 WAT)
 - [x] T3 Design system em components/ui (2026-12-17 00:10 WAT)
 - [x] T4 Migracoes Supabase 0001 aplicadas e guardadas; get_issues corrido (2026-12-17 00:40 WAT)
-- [x] T5 Autenticacao: login, registo, sair, middleware (2026-12-17 00:25 WAT). A validar no deploy
-- [x] T6 Criar loja em 1 passo, /loja/nova (2026-12-17 00:25 WAT). A validar no deploy
-- [x] T7 Definicoes: utilizadores e permissoes com Server Action e chave secreta so no servidor (2026-12-17 00:25 WAT). A validar no deploy
+- [x] T5 Autenticacao: login, registo, sair, middleware (2026-12-17 00:25 WAT). Pagina /login confirmada no preview; fluxo completo por validar no browser
+- [x] T6 Criar loja em 1 passo, /loja/nova (2026-12-17 00:25 WAT). Por validar no browser
+- [x] T7 Definicoes: utilizadores e permissoes com Server Action e chave secreta so no servidor (2026-12-17 00:25 WAT). Por validar no browser
 - [x] T8 Navegacao inferior por papel (2026-12-17 00:25 WAT)
 - [x] T9 Variaveis de ambiente na Vercel (2026-12-17 00:01 WAT)
-- [ ] T10 Deploy e verificacao. Build READY (ddaf11d); login por confirmar apos correcao das definicoes do projeto
+- [x] T10 Deploy e verificacao: preview e6df5e1 READY, /login 200, /manifest.webmanifest 200 (2026-12-17 09:42 WAT)
 - [x] T11 Testes de isolamento e dos 3 papeis: 37 verificacoes aprovadas (2026-12-17 00:38 WAT)
 - [x] T12 Pull request aberto, sem merge: https://github.com/negomapaangola-svg/gestao-ia/pull/2 (2026-12-17 00:44 WAT)
 
 ## Registo (mais recente primeiro)
-- 2026-12-17 00:55 WAT - Este commit regista o estado do T10 e dispara um novo deployment por Git. create_deployment pela API continua a dar 402 (limite diario); os deployments por push/PR funcionam.
+- 2026-12-17 09:43 WAT - Este commit marca o T10 como concluido.
+- 2026-12-17 09:42 WAT - Preview dpl_CShrPqrvUdh9LzvC8BqR6ghtt4us (commit e6df5e1) READY. GET /login 200 com formulario Entrar; GET /manifest.webmanifest 200. O 500 do middleware desapareceu.
+- 2026-12-17 09:41 WAT - create_deployment aceite pela API (o limite diario ja tinha passado).
+- 2026-12-17 00:55 WAT - Commit e6df5e1: estado do T10. Push ao Git nao criou deployment.
 - 2026-12-17 00:50 WAT - Vercel (gestao-ia): update_project framework null -> nextjs e nodeVersion 26.x -> 22.x.
-- 2026-12-17 00:47 WAT - Preview dpl_EFxUfkFGFRsqgjnfpUBCg9kzBZhC (commit ddaf11d) READY. Build sem erros. GET /login devolveu 500 MIDDLEWARE_INVOCATION_FAILED e /manifest.webmanifest devolveu 404; sem logs de runtime. Causa provavel: framework=null no projeto.
+- 2026-12-17 00:47 WAT - Preview dpl_EFxUfkFGFRsqgjnfpUBCg9kzBZhC (commit ddaf11d) READY mas /login dava 500 MIDDLEWARE_INVOCATION_FAILED e manifest 404. Causa: framework=null no projeto.
 - 2026-12-17 00:44 WAT - PR #2 aberto de feat/fundacao para main, sem merge.
 - 2026-12-17 00:42 WAT - Commit ddaf11d: documento de progresso com resultado do T11.
 - 2026-12-17 00:40 WAT - get_issues (seguranca) corrido: so avisos 0029.
 - 2026-12-17 00:38 WAT - Teste SQL em transacao revertida. 37 verificacoes aprovadas. Tabelas com 0 linhas depois.
-- 2026-12-17 00:31 WAT - create_deployment recusado pela Vercel (402 api-deployments-free-per-day).
 - 2026-12-17 00:35 WAT - Correcao do build: tipo explicito de setAll em lib/supabase/server.ts e lib/supabase/middleware.ts. Commit a6cc183.
+- 2026-12-17 00:31 WAT - create_deployment recusado pela Vercel (402 api-deployments-free-per-day).
 - 2026-12-17 00:25 WAT - Autenticacao, criar loja, utilizadores e navegacao por papel. Commit fbfbde8.
 - 2026-12-17 00:10 WAT - Estrutura Next.js e design system. Commit 4e9ad2c.
 - 2026-12-17 00:02 WAT - Documento de progresso e migracao 0001 guardada. Commit b65c773.
@@ -63,9 +67,9 @@
 - Definicoes do projeto Vercel alteradas (fora das tarefas, necessario): framework nextjs e Node 22.x.
 
 ## Bloqueios e riscos
-- T10: login ainda nao confirmado no browser. Se o 500 continuar com o framework corrigido, a proxima hipotese e o middleware (adicionar try/catch e registo do erro).
-- create_deployment pela API da Vercel esta limitado (402, 100 por dia). Deployments por push ao Git funcionam.
-- Nao fazer merge do PR antes de um preview READY com login a funcionar.
+- Fluxo registo, entrar, criar loja e utilizadores ainda nao testado no browser (cria dados reais no Supabase).
+- Nao fazer merge do PR #2 antes desse teste.
+- Deployments por push ao Git nao foram criados automaticamente; usar create_deployment pela API (limite diario de 100) ou Redeploy no painel.
 - A chave secreta do Supabase foi partilhada no chat. Recomenda-se rodar a chave quando a Sessao A terminar.
 - Sem package-lock.json; a Vercel instala a partir do package.json.
 
@@ -76,6 +80,7 @@
 - Componentes (@/components/ui): Button (fixo), BotaoSubmit, Card, Input (rotulo), Valor, BarraProgresso, Badge (alerta), BarraNavegacao, BotaoNovaVenda.
 - Sessao: exigirContexto(papeis?) em @/lib/sessao devolve userId, email, lojaId, lojaNome, papel e redireciona se nao houver sessao, loja ou permissao.
 - Utilitarios: formatarKz (@/lib/format), createClient (@/lib/supabase/server e client), modulos e permissoes (@/lib/modulos).
+- O codigo so esta na feat/fundacao ate o PR #2 ter merge; B e C devem partir dessa branch.
 
 ## Proximo passo
-- T10: ver o novo preview, abrir /login com web_fetch_vercel_url e confirmar que responde 200.
+- Testar no browser: registo, entrar, criar loja, adicionar caixa e armazem. Depois fazer merge do PR #2.
