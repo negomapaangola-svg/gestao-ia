@@ -1,33 +1,33 @@
 # Progresso — Sessão D (Caixa)
 
-## Estado — 17/12/2026, 12:44 WAT
-35% (estimativa). Migração 0300 aplicada no Supabase e versionada; contrato E/F atualizado. A interface /caixa continua sem implementação funcional.
+## Estado — 17/12/2026, 12:55 WAT
+55% (estimativa). Migração 0300 aplicada e testada em SQL. Interface /caixa implementada e a compilar na Vercel (tipos e build). Falta validação no browser, concorrência com duas sessões, testes automáticos da app e PR.
 
 ## Commits, preview e PR
-- Base main: 0b6cd86; documento inicial: 2711d0f; migração, contrato e resultados SQL: ab952c4.
-- Preview de ab952c4: https://gestao-156ohoa3a-negomapaangola-svg.vercel.app — READY na Vercel. Não é um preview funcional de /caixa; o estado READY não valida o fluxo.
-- PR para main por abrir; merge deve ser registado separadamente após confirmação.
+- Base main: 0b6cd86; doc inicial 2711d0f; migração e contrato ab952c4; roteiro d056b9c; interface e967b7c; correção 4e52ba9.
+- Preview funcional (commit 4e52ba9, READY): https://gestao-iecgainra-negomapaangola-svg.vercel.app/caixa e alias https://gestao-ia-git-feat-caixa-negomapaangola-svg.vercel.app/caixa. Requer login; o acesso pode exigir autenticação da Vercel.
+- PR para main: por abrir. Merge: não feito (será registado à parte).
 
-## Critérios demonstrados em SQL (lojas de teste, transações revertidas)
-- [x] Venda de 700 Kz com 1.000 Kz entregues: 300 Kz de troco e 700 Kz em dinheiro físico. O fluxo existente não foi duplicado.
-- [x] TPA e Transferência fora do dinheiro físico; saída de 200 Kz deixa 500 Kz. Saída nula em valor, negativa ou sem motivo recusada.
-- [x] Fecho exacto sem motivo; fecho 450 contra 500 com motivo e diferença de −50 Kz; sem motivo recusado. Segundo fecho e alteração do registo recusados.
-- [x] Venda e saída depois do fecho recusadas; stock inalterado; outra loja continua a operar.
-- [x] Isolamento entre lojas; Armazém sem acesso; Caixa sem acesso a custo/lucro e sem permissão de apagar movimentos.
-- [x] Mudança de dia em Africa/Luanda: 22:59 UTC e 23:00 UTC caem em dias operacionais distintos; o dia seguinte fica livre.
+## Erro e correção
+- Erro: o build do commit e967b7c falhou (deployment dpl_4XZVg6yc…, ERROR) com erro de tipos em app/caixa/page.tsx linha 49: Property 'id' does not exist on type ParserError. Causa: a consulta de movimentos usava uma string de select escolhida dinamicamente, que o cliente Supabase não consegue tipar.
+- Correção: commit 4e52ba9 passa a usar a string de select literal e trata método nulo com m.metodo ?? ''. Novo deployment dpl_73RJiKEN… em READY, o que demonstra tipos e build.
+
+## Critérios demonstrados
+- [x] BD (lojas de teste, transações revertidas): venda 700 com 1.000 entregues = 700 Kz no dinheiro; TPA/Transferência fora do físico; saída 200 deixa 500; valor e motivo obrigatórios; fecho com e sem diferença; motivo em falta; segundo fecho; saída e venda após fecho recusadas; separação entre lojas e papéis; fronteira de dia em Africa/Luanda.
+- [x] Tipos e build da aplicação: Vercel READY em 4e52ba9.
 
 ## Pendências
-- [ ] Implementar Caixa de Hoje, movimentos, Nova Saída e Fechar Caixa, com sessão, papel e loja validados no servidor.
-- [ ] Demonstrar concorrência com duas sessões (fecho usa FOR UPDATE; vendas/saídas usam FOR SHARE na loja).
-- [ ] Correr testes da aplicação, verificação de tipos e build da implementação.
-- [ ] Validar preview funcional no browser móvel, registar URL e abrir PR.
+- [ ] Fluxo no browser móvel: entrar, vender, ver movimento, saída, fechar (sem acesso a browser/sessão neste ambiente; precisa de teste do Fred ou credenciais de loja de teste).
+- [ ] Concorrência com duas sessões (FOR UPDATE no fecho; FOR SHARE em vendas e saídas).
+- [ ] Testes automáticos da aplicação (não executados; sem shell). Validação de papéis na UI (Armazém redirecionado por exigirContexto, a confirmar no browser).
+- [ ] Abrir PR com resultados e passos de validação.
 
-## Roteiro para o preview funcional (usar só lojas de teste)
-1. Entrar como Dono ou Caixa, vender por 700 Kz com 1.000 Kz entregues e confirmar uma única entrada de 700 Kz com hora, origem e método em /caixa.
-2. Fazer vendas por TPA e Transferência e confirmar que os dois valores aparecem separados sem alterar o dinheiro físico. Pagamentos de Clientes fica a zero nesta fase.
-3. Tentar saída sem motivo e com valor zero; depois registar 200 Kz com motivo. O dinheiro físico deve passar a 500 Kz imediatamente.
-4. Digitar 450 Kz em Contado na mão: Sistema diz 500 Kz e Diferença −50 Kz sem botão Calcular. Confirmar que o motivo é obrigatório. Numa segunda loja ou dia de teste, confirmar fecho exacto sem motivo.
-5. Recarregar e confirmar o fecho; tentar outro fecho, saída e venda no mesmo dia. Devem ser recusados, sem mexer no stock. Confirmar que Armazém não abre /caixa e que outra loja não vê os movimentos.
+## Roteiro de teste (só lojas de teste)
+1. Entrar como Dono ou Caixa; vender 700 Kz com 1.000 Kz; /caixa mostra uma entrada de 700 Kz.
+2. Vender por TPA e Transferência; aparecem em Banco e não alteram o dinheiro físico.
+3. + Nova Saída: sem motivo e com 0 é recusada; 200 Kz com motivo deixa 500 Kz.
+4. Fechar Caixa: escrever 450 mostra Diferença de −50 Kz sem botão; sem motivo é recusado; com motivo grava. Dia exacto fecha sem motivo.
+5. Depois do fecho: outro fecho, saída e venda são recusados; Armazém não acede; outra loja não vê os movimentos.
 
 ## Decisões
-- Sem reabertura e sem saldo de abertura; saídas não limitadas ao saldo do dia. Recebimentos de fiado entram por origem e método, sem venda nova (ver CONTRATO.md).
+- Sem reabertura nem saldo de abertura; saídas não limitadas ao saldo do dia. Recebimentos de fiado: ver CONTRATO.md.
