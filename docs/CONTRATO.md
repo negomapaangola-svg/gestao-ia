@@ -83,3 +83,29 @@ registar_pagamento_fiado(p_loja, p_cliente, p_valor, p_metodo): SECURITY DEFINER
 - saldo_fiado_cliente(p_loja, p_cliente) returns (deve, pago, falta).
 - historico_cliente(p_loja, p_cliente) returns (tipo 'compra'|'pagamento', data, valor, metodo, ref_id).
 Todas so para dono e caixa. Tambem: editar_cliente(p_loja, p_cliente, p_nome, p_telefone) e um trigger que impede apagar clientes com historico de fiado.
+
+## Fase 2 - Sessao F (Dashboard e Relatorios), migracoes 0600 e 0601
+
+A F nao cria tabelas nem altera as de A, B, C, D ou E. So le. Migracoes 0600_dashboard_relatorios e 0601_ligar_caixa_fiados (0300 ja pertence a D). Pastas: /app (Dashboard), /app/relatorios, /features/relatorios.
+
+### Funcoes de leitura da F (todas SECURITY DEFINER, search_path vazio, papel validado, execute revogado a anon)
+- dashboard_resumo(p_loja, p_agora) returns (vendas_hoje, lucro_hoje, caixa, vendas_sem_custo): dono e caixa. Para o caixa, lucro_hoje e vendas_sem_custo vem nulos. Hoje = dia em Africa/Luanda.
+- relatorio_mes(p_loja, p_agora) returns (vendas, custo, despesas, lucro, vendas_sem_custo, produtos_sem_custo): so dono. Lucro = Venda - Custo - Despesas, so com itens com custo.
+- top_produtos_lucro(p_loja, p_agora, p_limite): so dono; ordena por lucro, nao por vendas; produtos sem custo ficam fora.
+- produtos_sem_custo(p_loja): so dono.
+- alertas_loja(p_loja, p_agora, p_dias_parado, p_dias_validade): dono, caixa e armazem. Tipos: 'falta' (stock total 0), 'validade' (expira em ate p_dias_validade dias; valor negativo = vencido), 'parado' (so dono; sem vendas ha p_dias_parado dias ou mais).
+
+### Parametros
+- Produto parado: X = 30 dias (features/relatorios/config.ts, DIAS_PARADO). Validade proxima: 30 dias (DIAS_VALIDADE).
+- Item sem custo = custo_unitario 0: nao entra no lucro e aparece no aviso 'sem custo nao ha lucro'. Por isso o lucro da F pode diferir de lucro_vendas (C), que inclui esses itens.
+- Caixa do Dashboard = dinheiro de hoje (entradas menos saidas em dinheiro). TPA e transferencia sao banco e ficam fora.
+
+### Leituras isoladas (ligadas a D e E em 0601; sem execute para authenticated e anon)
+- f_ler_despesas(p_loja, p_de, p_ate): soma das saidas do Caixa (caixa_movimentos origem 'saida', D). Nao existe tabela de despesas separada.
+- f_ler_caixa_fechado(p_loja, p_dia): existe fecho_caixa ativo (reaberto_em nulo) nesse dia (D).
+- f_ler_pagamentos_clientes(p_loja, p_de, p_ate): soma de caixa_movimentos origem 'recebimento_cliente' (D e E).
+- f_ler_total_a_receber(p_loja): total_a_receber(p_loja) (E).
+Caso uma sessao mude estas tabelas ou funcoes, so estas quatro funcoes precisam de ser atualizadas.
+
+### Ainda nao mostrado na interface
+Caixa fechado, Pagamentos de Clientes e Total a receber estao ligados no SQL, mas o Dashboard so tem 3 numeros (regra de Hick e Miller). Despesas aparece na Visao do Mes.
