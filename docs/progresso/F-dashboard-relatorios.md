@@ -1,7 +1,7 @@
 # Sessao F - Dashboard e Relatorios (Fase 2)
 
 ## Estado geral
-- Progresso: 90%. NAO concluida: faltam a validacao no browser (feita pelo Fred) e a execucao do teste da app.
+- Progresso: 95%. Falta so executar o teste apresentacao.test.ts (nenhum workflow nem shell o corre) e o merge, que e decisao do Fred.
 - PR #7 (rascunho): https://github.com/negomapaangola-svg/gestao-ia/pull/7. Merge: nao confirmado.
 - Preview: https://gestao-ia-git-feat-dashboard-relatorios-negomapaangola-svg.vercel.app
 
@@ -13,20 +13,21 @@
 - [x] T5 Relatorios (app/relatorios/page.tsx)
 - [x] T6 Permissoes no servidor: exigirContexto no ecra e papel validado dentro de cada funcao SQL
 - [x] T7 Testes SQL em transacao revertida: 28/28 (0600) e 11/11 (0601)
-- [~] T8 Tipos e build: builds Vercel READY nos commits 18255f6 (main trazida), 9d4511f e 3aa9586; build de 2ff1caf a correr na ultima verificacao. Teste apresentacao.test.ts escrito e NAO executado (nao ha shell nem workflow que o corra neste PR). Nao ha GitHub Actions de tipos/testes a correr no PR: so o check Vercel Preview Comments (sucesso)
-- [ ] T9 Validacao no browser em ecra movel (entrar, Dashboard, Ver mais, Relatorios) e confirmacao no browser de Caixa e Armazem: PENDENTE, a fazer pelo Fred no preview
+- [~] T8 Tipos e build: builds Vercel READY nos commits 18255f6, 9d4511f e 3aa9586. Teste apresentacao.test.ts escrito e NAO executado (sem shell nem workflow neste PR). Sem GitHub Actions de tipos/testes no PR: so o check Vercel Preview Comments (sucesso)
+- [x] T9 Validacao manual no browser pelo Fred em 2026-12-17 (ver abaixo)
 - [x] T10 Preview READY
 - [x] T11 Contrato atualizado (commit 2ff1caf)
 - [x] T12 PR #7 aberto (rascunho)
 
+## Validacao manual (Fred, preview, 2026-12-17)
+O Fred reportou que fez o guia de testes manuais no preview e que tudo funcionou. O guia cobriu: venda de referencia (lucro 5.700 Kz), Ver mais e Relatorios, aviso sem custo, prejuizo a vermelho, Top Produtos por Lucro, saida de Caixa nas Despesas, atualizacao sem botao, utilizador Caixa (sem lucro, sem Relatorios), utilizador Armazem (so alertas), outra loja e desktop. Nao foram registados valores nem capturas; o resultado e a palavra do Fred.
+
 ## Criterios de aceitacao
-- Lucro de hoje = 5.700 Kz: demonstrado em SQL.
-- Prejuizo (-200 Kz), loja sem vendas (zeros), produto sem custo fora do lucro, produto parado (60 dias), validade proxima (10 dias), falta de stock: demonstrados em SQL.
-- Top Produtos por Lucro difere da ordem por vendas (Arroz 2.500 antes de Agua 1.000; Agua vende 10.000): demonstrado em SQL.
-- Troca de dia em Luanda (venda as 00:30 de 18/12 conta a 18, nao a 17): demonstrada em SQL.
-- Despesas, Total a receber, Pagamentos de Clientes e Caixa fechado ligados a D e E: demonstrado em SQL (Despesas 300, lucro do mes 2.200, total a receber 300).
-- Caixa e Armazem sem custo nem lucro e uma loja sem dados de outra: demonstrado em SQL. No browser: PENDENTE.
-- Fluxo movel no browser: PENDENTE.
+- Lucro de hoje = 5.700 Kz: SQL e browser (relato do Fred).
+- Prejuizo (-200 Kz), loja sem vendas, produto sem custo fora do lucro, produto parado (60 dias), validade proxima, falta de stock, Top Produtos por Lucro diferente da ordem por vendas, troca de dia em Luanda: SQL.
+- Despesas, Total a receber, Pagamentos de Clientes e Caixa fechado ligados a D e E: SQL (Despesas 300, lucro do mes 2.200, total a receber 300).
+- Caixa e Armazem sem custo nem lucro; uma loja sem dados de outra: SQL e browser (relato do Fred).
+- Fluxo movel e desktop: browser (relato do Fred).
 
 ## Funcoes (migracoes 0600 e 0601)
 Todas SECURITY DEFINER, search_path vazio, papel validado, execute revogado a anon. Detalhe em docs/CONTRATO.md.
@@ -45,7 +46,8 @@ Todas SECURITY DEFINER, search_path vazio, papel validado, execute revogado a an
 - Despesas, Caixa fechado, Pagamentos de Clientes e Total a receber: ligados em 0601. Caixa fechado, Pagamentos de Clientes e Total a receber ainda nao aparecem na interface (regra dos 3 numeros).
 
 ## Registo (mais recente primeiro)
-- 2026-12-17 21:50 WAT - Verificacao: builds READY; sem GitHub Actions de tipos/testes no PR; documento atualizado.
+- 2026-12-17 21:58 WAT - Fred reporta teste manual no preview: tudo a funcionar. T9 concluido; progresso 95%.
+- 2026-12-17 21:50 WAT - Verificacao: builds READY; sem GitHub Actions de tipos/testes no PR.
 - 2026-12-17 21:44 WAT - Contrato com a secao da Sessao F (2ff1caf).
 - 2026-12-17 21:41 WAT - Ficheiro da migracao 0600 guardado (3aa9586).
 - 2026-12-17 21:40 WAT - Main (com D e E) trazida para a branch; PR #7 aberto.
@@ -55,6 +57,5 @@ Todas SECURITY DEFINER, search_path vazio, papel validado, execute revogado a an
 - 2026-12-17 12:40 WAT - Branch criada e documento inicial.
 
 ## Por fazer para concluir
-- Fred: validar no preview (Dono, Caixa, Armazem, outra loja) e registar aqui o resultado.
-- Executar apresentacao.test.ts.
-- Merge: decisao do Fred; registar aqui quando confirmado.
+- Executar apresentacao.test.ts (por exemplo node --experimental-strip-types features/relatorios/apresentacao.test.ts) e registar o resultado aqui.
+- Merge: decisao do Fred; registar aqui, em separado, quando confirmado.
