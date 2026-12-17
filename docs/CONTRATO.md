@@ -43,3 +43,25 @@ confirmar_venda(...) - dona: C. Numa so transacao: grava venda, itens e pagament
 ## Fora da Fase 1
 
 Fecho de caixa, pagamento de fiados, Dashboard, Relatorios, Backup (Fases 2 e 3).
+
+## Fase 2 - Sessao D (Caixa), migracao 0300
+
+caixa_movimentos ganha: origem ('venda','saida','recebimento_cliente'), cliente_id, criado_por, data_operacional (date, Africa/Luanda, gerada de criado_em). Coerencia obrigatoria por constraint:
+- venda: tipo entrada, venda_id obrigatorio, metodo obrigatorio. Escrita so por confirmar_venda.
+- saida: tipo saida, metodo dinheiro, sem venda_id, motivo obrigatorio em descricao. Escrita so por registar_saida(p_loja, p_valor, p_motivo).
+- recebimento_cliente: tipo entrada, metodo (dinheiro/tpa/transferencia), cliente_id obrigatorio, sem venda_id.
+
+fecho_caixa(loja_id, data, sistema_dinheiro, contado, diferenca, motivo, sistema_tpa, sistema_transferencia, pagamentos_clientes, fechado_por, fechado_em), unico por loja e data, imutavel, sem reabertura. Escrita so por fechar_caixa(p_loja, p_contado, p_motivo, p_data).
+
+Dinheiro fisico = entradas em dinheiro (vendas + recebimentos em dinheiro) - saidas. TPA e transferencia sao banco e nunca entram na contagem fisica.
+
+### O que a Sessao E deve fazer (recebimentos de fiado)
+- Cada recebimento = uma linha em caixa_movimentos com tipo 'entrada', origem 'recebimento_cliente', cliente_id, metodo (dinheiro, tpa ou transferencia), valor, venda_id nulo. Nao criar linha em vendas nem pagamentos_venda: nao conta como venda nova.
+- Fazer isto numa funcao security definer propria (papel dono ou caixa), na mesma transacao que atualiza a divida. Nao inserir direto.
+- O trigger bloquear_dia_fechado recusa o insert se o dia da loja estiver fechado: a E deve mostrar essa mensagem e nao tentar contornar.
+- O recebimento entra uma so vez: em caixa_resumo.pagamentos_clientes (todos os metodos) e, se em dinheiro, no dinheiro fisico. Nao somar de novo a vendas.
+
+### Totais para a Sessao F
+- public.caixa_resumo(p_loja, p_data): dinheiro_vendas, tpa, transferencia (so vendas), recebimentos_dinheiro, pagamentos_clientes (todos os metodos), saidas_dinheiro, dinheiro_fisico, fechado.
+- Vendas = caixa_movimentos origem 'venda' (ou tabela vendas); recebimentos = origem 'recebimento_cliente'; nunca somar entre si.
+- Dias fechados ficam em fecho_caixa com os totais guardados.
