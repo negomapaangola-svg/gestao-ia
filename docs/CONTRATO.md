@@ -43,21 +43,3 @@ confirmar_venda(...) - dona: C. Numa so transacao: grava venda, itens e pagament
 ## Fora da Fase 1
 
 Fecho de caixa, pagamento de fiados, Dashboard, Relatorios, Backup (Fases 2 e 3).
-
-## Fase 2 - Sessao E (Clientes e Fiados), migracoes 0400-0499
-
-Tabela nova: recebimentos_fiado(id, loja_id, cliente_id, valor, metodo, caixa_movimento_id, data_operacional, criado_por, criado_em). Nao ha escrita direta: so por registar_pagamento_fiado.
-
-Divida do cliente = soma de pagamentos_venda com metodo 'fiado' (por vendas.cliente_id) menos a soma de recebimentos_fiado. Atraso: os recebimentos abatem as vendas a fiado mais antigas primeiro; dias_atraso conta desde a venda mais antiga ainda em aberto (Africa/Luanda).
-
-### Como o recebimento e lancado no Caixa
-
-registar_pagamento_fiado(p_loja, p_cliente, p_valor, p_metodo) - SECURITY DEFINER, search_path vazio, execute revogado a anon, so dono e caixa. Na mesma transacao: bloqueia a linha da loja (igual a fechar_caixa), recusa se existir fecho_caixa do dia de hoje (Africa/Luanda), recusa valor acima da falta, insere caixa_movimentos(tipo 'entrada', origem 'recebimento_cliente', metodo, cliente_id, venda_id nulo) e a linha em recebimentos_fiado. Nao toca em vendas, itens nem pagamentos_venda, por isso nao altera Vendas nem Lucro. data_operacional de caixa_movimentos e coluna gerada.
-
-### Funcoes de leitura para a Sessao F (Total a receber)
-
-- total_a_receber(p_loja) returns numeric.
-- fiado_clientes(p_loja) returns (cliente_id, nome, telefone, deve, pago, falta, desde, dias_atraso), ordenada por maior atraso; so clientes com falta > 0.
-- saldo_fiado_cliente(p_loja, p_cliente) returns (deve, pago, falta).
-- historico_cliente(p_loja, p_cliente) returns (tipo 'compra'|'pagamento', data, valor, metodo, ref_id).
-Todas so para dono e caixa. Alem disso: editar_cliente(p_loja, p_cliente, p_nome, p_telefone) e um trigger que impede apagar clientes com historico de fiado.
