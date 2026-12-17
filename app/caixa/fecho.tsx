@@ -17,7 +17,7 @@ export function Fecho({sistema,acao}: {sistema:number; acao:(dados:FormData)=>Pr
   const campo = 'min-h-12 w-full rounded-xl border border-current bg-transparent px-3';
   return <form action={acao} className="space-y-3">
     <h2 className="font-semibold">Fechar Caixa</h2>
-    <p>Conta só o dinheiro físico. Depois de fechar, não podes reabrir o dia.</p>
+    <p>Conta só o dinheiro físico. Depois de fechar, só o Dono pode reabrir o dia.</p>
     <p>Sistema diz: {formatarKz(sistema)}</p>
     <label className="block">Contado na mão (Kz)<input className={campo} name="valor" inputMode="decimal" value={valor} onChange={e=>setValor(e.target.value)} required /></label>
     <p aria-live="polite">Diferença: {diferenca === null ? '—' : formatarKz(diferenca)}</p>
