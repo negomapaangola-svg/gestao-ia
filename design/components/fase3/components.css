@@ -4,3 +4,5 @@
 @media(prefers-reduced-motion:reduce){.gia-skeleton i{animation:none}}
 
 .gia-auth-error{color:var(--color-danger);font-size:.85rem;margin:0}
+
+.gia-dialog-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:20px}.gia-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
