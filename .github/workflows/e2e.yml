@@ -72,7 +72,8 @@ jobs:
           script: |
             const fs = require('fs');
             const NL = String.fromCharCode(10);
-            const cauda = (p, n) => fs.existsSync(p) ? fs.readFileSync(p, 'utf8').split(NL).slice(-n).join(NL) : '(sem ficheiro ' + p + ')';
+            const semChaves = (l) => !/sb_|publishable|secret|jwt/i.test(l);
+            const cauda = (p, n) => fs.existsSync(p) ? fs.readFileSync(p, 'utf8').split(NL).filter(semChaves).slice(-n).join(NL) : '(sem ficheiro ' + p + ')';
             const ev = fs.existsSync('e2e/evidencias/evidencias.jsonl') ? cauda('e2e/evidencias/evidencias.jsonl', 30) : '(sem evidências)';
-            const corpo = 'Diagnóstico E2E (temporário) — commit ' + context.sha + NL + '```' + NL + '--- supabase start' + NL + cauda('resultados/supabase-start.txt', 25) + NL + '--- playwright' + NL + cauda('resultados/playwright.txt', 70) + NL + '--- evidências' + NL + ev + NL + '```';
+            const corpo = 'Diagnóstico E2E (temporário) — commit ' + context.sha + NL + '```' + NL + '--- supabase start' + NL + cauda('resultados/supabase-start.txt', 12) + NL + '--- playwright' + NL + cauda('resultados/playwright.txt', 70) + NL + '--- evidências' + NL + ev + NL + '```';
             await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: 11, body: corpo.slice(-60000) });

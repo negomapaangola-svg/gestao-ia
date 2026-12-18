@@ -55,7 +55,7 @@ async function entrarNaUI(page, mail) {
   await page.locator('input[name=email]').fill(mail);
   await page.locator('input[name=password]').fill(SENHA);
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await page.waitForURL((u) => u.pathname === '/');
+  await page.waitForURL((u) => u.pathname !== '/login');
 }
 
 test('registo cria a conta e abre a criacao da loja', async ({ page }, info) => {
@@ -74,6 +74,8 @@ test('registo cria a conta e abre a criacao da loja', async ({ page }, info) => 
 });
 
 test('criar loja cria os dois armazens por defeito', async ({ page }, info) => {
+  await entrarNaUI(page, email);
+  await page.goto('/loja/nova');
   await page.locator('input[name=nome]').fill('Loja E2E');
   await page.getByRole('button', { name: 'Criar loja' }).click();
   await page.waitForURL((u) => u.pathname !== '/loja/nova');
@@ -105,6 +107,7 @@ test('entrada de mercadoria no armazem por defeito', async ({ page }, info) => {
 });
 
 test('entrada do mesmo produto no segundo armazem', async ({ page }, info) => {
+  await entrarNaUI(page, email);
   await page.goto('/mercadorias/entrada');
   await page.locator('#produto').selectOption({ label: `${NOME_PRODUTO} (pcs)` });
   await page.locator('input[name=quantidade]').fill('5');
