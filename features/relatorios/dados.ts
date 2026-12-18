@@ -13,6 +13,7 @@ export type Mes = {
 export type TopProduto = { produtoId: string; nome: string; unidade: string; quantidade: number; vendas: number; lucro: number };
 export type Alerta = { tipo: TipoAlerta; produtoId: string; nome: string; unidade: string; valor: number };
 export type SemCusto = { produtoId: string; nome: string; unidade: string };
+export type Extra = { caixaFechado: boolean; pagamentosClientesHoje: number; pagamentosClientesMes: number | null; totalAReceber: number };
 
 type Linha = Record<string, unknown>;
 
@@ -77,4 +78,15 @@ export async function lerAlertas(lojaId: string): Promise<Alerta[]> {
 export async function lerSemCusto(lojaId: string): Promise<SemCusto[]> {
   const linhas = await chamar("produtos_sem_custo", { p_loja: lojaId });
   return linhas.map((r) => ({ produtoId: String(r.produto_id), nome: String(r.nome), unidade: String(r.unidade) }));
+}
+
+// Sessao H (0802): Caixa fechado, Pagamentos de Clientes e Total a receber. So leitura; nunca entra em vendas nem lucro.
+export async function lerExtra(lojaId: string): Promise<Extra> {
+  const [r] = await chamar("resumo_extra", { p_loja: lojaId });
+  return {
+    caixaFechado: r?.caixa_fechado === true,
+    pagamentosClientesHoje: n(r?.pagamentos_clientes_hoje),
+    pagamentosClientesMes: r?.pagamentos_clientes_mes === null || r?.pagamentos_clientes_mes === undefined ? null : n(r.pagamentos_clientes_mes),
+    totalAReceber: n(r?.total_a_receber),
+  };
 }

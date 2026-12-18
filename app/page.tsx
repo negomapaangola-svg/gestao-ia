@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { AlertasLista } from "@/features/relatorios/alertas-lista";
 import { AtualizarAuto } from "@/features/relatorios/atualizar-auto";
 import { classeLucro } from "@/features/relatorios/apresentacao";
-import { lerAlertas, lerMes, lerResumo, lerTopProdutos } from "@/features/relatorios/dados";
+import { lerAlertas, lerExtra, lerMes, lerResumo, lerTopProdutos } from "@/features/relatorios/dados";
 
 export const dynamic = "force-dynamic";
 
@@ -38,11 +38,12 @@ export default async function Inicio() {
     );
   }
 
-  const [resumo, alertas, mes, top] = await Promise.all([
+  const [resumo, alertas, mes, top, extra] = await Promise.all([
     lerResumo(ctx.lojaId),
     lerAlertas(ctx.lojaId),
     ehDono ? lerMes(ctx.lojaId) : Promise.resolve(null),
     ehDono ? lerTopProdutos(ctx.lojaId, 3) : Promise.resolve([]),
+    lerExtra(ctx.lojaId),
   ]);
 
   return (
@@ -59,6 +60,14 @@ export default async function Inicio() {
       <details className="mt-6">
         <summary className="cursor-pointer text-base font-medium text-carvao">Ver mais</summary>
         <div className="mt-3 space-y-3 md:grid md:grid-cols-2 md:gap-3 md:space-y-0">
+          <Card>
+            <h2 className="text-sm font-semibold text-carvao">Caixa e Clientes</h2>
+            <dl className="mt-2 space-y-1 text-sm text-carvao">
+              <div className="flex justify-between"><dt>Caixa de hoje</dt><dd className="font-semibold">{extra.caixaFechado ? "Fechado" : "Aberto"}</dd></div>
+              <div className="flex justify-between"><dt>Pagamentos de Clientes</dt><dd className="tabular-nums">{formatarKz(extra.pagamentosClientesHoje)}</dd></div>
+              <div className="flex justify-between"><dt>Total a receber</dt><dd className="tabular-nums">{formatarKz(extra.totalAReceber)}</dd></div>
+            </dl>
+          </Card>
           <Card>
             <h2 className="text-sm font-semibold text-carvao">Alertas</h2>
             <div className="mt-2">
