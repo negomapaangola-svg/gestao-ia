@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-AO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gestão IA — Fundação visual</title><link rel="stylesheet" href="../../../design/tokens/tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--color-bg);color:var(--color-text);font:14px var(--font-body)}
+main{max-width:1100px;margin:auto;padding:28px}h1,h2{font-family:var(--font-heading)}h1{font-size:32px;margin:0}h2{font-size:18px;margin:0 0 16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:28px}header img{width:min(290px,48vw)}
+.panel{background:var(--color-surface);border:var(--border);border-radius:var(--radius-lg);padding:20px;margin:14px 0;box-shadow:var(--shadow-xs)}
+.logos{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.logo-box{min-height:130px;border:var(--border);border-radius:var(--radius-md);display:grid;place-items:center;padding:18px;background:white}.logo-box img{max-width:100%;max-height:90px}.dark{background:#073F46}
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}.swatch{border:var(--border);border-radius:var(--radius-md);overflow:hidden}.chip{height:58px}.swatch p{padding:8px;margin:0;font-size:12px}
+.icons{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}.icon-card{border:var(--border);border-radius:var(--radius-md);padding:12px 6px;display:grid;justify-items:center;gap:8px;background:white}.icon-card svg{width:24px;height:24px;fill:none;stroke:var(--color-text);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.icon-card span{font-size:11px;color:var(--color-text-muted)}
+.states{display:flex;flex-wrap:wrap;gap:10px}.state{padding:12px 18px;border-radius:var(--radius-md);border:1px solid var(--color-primary);color:white;background:var(--color-primary);font-weight:600}.state:active{transform:translateY(1px)}.state.disabled{opacity:.4;pointer-events:none}.state.error{background:var(--color-danger);border-color:var(--color-danger)}.muted{color:var(--color-text-muted)}@media(max-width:600px){main{padding:16px}header{align-items:flex-start;flex-direction:column}}
+</style></head><body><main>
+<header><div><p class="muted">BRAND FOUNDATION / OPÇÃO D</p><h1>Gestão IA</h1><p class="muted">Fundação, logótipo e ícones</p></div><img src="../../../design/logo/positivo.svg" alt="Gestão IA"></header>
+<section class="panel"><h2>01 — Variações do logótipo</h2><div class="logos">
+<div class="logo-box"><img src="../../../design/logo/completo.svg" alt="Logótipo completo"></div>
+<div class="logo-box dark"><img src="../../../design/logo/sobre-fundo-escuro.svg" alt="Logótipo sobre fundo escuro"></div>
+<div class="logo-box"><img src="../../../design/logo/positivo.svg" alt="Logótipo positivo"></div>
+<div class="logo-box"><img src="../../../design/logo/simbolo.svg" alt="Símbolo"></div></div></section>
+<section class="panel"><h2>02 — Paleta e funções</h2><div class="swatches">
+<div class="swatch"><div class="chip" style="background:#0F766E"></div><p>Teal · #0F766E<br>Primária</p></div>
+<div class="swatch"><div class="chip" style="background:#10B981"></div><p>Emerald · #10B981<br>Apoio</p></div>
+<div class="swatch"><div class="chip" style="background:#D4A017"></div><p>Gold · #D4A017<br>Destaque</p></div>
+<div class="swatch"><div class="chip" style="background:#F8FAFC"></div><p>Off-white · #F8FAFC<br>Fundo</p></div>
+<div class="swatch"><div class="chip" style="background:#0B3F43"></div><p>Texto · #0B3F43<br>Texto e valores</p></div>
+<div class="swatch"><div class="chip" style="background:#B4534B"></div><p>Alerta · #B4534B<br>Uso restrito</p></div>
+</div></section>
+<section class="panel"><h2>03 — Tipografia</h2><h1>Gestão clara, decisões melhores.</h1><p class="muted">Inter para textos e interfaces. Sora para títulos e números de destaque.</p><h1 class="numeric">125.000 Kz</h1></section>
+<section class="panel"><h2>04 — Estados de referência</h2><div class="states"><button class="state">Normal</button><button class="state">Activo</button><button class="state disabled">Desactivado</button><button class="state error">Erro</button></div><p class="muted">Estados demonstrativos da fundação visual; componentes interactivos serão desenvolvidos na Fase 2.</p></section>
+<section class="panel"><h2>05 — Ícones (24×24)</h2><div class="icons"><div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#dashboard"/></svg><span>dashboard</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#vendas"/></svg><span>vendas</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#mercadorias"/></svg><span>mercadorias</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#clientes"/></svg><span>clientes</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#caixa"/></svg><span>caixa</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#relatorios"/></svg><span>relatorios</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#definicoes"/></svg><span>definicoes</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#adicionar"/></svg><span>adicionar</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#procurar"/></svg><span>procurar</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#editar"/></svg><span>editar</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#apagar"/></svg><span>apagar</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#guardar"/></svg><span>guardar</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#fechar"/></svg><span>fechar</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#voltar"/></svg><span>voltar</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#ver-mais"/></svg><span>ver-mais</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#filtrar"/></svg><span>filtrar</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#partilhar"/></svg><span>partilhar</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#imprimir"/></svg><span>imprimir</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#atualizar"/></svg><span>atualizar</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#dinheiro"/></svg><span>dinheiro</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#tpa"/></svg><span>tpa</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#transferencia"/></svg><span>transferencia</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#fiado"/></svg><span>fiado</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#troco"/></svg><span>troco</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#entrada"/></svg><span>entrada</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#saida"/></svg><span>saida</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#sucesso"/></svg><span>sucesso</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#alerta"/></svg><span>alerta</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#erro"/></svg><span>erro</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#informacao"/></svg><span>informacao</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#relogio"/></svg><span>relogio</span></div>
+<div class="icon-card"><svg><use href="../../../design/icons/sprite.svg#cadeado"/></svg><span>cadeado</span></div></div></section>
+<p class="muted">Gestão IA · Identidade visual · Fase 1</p>
+</main></body></html>
