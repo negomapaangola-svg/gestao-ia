@@ -95,3 +95,5 @@
 - A falha de quota anterior ao merge fica registada como limitação externa do provider; não impediu o check Vercel do merge commit de terminar com sucesso.
 - Branches `identidade/*` mantidas, sem qualquer eliminação.
 - Não foram alterados a aplicação, `docs/CONTRATO.md`, Supabase, segredos ou configuração de produção. A validação visual dos componentes React integrados no site continua reservada ao PR de integração.
+
+- Nota sobre o commit documental desta actualização (`b1d728a58ca86896371e0647534be8500471f62f`): a consulta do push não devolveu novos workflows GitHub Actions; o check Vercel desse commit terminou em `failure` com o limite diário do plano (`build-rate-limit`). Este resultado posterior não altera o check Vercel `success` observado no merge commit `f8affce3`.
