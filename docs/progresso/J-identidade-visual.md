@@ -65,8 +65,8 @@
 - O registo detalhado da validação está em `docs/identidade/fase3/VALIDACAO.md`.
 - Commit documental separado da validação: `37fb81f1d3c97fdfb5fa906ff61a2216b741732e`.
 - A reconciliação deste ficheiro mantém como base todo o histórico já existente na `main` (incluindo os registos dos PRs #12 e #13, resultados dos checks, HTTP 403 da Vercel e limite diário de deployments) e acrescenta esta actualização da Fase 3.
-- Commit de reconciliação documental na branch `identidade/fase3`: será identificado após a gravação.
-- SHA do head e estado dos checks: confirmar após a reconciliação e a mudança da base do PR #14.
+- Commit de reconciliação documental na branch `identidade/fase3`: `47e3b869b078495deeab2621256e79b2f7d2b60c`.
+- Após a reconciliação e a mudança da base do PR #14, foi criado um commit documental final para registar este SHA e provocar a actualização do PR; os checks `qualidade`, `e2e` e `sql` serão verificados nesse head final.
 - Vercel no PR #14: o check reportou falha de deployment por limite diário do plano (`api-deployments-free-per-day`, mais de 100 deployments; mensagem do provider indicou aguardar 24 horas/1 dia). Esta falha é tratada como externa ao código e fica registada. A consulta de deployments também teve resposta HTTP 403, pelo que não foi possível verificar directamente o deployment.
 - Por autorização explícita do Dono, a base do PR #14 será alterada de `identidade/fase2` para `main`. Esta autorização não inclui autorização de merge.
 - Manter todas as branches `identidade/*`; não apagar nenhuma.
