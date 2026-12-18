@@ -1,0 +1,11 @@
+/* Variáveis espelhadas de design/tokens/tokens.css — manter este ficheiro sincronizado com a fonte dos tokens. */
+:root{
+--color-bg:#F8FAFC;--color-surface:#FFFFFF;--color-text:#0B3F43;--color-text-muted:#52666A;
+--color-primary:#0F766E;--color-primary-hover:#0B625C;--color-primary-pressed:#084F4A;
+--color-support:#10B981;--color-premium:#D4A017;--color-danger:#B4534B;--color-danger-bg:#F8ECEA;
+--color-success-bg:#E8F6F1;--color-disabled-bg:#E8EFEE;--color-disabled-text:#829391;
+--color-border:#E2E8E6;--color-focus:#0F766E;
+--font-heading:'Sora',Arial,sans-serif;--font-body:'Inter',Arial,sans-serif;--font-numbers:'Sora',Arial,sans-serif;
+--radius-md:12px;--radius-lg:16px;--radius-pill:999px;--border:1px solid var(--color-border);
+--shadow:0 2px 8px rgba(11,63,67,.06)
+}

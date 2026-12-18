@@ -55,3 +55,30 @@
 - A consulta de workflows do head do PR #13 (`58b6c833`) não devolveu check runs. Os checks `sql`, `qualidade` e `e2e` já tinham concluído com sucesso no commit-base da main após a integração do PR #12; não os apresentamos como checks executados no head do PR #13.
 - PR #14 permanece aberto e sem merge. A validação visual da Fase 3 continua pendente; só deverá avançar após o registo dessa validação e nova verificação dos checks do head actual.
 - Nenhuma alteração ao contrato, à aplicação, ao Supabase, a segredos ou à configuração de produção foi feita nesta operação.
+
+## Actualização — PR #14, Fase 3 e reconciliação documental (2026-12-18, WAT)
+
+- PR #14: https://github.com/negomapaangola-svg/gestao-ia/pull/14. Continua aberto e sem merge.
+- Correcção em `design/components/fase3/feedback.tsx`: callback `close` guardada em `closeRef`; o efeito do listener de teclado depende apenas de `[open, ref]` e chama `closeRef.current()` ao receber Escape.
+- Em 18/12/2026, o Dono aprovou a validação visual manual apenas do preview HTML, a 390 px e 1440 px; as maquetas do ZIP não foram abrangidas, incluindo menus por papel, aviso acima da barra inferior, navegação com Tab e Shift+Tab, fecho com Esc e devolução do foco.
+- Limitação expressa: a validação cobre apenas o preview HTML e as maquetas. Não cobre os componentes React integrados no site; estes serão validados no PR de integração. A checklist React permanece pendente.
+- O registo detalhado da validação está em `docs/identidade/fase3/VALIDACAO.md`.
+- Commit documental separado da validação: `37fb81f1d3c97fdfb5fa906ff61a2216b741732e`.
+- A reconciliação deste ficheiro mantém como base todo o histórico já existente na `main` (incluindo os registos dos PRs #12 e #13, resultados dos checks, HTTP 403 da Vercel e limite diário de deployments) e acrescenta esta actualização da Fase 3.
+- Commit de reconciliação documental na branch `identidade/fase3`: `47e3b869b078495deeab2621256e79b2f7d2b60c`.
+- Após a reconciliação e a mudança da base do PR #14, foi criado um commit documental final para registar este SHA e provocar a actualização do PR; os checks `qualidade`, `e2e` e `sql` serão verificados nesse head final.
+- Vercel no PR #14: o check reportou falha de deployment por limite diário do plano (`api-deployments-free-per-day`, mais de 100 deployments; mensagem do provider indicou aguardar 24 horas/1 dia). Esta falha é tratada como externa ao código e fica registada. A consulta de deployments também teve resposta HTTP 403, pelo que não foi possível verificar directamente o deployment.
+- Por autorização explícita do Dono, a base do PR #14 será alterada de `identidade/fase2` para `main`. Esta autorização não inclui autorização de merge.
+- Manter todas as branches `identidade/*`; não apagar nenhuma.
+- Não alterar a aplicação, `docs/CONTRATO.md`, Supabase, segredos ou configuração de produção.
+
+
+## Actualização — correcção TSX e checks da Fase 3 (2026-12-18)
+
+- O CI do PR #14 detectou erro de sintaxe JSX em `design/components/fase3/auth.tsx`: fragmento aberto no ramo condicional de AuthScreen sem o respectivo fecho após o label da palavra-passe. A validação visual anterior cobriu apenas o preview HTML e não detectou este erro de compilação React.
+- Por autorização explícita do Dono, foi acrescentado apenas `</>` imediatamente após o label da palavra-passe, sem alterações a textos, campos, atributos, classes ou comportamento.
+- Commit da correcção: `4a645b7e5fc1602736ced8b9c8e17b7e28f317cf`.
+- Checks do SHA da correcção: Qualidade — success; CI — success; E2E — success (incluindo build e Playwright desktop/telemóvel); Testes SQL — success.
+- Vercel: falha externa ao código por limite diário de deployments (build-rate-limit/quota). Mantida a distinção entre esta limitação do provider e os checks de código.
+- A validação visual dos componentes React dentro do site continua reservada ao PR de integração. Este registo dos checks não declara essa validação visual concluída.
+- PR #14 permanece aberto e sem merge. Não foram alterados aplicação, contrato, Supabase, segredos ou produção; nenhuma branch foi apagada.
