@@ -71,3 +71,14 @@
 - Por autorização explícita do Dono, a base do PR #14 será alterada de `identidade/fase2` para `main`. Esta autorização não inclui autorização de merge.
 - Manter todas as branches `identidade/*`; não apagar nenhuma.
 - Não alterar a aplicação, `docs/CONTRATO.md`, Supabase, segredos ou configuração de produção.
+
+
+## Actualização — correcção TSX e checks da Fase 3 (2026-12-18)
+
+- O CI do PR #14 detectou erro de sintaxe JSX em `design/components/fase3/auth.tsx`: fragmento aberto no ramo condicional de AuthScreen sem o respectivo fecho após o label da palavra-passe. A validação visual anterior cobriu apenas o preview HTML e não detectou este erro de compilação React.
+- Por autorização explícita do Dono, foi acrescentado apenas `</>` imediatamente após o label da palavra-passe, sem alterações a textos, campos, atributos, classes ou comportamento.
+- Commit da correcção: `4a645b7e5fc1602736ced8b9c8e17b7e28f317cf`.
+- Checks do SHA da correcção: Qualidade — success; CI — success; E2E — success (incluindo build e Playwright desktop/telemóvel); Testes SQL — success.
+- Vercel: falha externa ao código por limite diário de deployments (build-rate-limit/quota). Mantida a distinção entre esta limitação do provider e os checks de código.
+- A validação visual dos componentes React dentro do site continua reservada ao PR de integração. Este registo dos checks não declara essa validação visual concluída.
+- PR #14 permanece aberto e sem merge. Não foram alterados aplicação, contrato, Supabase, segredos ou produção; nenhuma branch foi apagada.
