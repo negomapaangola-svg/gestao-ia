@@ -1,4 +1,4 @@
-# Validação — Fase 3 (correcções PR #14)
+# Validação — Fase 3 (PR #14)
 
 ## Verificações estáticas executadas
 - O IconName de design/components/fase2/Icon.tsx contém os nomes usados na Fase 3: dashboard, vendas, mercadorias, clientes, caixa, relatorios, definicoes, adicionar, fechar, voltar, ver-mais, dinheiro, fiado, troco, sucesso, alerta, erro e saida. Todos estes símbolos também existem em design/icons/sprite.svg.
@@ -12,19 +12,31 @@
 - Inspecção estática confirmou que as páginas HTML não fazem fetch nem importam cliente Supabase.
 - Cálculos aritméticos: dívida 12.000 − 5.000 = 7.000 Kz; falta de caixa 50.000 − 47.000 = 3.000 Kz; excesso com 52.000 = 2.000 Kz; diferença zero com 50.000.
 
-## Continua por validar visualmente
-Não foi executado browser visual nesta revisão. Permanecem por validar a 390 px e 1440 px: disposição real dos componentes, ausência de sobreposição do toast com a navegação e safe area, carregamento visual dos ícones SVG, foco por teclado, contenção e retorno de foco nos diálogos e capturas de ecrã.
+## Registo de validação visual manual — 18/12/2026
 
-A validação visual/acessibilidade não está concluída. Não declarar estes testes como aprovados até os executar num browser real.
+**Estado: APROVADA pelo Dono para o preview HTML e as maquetas do ZIP actualizado.**
+
+O Dono confirmou ter executado a validação visual manual em 18/12/2026, cobrindo:
+- [x] Preview e maquetas a 390 px.
+- [x] Preview e maquetas a 1440 px.
+- [x] Menus apresentados de acordo com cada papel.
+- [x] Aviso/toast acima da barra de navegação inferior.
+- [x] Janelas/diálogos: navegação com Tab.
+- [x] Janelas/diálogos: navegação inversa com Shift+Tab.
+- [x] Janelas/diálogos: fecho com Esc.
+- [x] Devolução do foco ao elemento que abriu a janela.
+
+**Limitação expressa:** esta validação cobre apenas o preview HTML e as maquetas do ZIP actualizado. Não cobre os componentes React integrados dentro do site. O comportamento dos componentes React será validado no PR de integração. Não interpretar esta aprovação como validação React.
 
 ## Correcção do useTrap — 2026-12-18
 - A função de fecho é guardada em `closeRef` e actualizada quando a callback muda.
 - O efeito que instala o listener de teclado depende apenas de `[open, ref]`; a tecla Escape chama `closeRef.current()`.
 - A limpeza remove o listener e devolve o foco ao elemento anteriormente activo, se ainda estiver ligado ao documento.
-- Esta alteração corrige a dependência instável da callback; não constitui prova de validação visual nem de acessibilidade em browser.
+- Esta alteração corrige a dependência instável da callback; não constitui prova de validação visual nem de acessibilidade dos componentes React em browser.
 
-## Validação visual e de teclado — PENDENTE
-A validação abaixo deve ser executada na implementação React dos componentes, não apenas nas maquetas HTML. A inspecção ou teste do HTML estático não comprova o comportamento dos componentes React.
+## Validação React no site — PENDENTE (PR de integração)
+
+A validação visual manual acima não abrange os componentes React dentro do site. A lista abaixo deverá ser executada no PR de integração, com os componentes React efectivamente montados na aplicação:
 
 - [ ] Browser real a 390 px: disposição, sem cortes ou sobreposições.
 - [ ] Browser real a 1440 px: disposição e navegação desktop.
@@ -36,4 +48,4 @@ A validação abaixo deve ser executada na implementação React dos componentes
 - [ ] Ao fechar: o foco regressa ao elemento que abriu o diálogo.
 - [ ] Capturas de ecrã a 390 px e 1440 px anexadas como evidência.
 
-**Estado:** correcção de código registada; validação visual/acessibilidade ainda não executada nem aprovada pelo Dono. Não fazer merge do PR #14 até existir o registo explícito dessa validação.
+**Estado React:** ainda não validado. A aprovação do preview HTML/maquetas não substitui esta verificação.
