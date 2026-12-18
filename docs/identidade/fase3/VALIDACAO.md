@@ -1,12 +1,17 @@
-# Validação — Fase 3
+# Validação — Fase 3 (correcções PR #14)
 
-## Verificações executadas
-- 6 páginas HTML (preview + 5 maquetas): estrutura HTML, idioma pt-AO e abertura autónoma verificados por análise estática.
-- ZIP: teste CRC concluído sem erros; 18 ficheiros; 13.560 bytes (abaixo de 2 MB).
-- Cálculos aritméticos de referência: dívida 12.000 − 5.000 = 7.000 Kz; caixa contado 47.000 vs sistema 50.000 = falta de 3.000 Kz; 52.000 = excesso de 2.000 Kz; 50.000 = diferença zero.
+## Verificações estáticas executadas
+- O IconName de design/components/fase2/Icon.tsx contém os nomes usados na Fase 3: dashboard, vendas, mercadorias, clientes, caixa, relatorios, definicoes, adicionar, fechar, voltar, ver-mais, dinheiro, fiado, troco, sucesso, alerta, erro e saida. Todos estes símbolos também existem em design/icons/sprite.svg.
+- O CSS do componente mantém bottom: 20px no desktop e aplica bottom: calc(72px + env(safe-area-inset-bottom)) até 760px.
+- Preview e maquetas aplicam o mesmo afastamento do toast até 620px e mantêm bottom: 20px no desktop.
+- As cinco maquetas importam maquetas/tokens.css; o preview importa maquetas/tokens.css. Comentários no topo identificam design/tokens/tokens.css como fonte de referência.
+- Caminhos relativos dos SVG revistos: as maquetas usam ../../../../design/icons/sprite.svg; o preview usa ../../../design/icons/sprite.svg.
+- Dono: Dashboard, Vendas, Caixa, Clientes como quatro primeiros itens; matriz e documentação actualizadas.
+- INTEGRACAO.md documenta margin-left: 240px no desktop e referencia index.ts.
 - Inspecção estática confirmou que as páginas HTML não fazem fetch nem importam cliente Supabase.
+- Cálculos aritméticos: dívida 12.000 − 5.000 = 7.000 Kz; falta de caixa 50.000 − 47.000 = 3.000 Kz; excesso com 52.000 = 2.000 Kz; diferença zero com 50.000.
 
-## Não validado visualmente
-O browser do ambiente não está disponível para esta execução. Não foi possível abrir o preview a 390 px e 1440 px, testar foco real com teclado, verificar foco preso/retorno nos diálogos nem produzir capturas de ecrã. A implementação inclui os handlers e atributos de acessibilidade, mas esses testes reais permanecem pendentes.
+## Continua por validar visualmente
+Não foi executado browser visual nesta revisão. Permanecem por validar a 390 px e 1440 px: disposição real dos componentes, ausência de sobreposição do toast com a navegação e safe area, carregamento visual dos ícones SVG, foco por teclado, contenção e retorno de foco nos diálogos e capturas de ecrã.
 
-Não declarar a validação visual/acessibilidade como concluída até executar estes testes num browser.
+A validação visual/acessibilidade não está concluída. Não declarar estes testes como aprovados até os executar num browser real.
