@@ -60,7 +60,7 @@
 
 - PR #14: https://github.com/negomapaangola-svg/gestao-ia/pull/14. Continua aberto e sem merge.
 - Correcção em `design/components/fase3/feedback.tsx`: callback `close` guardada em `closeRef`; o efeito do listener de teclado depende apenas de `[open, ref]` e chama `closeRef.current()` ao receber Escape.
-- Em 18/12/2026, o Dono aprovou a validação visual manual do preview HTML e das maquetas do ZIP actualizado, a 390 px e 1440 px, incluindo menus por papel, aviso acima da barra inferior, navegação com Tab e Shift+Tab, fecho com Esc e devolução do foco.
+- Em 18/12/2026, o Dono aprovou a validação visual manual apenas do preview HTML, a 390 px e 1440 px; as maquetas do ZIP não foram abrangidas, incluindo menus por papel, aviso acima da barra inferior, navegação com Tab e Shift+Tab, fecho com Esc e devolução do foco.
 - Limitação expressa: a validação cobre apenas o preview HTML e as maquetas. Não cobre os componentes React integrados no site; estes serão validados no PR de integração. A checklist React permanece pendente.
 - O registo detalhado da validação está em `docs/identidade/fase3/VALIDACAO.md`.
 - Commit documental separado da validação: `37fb81f1d3c97fdfb5fa906ff61a2216b741732e`.
