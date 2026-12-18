@@ -31,7 +31,7 @@
 
 ## Merge e validação — 2026-12-18 (WAT)
 - PR #9 fundido em `main` por squash (commit `99b397c`), com aprovação explícita do responsável. Deploy de produção da Vercel desse commit: estado READY (a build compilou). Isto não valida o comportamento.
-- Testes manuais no preview com Dono, Caixa e Armazém: o responsável (Fred Tomás) comunicou que "os testes deram certos". O assistente não recebeu detalhe de quais cenários, que papis nem resultados por cenário, e não os verificou de forma independente.
+- Testes manuais no preview com Dono, Caixa e Armazém: o responsável (Fred Tomás) comunicou que "os testes deram certos". O assistente não recebeu detalhe de quais cenários, que papéis nem resultados por cenário, e não os verificou de forma independente.
 
 ## Pendente
 - Workflow manual: deixado de fora por decisão do responsável.
