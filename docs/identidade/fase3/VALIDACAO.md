@@ -6,7 +6,7 @@
 - Preview e maquetas aplicam o mesmo afastamento do toast até 620px e mantêm bottom: 20px no desktop.
 - As cinco maquetas importam maquetas/tokens.css; o preview importa maquetas/tokens.css. Comentários no topo identificam design/tokens/tokens.css como fonte de referência.
 - Caminhos relativos dos SVG revistos: as maquetas usam ../../../../design/icons/sprite.svg; o preview usa ../../../design/icons/sprite.svg; os ficheiros de destino existem no ZIP.
-- ZIP reconstruído: 20 ficheiros, 19.246 bytes, CRC OK; inclui design/tokens/tokens.css, design/components/fase2/Icon.tsx, design/icons/sprite.svg e maquetas/tokens.css.
+- ZIP reconstruído: 20 ficheiros, 19.352 bytes, CRC OK; inclui design/tokens/tokens.css, design/components/fase2/Icon.tsx, design/icons/sprite.svg e maquetas/tokens.css.
 - Dono: Dashboard, Vendas, Caixa, Clientes como quatro primeiros itens; matriz e documentação actualizadas.
 - INTEGRACAO.md documenta margin-left: 240px no desktop e referencia index.ts.
 - Inspecção estática confirmou que as páginas HTML não fazem fetch nem importam cliente Supabase.
