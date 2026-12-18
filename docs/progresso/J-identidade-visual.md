@@ -44,3 +44,14 @@
 - Vercel: a consulta de deployments permanece bloqueada por HTTP 403 (sem permissão de listagem). O preview da Fase 1 também tinha falhado devido ao limite diário de deployments do plano gratuito (mensagem do provider: rate limited / aguardar 24 horas). Não foi possível confirmar o deployment de produção do commit #12.
 - PR #14 permanece aberto, sem merge; a validação visual da Fase 3 continua pendente do registo explícito do Dono.
 - Sem alterações ao contrato, aplicação, Supabase, segredos ou configuração de produção.
+
+## Actualização — PR #13 integrado na main (2026-12-18, WAT)
+
+- Após autorização explícita do Dono, foi feito o merge normal do PR #13: https://github.com/negomapaangola-svg/gestao-ia/pull/13.
+- Verificação antes do merge: PR aberto, base `main`, `mergeable=true`; head `58b6c833cfbf72fafedc3bb48bea34fc94700bf2`; diff limitado a 7 ficheiros, 236 adições e 0 remoções, apenas em `design/components/fase2/` e `docs/identidade/fase2/`.
+- Merge confirmado: PR fechado como merged; merge commit `ceb776efff0591a4bbbf4624cb3699cd0aa956bc`.
+- Verificação posterior: a branch `main` aponta exactamente para `ceb776efff0591a4bbbf4624cb3699cd0aa956bc`.
+- O preview Vercel associado ao PR #13 foi reportado pelo Vercel GitHub bot como `Ready`: https://gestao-ia-git-identidade-fase2-negomapaangola-svg.vercel.app. Isto confirma o preview, não uma publicação em produção.
+- A consulta de workflows do head do PR #13 (`58b6c833`) não devolveu check runs. Os checks `sql`, `qualidade` e `e2e` já tinham concluído com sucesso no commit-base da main após a integração do PR #12; não os apresentamos como checks executados no head do PR #13.
+- PR #14 permanece aberto e sem merge. A validação visual da Fase 3 continua pendente; só deverá avançar após o registo dessa validação e nova verificação dos checks do head actual.
+- Nenhuma alteração ao contrato, à aplicação, ao Supabase, a segredos ou à configuração de produção foi feita nesta operação.
