@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Banknote, Check, ChevronLeft, CreditCard, ArrowLeftRight, Minus, Plus, Search, Trash2, UserRound } from "lucide-react";
 import { Button } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
@@ -19,10 +19,13 @@ import type { ConfirmarVendaResultado } from "./tipos";
 export type ProdutoLinha = { produtoId: string; armazemId: string; armazemNome: string; nome: string; unidade: Unidade; precoCent: number; stockMil: number };
 export type ClienteOpcao = { id: string; nome: string };
 type Linha = ProdutoLinha & { qtdTexto: string };
-type Espera = { id: string; criadoEm: string; linhas: Linha[] };
+type Espera = { id: string; criadoEm: string; revisao: number; linhas: Linha[] };
+type EsperaAntiga = { id: string; criadoEm: string; linhas: Linha[] };
+type ItemEspera = { produto_id: string; armazem_id: string; quantidade: number };
+type LinhaServidor = { id: string; itens: ItemEspera[]; revisao: number; atualizado_em: string };
 type Passo = "produtos" | "pagamento" | "confirmar" | "feito";
 
-const chaveEspera = (lojaId: string) => `gestao-ia:vendas-espera:${lojaId}`;
+const chaveAntiga = (lojaId: string) => `gestao-ia:vendas-espera:${lojaId}`;
 const classeCampo = "h-12 w-full rounded-xl border border-cinza bg-bege px-4 text-base text-carvao outline-none focus:border-verde";
 
 function qtdMil(l: Linha): number {
@@ -30,6 +33,15 @@ function qtdMil(l: Linha): number {
 }
 function totalDe(linhas: Linha[]): number {
   return linhas.reduce((s, l) => s + totalLinhaCent(qtdMil(l), l.precoCent), 0);
+}
+function itensDe(linhas: Linha[]): ItemEspera[] {
+  return linhas.map((l) => ({ produto_id: l.produtoId, armazem_id: l.armazemId, quantidade: qtdMil(l) / 1000 }));
+}
+function linhasDe(itens: ItemEspera[], produtos: ProdutoLinha[]): Linha[] {
+  return itens.flatMap((i) => {
+    const p = produtos.find((x) => x.produtoId === i.produto_id && x.armazemId === i.armazem_id);
+    return p ? [{ ...p, qtdTexto: formatarQtd(Math.round(i.quantidade * 1000), p.unidade) }] : [];
+  });
 }
 
 export default function VendasCliente({ lojaId, produtos, clientes: clientesIniciais }: { lojaId: string; produtos: ProdutoLinha[]; clientes: ClienteOpcao[] }) {
@@ -39,7 +51,7 @@ export default function VendasCliente({ lojaId, produtos, clientes: clientesInic
   const [busca, setBusca] = useState("");
   const [verMais, setVerMais] = useState(false);
   const [espera, setEspera] = useState<Espera[]>([]);
-  const [carregado, setCarregado] = useState(false);
+  const [esperaAtual, setEsperaAtual] = useState<{ id: string; revisao: number } | null>(null);
   const [din, setDin] = useState("");
   const [tpa, setTpa] = useState("");
   const [tra, setTra] = useState("");
@@ -53,20 +65,45 @@ export default function VendasCliente({ lojaId, produtos, clientes: clientesInic
   const [aEnviar, setAEnviar] = useState(false);
   const [resultado, setResultado] = useState<ConfirmarVendaResultado | null>(null);
 
-  useEffect(() => {
-    try {
-      const bruto = localStorage.getItem(chaveEspera(lojaId));
-      if (bruto) setEspera(JSON.parse(bruto) as Espera[]);
-    } catch {
-      setEspera([]);
+  const carregarEspera = useCallback(async () => {
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from("vendas_em_espera")
+      .select("id, itens, revisao, atualizado_em")
+      .eq("loja_id", lojaId)
+      .is("resultado", null)
+      .order("atualizado_em", { ascending: false });
+    if (error) {
+      setErro("Nao foi possivel carregar as vendas em espera.");
+      return;
     }
-    setCarregado(true);
-  }, [lojaId]);
+    const lista = (data ?? []) as unknown as LinhaServidor[];
+    setEspera(lista.map((r) => ({ id: r.id, criadoEm: r.atualizado_em, revisao: r.revisao, linhas: linhasDe(r.itens, produtos) })));
+  }, [lojaId, produtos]);
 
   useEffect(() => {
-    if (!carregado) return;
-    localStorage.setItem(chaveEspera(lojaId), JSON.stringify(espera));
-  }, [espera, carregado, lojaId]);
+    async function iniciar() {
+      // Migra as vendas em espera antigas do localStorage para o servidor (idempotente por id).
+      try {
+        const bruto = localStorage.getItem(chaveAntiga(lojaId));
+        if (bruto) {
+          const antigas = JSON.parse(bruto) as EsperaAntiga[];
+          const supabase = createClient();
+          let tudoOk = true;
+          for (const a of antigas) {
+            if (!a.id || !Array.isArray(a.linhas) || a.linhas.length === 0) continue;
+            const { error } = await supabase.rpc("guardar_venda_em_espera", { p_loja: lojaId, p_id: a.id, p_revisao: 0, p_itens: itensDe(a.linhas) });
+            if (error) tudoOk = false;
+          }
+          if (tudoOk) localStorage.removeItem(chaveAntiga(lojaId));
+        }
+      } catch {
+        // JSON invalido no localStorage: mantem-se sem apagar para nao perder dados.
+      }
+      await carregarEspera();
+    }
+    void iniciar();
+  }, [lojaId, carregarEspera]);
 
   const total = useMemo(() => totalDe(linhas), [linhas]);
   const pagamento = useMemo(
@@ -117,27 +154,62 @@ export default function VendasCliente({ lojaId, produtos, clientes: clientesInic
     setNovo(false);
     setErro("");
   }
-  function porEmEspera() {
+
+  // Guarda o carrinho atual no servidor: atualiza o rascunho retomado ou cria um novo.
+  async function guardarCarrinho(): Promise<boolean> {
+    const supabase = createClient();
+    const { error } = await supabase.rpc("guardar_venda_em_espera", {
+      p_loja: lojaId,
+      p_id: esperaAtual ? esperaAtual.id : crypto.randomUUID(),
+      p_revisao: esperaAtual ? esperaAtual.revisao : 0,
+      p_itens: itensDe(linhas),
+    });
+    if (error) {
+      setErro(error.message);
+      return false;
+    }
+    return true;
+  }
+
+  async function porEmEspera() {
     if (linhas.length === 0) return;
-    setEspera((e) => [...e, { id: crypto.randomUUID(), criadoEm: new Date().toISOString(), linhas }]);
+    setErro("");
+    if (!(await guardarCarrinho())) return;
     setLinhas([]);
+    setEsperaAtual(null);
     limparPagamento();
     setPasso("produtos");
+    await carregarEspera();
   }
-  function retomar(id: string) {
+
+  async function retomar(id: string) {
     const alvo = espera.find((e) => e.id === id);
     if (!alvo) return;
-    setEspera((e) => {
-      const resto = e.filter((x) => x.id !== id);
-      return linhas.length > 0 ? [...resto, { id: crypto.randomUUID(), criadoEm: new Date().toISOString(), linhas }] : resto;
-    });
+    setErro("");
+    if (linhas.length > 0 && !(await guardarCarrinho())) return;
+    if (alvo.linhas.length === 0) {
+      setErro("Os produtos desta venda ja nao estao disponiveis.");
+      await carregarEspera();
+      return;
+    }
     setLinhas(alvo.linhas);
+    setEsperaAtual({ id: alvo.id, revisao: alvo.revisao });
     limparPagamento();
     setPasso("produtos");
     setAba("nova");
+    await carregarEspera();
   }
-  function apagarEspera(id: string) {
-    setEspera((e) => e.filter((x) => x.id !== id));
+
+  async function apagarEspera(id: string) {
+    setErro("");
+    const supabase = createClient();
+    const { error } = await supabase.rpc("apagar_venda_em_espera", { p_loja: lojaId, p_id: id });
+    if (error) {
+      setErro(error.message);
+      return;
+    }
+    if (esperaAtual?.id === id) setEsperaAtual(null);
+    await carregarEspera();
   }
 
   async function criarCliente() {
@@ -179,21 +251,48 @@ export default function VendasCliente({ lojaId, produtos, clientes: clientesInic
       { metodo: "transferencia", valor: pagamento.transferencia / 100 },
       { metodo: "fiado", valor: pagamento.fiado / 100 },
     ].filter((p) => p.valor > 0);
-    const { data, error } = await supabase.rpc("confirmar_venda", {
-      p_loja: lojaId,
-      p_itens: linhas.map((l) => ({ produto_id: l.produtoId, armazem_id: l.armazemId, quantidade: qtdMil(l) / 1000 })),
-      p_pagamentos: pagamentos,
-      p_cliente: pagamento.fiado > 0 ? clienteId : undefined,
-    });
+    const cliente = pagamento.fiado > 0 ? clienteId : undefined;
+
+    let resposta: { data: unknown; error: { message: string } | null };
+    if (esperaAtual) {
+      // Atualiza o rascunho retomado e conclui-o; confirmar_venda continua a ser o unico ponto que efetiva.
+      const guardado = await supabase.rpc("guardar_venda_em_espera", {
+        p_loja: lojaId,
+        p_id: esperaAtual.id,
+        p_revisao: esperaAtual.revisao,
+        p_itens: itensDe(linhas),
+      });
+      if (guardado.error || typeof guardado.data !== "number") {
+        setAEnviar(false);
+        setErro(guardado.error?.message ?? "Nao foi possivel atualizar a venda em espera.");
+        return;
+      }
+      resposta = await supabase.rpc("confirmar_venda_em_espera", {
+        p_loja: lojaId,
+        p_id: esperaAtual.id,
+        p_revisao: guardado.data,
+        p_pagamentos: pagamentos,
+        p_cliente: cliente,
+      });
+    } else {
+      resposta = await supabase.rpc("confirmar_venda", {
+        p_loja: lojaId,
+        p_itens: itensDe(linhas),
+        p_pagamentos: pagamentos,
+        p_cliente: cliente,
+      });
+    }
     setAEnviar(false);
-    if (error || !data) {
-      setErro(error?.message ?? "Nao foi possivel confirmar a venda.");
+    if (resposta.error || !resposta.data) {
+      setErro(resposta.error?.message ?? "Nao foi possivel confirmar a venda.");
       return;
     }
-    setResultado(data as unknown as ConfirmarVendaResultado);
+    setResultado(resposta.data as unknown as ConfirmarVendaResultado);
     setLinhas([]);
+    setEsperaAtual(null);
     limparPagamento();
     setPasso("feito");
+    await carregarEspera();
   }
 
   function novaVenda() {
@@ -324,19 +423,20 @@ export default function VendasCliente({ lojaId, produtos, clientes: clientesInic
     <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 bg-bege px-4 pb-44 pt-6 text-carvao">
       <div className="flex gap-2">
         <button type="button" onClick={() => setAba("nova")} className={`h-12 flex-1 rounded-xl border border-cinza text-base ${aba === "nova" ? "bg-cinza font-semibold" : ""}`}>Venda</button>
-        <button type="button" onClick={() => setAba("espera")} className={`h-12 flex-1 rounded-xl border border-cinza text-base ${aba === "espera" ? "bg-cinza font-semibold" : ""}`}>Em espera ({espera.length})</button>
+        <button type="button" onClick={() => { setAba("espera"); void carregarEspera(); }} className={`h-12 flex-1 rounded-xl border border-cinza text-base ${aba === "espera" ? "bg-cinza font-semibold" : ""}`}>Em espera ({espera.length})</button>
       </div>
+      {erro ? <p className="text-vermelho">{erro}</p> : null}
 
       {aba === "espera" ? (
         <div className="flex flex-col gap-3">
           {espera.length === 0 ? <p>Sem vendas em espera.</p> : null}
           {espera.map((e) => (
             <div key={e.id} className="flex items-center gap-3 rounded-2xl border border-cinza p-4">
-              <button type="button" onClick={() => retomar(e.id)} className="flex flex-1 flex-col items-start text-left">
+              <button type="button" onClick={() => void retomar(e.id)} className="flex flex-1 flex-col items-start text-left">
                 <span className="font-semibold">{formatarCent(totalDe(e.linhas))}</span>
                 <span className="text-sm">{e.linhas.length} produtos · {new Date(e.criadoEm).toLocaleTimeString("pt-AO", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Luanda" })}</span>
               </button>
-              <button type="button" aria-label="Apagar" onClick={() => apagarEspera(e.id)} className="flex h-12 w-12 items-center justify-center rounded-xl border border-cinza"><Trash2 size={20} /></button>
+              <button type="button" aria-label="Apagar" onClick={() => void apagarEspera(e.id)} className="flex h-12 w-12 items-center justify-center rounded-xl border border-cinza"><Trash2 size={20} /></button>
             </div>
           ))}
         </div>
@@ -387,7 +487,7 @@ export default function VendasCliente({ lojaId, produtos, clientes: clientesInic
                 );
               })}
               <div className="flex justify-between text-lg font-semibold"><span>Total</span><span>{formatarCent(total)}</span></div>
-              <Button variante="secundario" onClick={porEmEspera}>Pôr em espera</Button>
+              <Button variante="secundario" onClick={() => void porEmEspera()}>Pôr em espera</Button>
             </div>
           ) : null}
 

@@ -8,17 +8,18 @@ import { AlertasLista } from "@/features/relatorios/alertas-lista";
 import { AtualizarAuto } from "@/features/relatorios/atualizar-auto";
 import { classeLucro } from "@/features/relatorios/apresentacao";
 import { DIAS_PARADO } from "@/features/relatorios/config";
-import { lerAlertas, lerMes, lerSemCusto, lerTopProdutos } from "@/features/relatorios/dados";
+import { lerAlertas, lerExtra, lerMes, lerSemCusto, lerTopProdutos } from "@/features/relatorios/dados";
 
 export const dynamic = "force-dynamic";
 
 export default async function Relatorios() {
   const ctx = await exigirContexto(["dono"]);
-  const [mes, top, alertas, semCusto] = await Promise.all([
+  const [mes, top, alertas, semCusto, extra] = await Promise.all([
     lerMes(ctx.lojaId),
     lerTopProdutos(ctx.lojaId, 5),
     lerAlertas(ctx.lojaId),
     lerSemCusto(ctx.lojaId),
+    lerExtra(ctx.lojaId),
   ]);
 
   return (
@@ -36,6 +37,19 @@ export default async function Relatorios() {
           <div className="flex justify-between border-t border-cinza pt-2"><dt>Lucro</dt><dd className={cn("text-xl font-semibold tabular-nums", classeLucro(mes.lucro))}>{formatarKz(mes.lucro)}</dd></div>
         </dl>
         <p className="mt-2 text-xs text-carvao">Lucro = Venda − Custo − Despesas</p>
+      </Card>
+
+      <Card>
+        <h2 className="text-sm font-semibold text-carvao">Caixa e Clientes</h2>
+        <dl className="mt-3 space-y-2 text-carvao">
+          <div className="flex justify-between"><dt>Caixa de hoje</dt><dd className="font-semibold">{extra.caixaFechado ? "Fechado" : "Aberto"}</dd></div>
+          <div className="flex justify-between"><dt>Pagamentos de Clientes (hoje)</dt><dd className="font-semibold tabular-nums">{formatarKz(extra.pagamentosClientesHoje)}</dd></div>
+          {extra.pagamentosClientesMes !== null && (
+            <div className="flex justify-between"><dt>Pagamentos de Clientes (mês)</dt><dd className="font-semibold tabular-nums">{formatarKz(extra.pagamentosClientesMes)}</dd></div>
+          )}
+          <div className="flex justify-between border-t border-cinza pt-2"><dt>Total a receber</dt><dd className="font-semibold tabular-nums">{formatarKz(extra.totalAReceber)}</dd></div>
+        </dl>
+        <p className="mt-2 text-xs text-carvao">Pagamentos de Clientes não contam como venda nova nem entram no lucro.</p>
       </Card>
 
       {(semCusto.length > 0 || mes.vendasSemCusto > 0) && (
