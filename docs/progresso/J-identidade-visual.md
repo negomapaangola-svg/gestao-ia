@@ -82,3 +82,16 @@
 - Vercel: falha externa ao código por limite diário de deployments (build-rate-limit/quota). Mantida a distinção entre esta limitação do provider e os checks de código.
 - A validação visual dos componentes React dentro do site continua reservada ao PR de integração. Este registo dos checks não declara essa validação visual concluída.
 - PR #14 permanece aberto e sem merge. Não foram alterados aplicação, contrato, Supabase, segredos ou produção; nenhuma branch foi apagada.
+
+## Actualização final — PR #14 integrado na main (2026-12-18, WAT)
+
+- Por autorização explícita do Dono, o PR #14 foi integrado pelo método normal de merge (merge commit): https://github.com/negomapaangola-svg/gestao-ia/pull/14.
+- Head confirmado imediatamente antes do merge: `91de344c672fd1681524afc1c510f809db4441a8`. Os checks Qualidade, CI, E2E e Testes SQL estavam concluídos com sucesso nesse SHA. A Vercel era a excepção conhecida: falha por limite diário de deployments.
+- A descrição do PR foi actualizada antes do merge: regista a validação do preview HTML e das maquetas confirmada pelo Dono em 18/12/2026, os quatro checks verdes no SHA indicado e reserva a validação dos componentes React integrados no site para o PR de integração.
+- Merge commit criado: `f8affce3dd6120f5643a0e8e9acd7274d73ef2b2`. PR #14 fechado como merged.
+- Verificação posterior: a branch `main` apontou para `f8affce3dd6120f5643a0e8e9acd7274d73ef2b2` imediatamente após o merge.
+- O push do merge commit desencadeou os workflows GitHub Actions E2E, Testes SQL e Qualidade. Na última consulta antes deste registo, Testes SQL e Qualidade estavam `completed/success`; E2E permanecia `in_progress` durante a etapa de inicialização do Supabase local. Não se declara E2E concluído nesta observação.
+- Vercel no head do PR antes do merge: check falhou por quota diária de deployments (build-rate-limit). No merge commit, o check Vercel terminou com `success`: https://vercel.com/negomapaangola-svg/gestao-ia/BLcuE91GBjwd6pkwRNaaeH51PpoV. A ferramenta de consulta de deployments não conseguiu associar este repositório/commit a um projecto Vercel nem resolver o ID do deployment; por isso, fica confirmado o check Vercel bem-sucedido, mas não se afirma uma URL pública ou estado de produção que não foi possível inspeccionar.
+- A falha de quota anterior ao merge fica registada como limitação externa do provider; não impediu o check Vercel do merge commit de terminar com sucesso.
+- Branches `identidade/*` mantidas, sem qualquer eliminação.
+- Não foram alterados a aplicação, `docs/CONTRATO.md`, Supabase, segredos ou configuração de produção. A validação visual dos componentes React integrados no site continua reservada ao PR de integração.
