@@ -8,34 +8,66 @@
 - Commit integrado na `main`: `2ea328566f8f800418a88bfb944d059d51f9edd2`.
 - Verificação posterior: a branch `main` aponta para esse commit e o PR #12 está fechado como merged.
 - Branch `identidade/fase1` mantida porque o PR #13 ainda dependia dela no momento da integração.
-- Checks `sql`, `qualidade` e `e2e` concluíram com sucesso; Playwright desktop/telemóvel e recolha de evidências também concluídos.
+- O push à `main` iniciou os workflows GitHub Actions `sql`, `qualidade` e `e2e`; na última consulta, os três estavam `in_progress`. Ainda não há conclusão registada.
 - Vercel no PR #12: preview falhou por limite de deployments do plano gratuito (`api-deployments-free-per-day`, mais de 100 deployments; mensagem indicou aguardar 24 horas/1 dia). A consulta da conta Vercel para confirmar o deployment de produção do commit integrado foi recusada com 403; por isso, a existência e o estado desse deployment não ficam confirmados neste registo.
+- Não foram feitas alterações ao contrato, à aplicação, ao Supabase, a segredos ou à configuração de produção.
 
-## Marco 2 — PR #13 integrado na main (2026-12-18, WAT)
+## Marco 2 — PR #13 (aguarda confirmação da mudança de base)
 
-- PR #13: https://github.com/negomapaangola-svg/gestao-ia/pull/13.
-- Por autorização explícita do Dono, a base foi alterada de `identidade/fase1` para `main`.
-- Verificação antes do merge: base `main`, head `58b6c833cfbf72fafedc3bb48bea34fc94700bf2`; diff limitado a 7 ficheiros, 236 adições e 0 remoções, apenas em `design/components/fase2/` e `docs/identidade/fase2/`.
-- Merge normal confirmado; PR fechado como merged. Merge commit: `ceb776efff0591a4bbbf4624cb3699cd0aa956bc`.
-- Verificação posterior: a branch `main` apontou para o commit de merge.
-- O Vercel GitHub bot reportou o preview do PR #13 como `Ready`: https://gestao-ia-git-identidade-fase2-negomapaangola-svg.vercel.app. Isto confirma o preview, não uma publicação em produção.
-- A consulta de workflows para o head do PR #13 não devolveu check runs; os checks `sql`, `qualidade` e `e2e` conhecidos eram os do commit-base da main após a integração do PR #12.
+- PR #13 continua aberto, sem merge, com base `identidade/fase1` e head `identidade/fase2`.
+- Diff verificado: exactamente 7 ficheiros em `design/components/fase2/` e `docs/identidade/fase2/`; 236 adições e 0 remoções.
+- A validação visual da Fase 2 foi indicada como aprovada pelo Dono.
+- Proposta pendente: alterar a base para `main`. Não foi feita qualquer alteração de base nem merge.
 
-## Marco 3 — PR #14 (Fase 3; validação HTML/maquetas aprovada, React pendente)
+## Marco 3 — PR #14 (correcção em curso; merge bloqueado)
 
-- PR #14: https://github.com/negomapaangola-svg/gestao-ia/pull/14. Mantido aberto e sem merge.
+- PR #14 permanece aberto e sem merge.
+- `design/components/fase3/feedback.tsx`: callback `close` guardada em `closeRef`; o efeito de captura de teclado depende apenas de `[open, ref]` e chama `closeRef.current()` ao receber Escape.
+- `docs/identidade/fase3/VALIDACAO.md` actualizado com a correcção e checklist explícita de validação React em browser a 390 px e 1440 px, menus por papel, toast acima da barra inferior/safe area, Tab, Shift+Tab, Esc, devolução do foco e capturas.
+- A validação visual/acessibilidade continua pendente; HTML estático não é considerado prova do comportamento React.
+- Novo head após a actualização: `5b199ce043e36ba77c9417c8dde10167b76474b6`. Na consulta feita, ainda não havia check runs associados a esse commit.
+- Não fazer merge do PR #14 até existir o registo da validação visual do Dono e os checks do novo commit.
+
+## Próximos passos
+
+1. Aguardar conclusão dos checks de `2ea3285` e confirmar o resultado do deployment Vercel quando o acesso permitir.
+2. Aguardar confirmação explícita do Dono para mudar a base do PR #13 para `main`; depois mostrar o diff resultante e pedir autorização de merge.
+3. Manter o PR #14 sem merge até à validação visual/acessibilidade registada.
+
+## Actualização — PR #13 retarget e checks da Fase 1 (2026-12-18)
+
+- Por autorização explícita do Dono, a base do PR #13 foi alterada de `identidade/fase1` para `main`. PR continua aberto, sem merge.
+- Comparação actual `main...identidade/fase2`: exactamente 7 ficheiros, 236 adições, 0 remoções. Todos os caminhos pertencem a `design/components/fase2/` ou `docs/identidade/fase2/`; nenhum ficheiro fora desses directórios aparece.
+- Checks do commit #12 integrado (`2ea328566f8f800418a88bfb944d059d51f9edd2`): `sql`, `qualidade` e `e2e` concluíram com sucesso. O E2E concluiu também Playwright desktop/telemóvel e guardou evidências; não houve falhas. Os três workflows estão `completed/success`.
+
+- Não foi feito merge do PR #13. Aguardará conclusão E2E e aprovação final do Dono.
+- Vercel: a consulta de deployments permanece bloqueada por HTTP 403 (sem permissão de listagem). O preview da Fase 1 também tinha falhado devido ao limite diário de deployments do plano gratuito (mensagem do provider: rate limited / aguardar 24 horas). Não foi possível confirmar o deployment de produção do commit #12.
+- PR #14 permanece aberto, sem merge; a validação visual da Fase 3 continua pendente do registo explícito do Dono.
+- Sem alterações ao contrato, aplicação, Supabase, segredos ou configuração de produção.
+
+## Actualização — PR #13 integrado na main (2026-12-18, WAT)
+
+- Após autorização explícita do Dono, foi feito o merge normal do PR #13: https://github.com/negomapaangola-svg/gestao-ia/pull/13.
+- Verificação antes do merge: PR aberto, base `main`, `mergeable=true`; head `58b6c833cfbf72fafedc3bb48bea34fc94700bf2`; diff limitado a 7 ficheiros, 236 adições e 0 remoções, apenas em `design/components/fase2/` e `docs/identidade/fase2/`.
+- Merge confirmado: PR fechado como merged; merge commit `ceb776efff0591a4bbbf4624cb3699cd0aa956bc`.
+- Verificação posterior: a branch `main` aponta exactamente para `ceb776efff0591a4bbbf4624cb3699cd0aa956bc`.
+- O preview Vercel associado ao PR #13 foi reportado pelo Vercel GitHub bot como `Ready`: https://gestao-ia-git-identidade-fase2-negomapaangola-svg.vercel.app. Isto confirma o preview, não uma publicação em produção.
+- A consulta de workflows do head do PR #13 (`58b6c833`) não devolveu check runs. Os checks `sql`, `qualidade` e `e2e` já tinham concluído com sucesso no commit-base da main após a integração do PR #12; não os apresentamos como checks executados no head do PR #13.
+- PR #14 permanece aberto e sem merge. A validação visual da Fase 3 continua pendente; só deverá avançar após o registo dessa validação e nova verificação dos checks do head actual.
+- Nenhuma alteração ao contrato, à aplicação, ao Supabase, a segredos ou à configuração de produção foi feita nesta operação.
+
+## Actualização — PR #14, Fase 3 e reconciliação documental (2026-12-18, WAT)
+
+- PR #14: https://github.com/negomapaangola-svg/gestao-ia/pull/14. Continua aberto e sem merge.
 - Correcção em `design/components/fase3/feedback.tsx`: callback `close` guardada em `closeRef`; o efeito do listener de teclado depende apenas de `[open, ref]` e chama `closeRef.current()` ao receber Escape.
-- A 18/12/2026, o Dono registou aprovação da validação visual manual do preview HTML e das maquetas do ZIP actualizado, a 390 px e 1440 px, incluindo menus por papel, aviso acima da barra inferior, navegação com Tab e Shift+Tab, fecho com Esc e devolução do foco.
-- Limitação expressa pelo Dono: a validação cobre apenas o preview HTML e as maquetas. Não cobre os componentes React dentro do site; estes serão validados no PR de integração.
-- O registo foi acrescentado a `docs/identidade/fase3/VALIDACAO.md`; a checklist React continua pendente para o PR de integração.
-- A alteração documental foi feita na branch `identidade/fase3` em commit separado: `37fb81f1d3c97fdfb5fa906ff61a2216b741732e`.
-- Este ficheiro de progresso foi acrescentado à branch `identidade/fase3` em commit próprio, para que o registo acompanhe o PR #14 e apareça no diff após a mudança de base proposta.
-- Head anterior à actualização documental: `5b199ce043e36ba77c9417c8dde10167b76474b6`. O SHA mais recente e os checks serão reconsultados após os commits documentais.
-- A listagem de deployments Vercel para o projecto foi recusada com HTTP 403 (forbidden); por isso, não foi possível confirmar deployment associado ao commit da Fase 3 através dessa consulta.
-- PR #14 ainda tem base `identidade/fase2`. A mudança de base para `main` é apenas proposta e aguarda autorização explícita do Dono. Merge também depende de autorização explícita separada.
-- Manter todas as branches `identidade/*`; não apagar nenhuma até indicação do Dono.
-
-## Limites globais
-
-- Não alterar a aplicação, `docs/CONTRATO.md`, Supabase, segredos ou configuração de produção durante esta etapa.
-- A aprovação visual do preview/maquetas da Fase 3 não é aprovação dos componentes React integrados.
+- Em 18/12/2026, o Dono aprovou a validação visual manual do preview HTML e das maquetas do ZIP actualizado, a 390 px e 1440 px, incluindo menus por papel, aviso acima da barra inferior, navegação com Tab e Shift+Tab, fecho com Esc e devolução do foco.
+- Limitação expressa: a validação cobre apenas o preview HTML e as maquetas. Não cobre os componentes React integrados no site; estes serão validados no PR de integração. A checklist React permanece pendente.
+- O registo detalhado da validação está em `docs/identidade/fase3/VALIDACAO.md`.
+- Commit documental separado da validação: `37fb81f1d3c97fdfb5fa906ff61a2216b741732e`.
+- A reconciliação deste ficheiro mantém como base todo o histórico já existente na `main` (incluindo os registos dos PRs #12 e #13, resultados dos checks, HTTP 403 da Vercel e limite diário de deployments) e acrescenta esta actualização da Fase 3.
+- Commit de reconciliação documental na branch `identidade/fase3`: será identificado após a gravação.
+- SHA do head e estado dos checks: confirmar após a reconciliação e a mudança da base do PR #14.
+- Vercel no PR #14: o check reportou falha de deployment por limite diário do plano (`api-deployments-free-per-day`, mais de 100 deployments; mensagem do provider indicou aguardar 24 horas/1 dia). Esta falha é tratada como externa ao código e fica registada. A consulta de deployments também teve resposta HTTP 403, pelo que não foi possível verificar directamente o deployment.
+- Por autorização explícita do Dono, a base do PR #14 será alterada de `identidade/fase2` para `main`. Esta autorização não inclui autorização de merge.
+- Manter todas as branches `identidade/*`; não apagar nenhuma.
+- Não alterar a aplicação, `docs/CONTRATO.md`, Supabase, segredos ou configuração de produção.
