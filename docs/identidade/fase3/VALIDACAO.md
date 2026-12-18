@@ -16,3 +16,24 @@
 Não foi executado browser visual nesta revisão. Permanecem por validar a 390 px e 1440 px: disposição real dos componentes, ausência de sobreposição do toast com a navegação e safe area, carregamento visual dos ícones SVG, foco por teclado, contenção e retorno de foco nos diálogos e capturas de ecrã.
 
 A validação visual/acessibilidade não está concluída. Não declarar estes testes como aprovados até os executar num browser real.
+
+## Correcção do useTrap — 2026-12-18
+- A função de fecho é guardada em `closeRef` e actualizada quando a callback muda.
+- O efeito que instala o listener de teclado depende apenas de `[open, ref]`; a tecla Escape chama `closeRef.current()`.
+- A limpeza remove o listener e devolve o foco ao elemento anteriormente activo, se ainda estiver ligado ao documento.
+- Esta alteração corrige a dependência instável da callback; não constitui prova de validação visual nem de acessibilidade em browser.
+
+## Validação visual e de teclado — PENDENTE
+A validação abaixo deve ser executada na implementação React dos componentes, não apenas nas maquetas HTML. A inspecção ou teste do HTML estático não comprova o comportamento dos componentes React.
+
+- [ ] Browser real a 390 px: disposição, sem cortes ou sobreposições.
+- [ ] Browser real a 1440 px: disposição e navegação desktop.
+- [ ] Menus e itens apresentados de acordo com cada papel.
+- [ ] Aviso/toast acima da barra de navegação inferior e da safe area, sem sobreposição.
+- [ ] Em cada diálogo: Tab percorre os controlos e permanece dentro do diálogo.
+- [ ] Em cada diálogo: Shift+Tab percorre os controlos no sentido inverso e permanece dentro do diálogo.
+- [ ] Em cada diálogo: Esc fecha o diálogo.
+- [ ] Ao fechar: o foco regressa ao elemento que abriu o diálogo.
+- [ ] Capturas de ecrã a 390 px e 1440 px anexadas como evidência.
+
+**Estado:** correcção de código registada; validação visual/acessibilidade ainda não executada nem aprovada pelo Dono. Não fazer merge do PR #14 até existir o registo explícito dessa validação.
