@@ -1,0 +1,35 @@
+# Sessão J — Identidade visual (Fases 1–3)
+
+## Marco 1 — PR #12 integrada na main (2026-12-18, WAT)
+
+- PR #12: https://github.com/negomapaangola-svg/gestao-ia/pull/12
+- Escopo conferido antes do merge: exactamente 45 ficheiros, todos em `design/icons/`, `design/logo/`, `design/tokens/` e `docs/identidade/fase1/`. Nenhum ficheiro da aplicação foi alterado.
+- Método: merge commit normal do repositório.
+- Commit integrado na `main`: `2ea328566f8f800418a88bfb944d059d51f9edd2`.
+- Verificação posterior: a branch `main` aponta para esse commit e o PR #12 está fechado como merged.
+- Branch `identidade/fase1` mantida porque o PR #13 ainda dependia dela no momento da integração.
+- O push à `main` iniciou os workflows GitHub Actions `sql`, `qualidade` e `e2e`; na última consulta, os três estavam `in_progress`. Ainda não há conclusão registada.
+- Vercel no PR #12: preview falhou por limite de deployments do plano gratuito (`api-deployments-free-per-day`, mais de 100 deployments; mensagem indicou aguardar 24 horas/1 dia). A consulta da conta Vercel para confirmar o deployment de produção do commit integrado foi recusada com 403; por isso, a existência e o estado desse deployment não ficam confirmados neste registo.
+- Não foram feitas alterações ao contrato, à aplicação, ao Supabase, a segredos ou à configuração de produção.
+
+## Marco 2 — PR #13 (aguarda confirmação da mudança de base)
+
+- PR #13 continua aberto, sem merge, com base `identidade/fase1` e head `identidade/fase2`.
+- Diff verificado: exactamente 7 ficheiros em `design/components/fase2/` e `docs/identidade/fase2/`; 236 adições e 0 remoções.
+- A validação visual da Fase 2 foi indicada como aprovada pelo Dono.
+- Proposta pendente: alterar a base para `main`. Não foi feita qualquer alteração de base nem merge.
+
+## Marco 3 — PR #14 (correcção em curso; merge bloqueado)
+
+- PR #14 permanece aberto e sem merge.
+- `design/components/fase3/feedback.tsx`: callback `close` guardada em `closeRef`; o efeito de captura de teclado depende apenas de `[open, ref]` e chama `closeRef.current()` ao receber Escape.
+- `docs/identidade/fase3/VALIDACAO.md` actualizado com a correcção e checklist explícita de validação React em browser a 390 px e 1440 px, menus por papel, toast acima da barra inferior/safe area, Tab, Shift+Tab, Esc, devolução do foco e capturas.
+- A validação visual/acessibilidade continua pendente; HTML estático não é considerado prova do comportamento React.
+- Novo head após a actualização: `5b199ce043e36ba77c9417c8dde10167b76474b6`. Na consulta feita, ainda não havia check runs associados a esse commit.
+- Não fazer merge do PR #14 até existir o registo da validação visual do Dono e os checks do novo commit.
+
+## Próximos passos
+
+1. Aguardar conclusão dos checks de `2ea3285` e confirmar o resultado do deployment Vercel quando o acesso permitir.
+2. Aguardar confirmação explícita do Dono para mudar a base do PR #13 para `main`; depois mostrar o diff resultante e pedir autorização de merge.
+3. Manter o PR #14 sem merge até à validação visual/acessibilidade registada.
