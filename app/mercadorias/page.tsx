@@ -9,6 +9,12 @@ export default async function PaginaMercadorias() {
     <main className="mx-auto max-w-md px-4 pb-40 pt-6">
       <h1 className="mb-4 text-xl font-semibold text-carvao">Mercadorias</h1>
       <ListaMercadorias produtos={produtos} armazens={armazens} podeEntrada={ctx.papel !== "caixa"} />
+      {ctx.papel !== "caixa" && (
+        <nav className="mt-4 flex flex-col text-carvao" aria-label="Gestão de mercadorias">
+          <a className="py-3 text-center underline" href="/mercadorias/gerir">Editar e transferir</a>
+          <a className="py-3 text-center underline" href="/mercadorias/compras">Lista de compras</a>
+        </nav>
+      )}
     </main>
   );
 }
