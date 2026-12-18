@@ -1,0 +1,63 @@
+name: E2E
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Supabase local isolado (migrações aplicadas pelo CLI)
+        run: |
+          mkdir -p resultados
+          supabase init >/dev/null 2>&1 || true
+          set -o pipefail
+          supabase start -x studio,imgproxy,edge-runtime,realtime,storage-api,logflare,vector,supavisor,postgres-meta 2>&1 | tee resultados/supabase-start.txt
+      - name: Variáveis do ambiente de teste
+        run: |
+          supabase status -o env > /tmp/sb.env
+          get() { grep -E "^$1=" /tmp/sb.env | head -1 | cut -d= -f2- | tr -d '"'; }
+          URL=$(get API_URL)
+          ANON=$(get ANON_KEY)
+          if [ -z "$ANON" ]; then ANON=$(get PUBLISHABLE_KEY); fi
+          SERV=$(get SERVICE_ROLE_KEY)
+          if [ -z "$SERV" ]; then SERV=$(get SECRET_KEY); fi
+          echo "::add-mask::$ANON"
+          echo "::add-mask::$SERV"
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$URL"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$ANON"
+            echo "SUPABASE_SECRET_KEY=$SERV"
+          } >> "$GITHUB_ENV"
+      - run: npm run build
+      - name: Playwright (desktop e telemóvel)
+        working-directory: e2e
+        run: |
+          npm install --no-package-lock --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          set -o pipefail
+          npx playwright test 2>&1 | tee ../resultados/playwright.txt
+      - name: Guardar evidências
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencias-e2e
+          path: |
+            resultados
+            e2e/evidencias
+            e2e/relatorio
+            e2e/resultados
+          if-no-files-found: warn
