@@ -49,3 +49,13 @@ A validação visual manual acima não abrange os componentes React dentro do si
 - [ ] Capturas de ecrã a 390 px e 1440 px anexadas como evidência.
 
 **Estado React:** ainda não validado. A aprovação do preview HTML/maquetas não substitui esta verificação.
+
+
+## Correcção TSX e checks CI — 2026-12-18
+
+- O CI do PR #14 detectou um erro de sintaxe JSX em `design/components/fase3/auth.tsx`: o fragmento aberto no ramo condicional de AuthScreen não estava fechado após o label da palavra-passe. A validação visual anterior cobriu apenas o preview HTML; não exercitou a compilação dos componentes React no site.
+- Correcção mínima: acrescentado apenas `</>` imediatamente após o label da palavra-passe, sem alterações a textos, campos, atributos, classes ou comportamento.
+- Commit da correcção: `4a645b7e5fc1602736ced8b9c8e17b7e28f317cf`.
+- Checks GitHub Actions nesse SHA: Qualidade (success), CI (success), E2E (success; build e Playwright desktop/telemóvel concluídos) e Testes SQL (success).
+- Vercel: falha por limite de quota diária de deployments; registada como externa ao código.
+- A validação visual dos componentes React integrados no site continua reservada ao PR de integração; este registo de checks não substitui essa validação visual.
