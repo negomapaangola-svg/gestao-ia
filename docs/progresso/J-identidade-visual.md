@@ -38,7 +38,8 @@
 
 - Por autorização explícita do Dono, a base do PR #13 foi alterada de `identidade/fase1` para `main`. PR continua aberto, sem merge.
 - Comparação actual `main...identidade/fase2`: exactamente 7 ficheiros, 236 adições, 0 remoções. Todos os caminhos pertencem a `design/components/fase2/` ou `docs/identidade/fase2/`; nenhum ficheiro fora desses directórios aparece.
-- Checks do commit #12 integrado (`2ea328566f8f800418a88bfb944d059d51f9edd2`): `sql` sucesso; `qualidade` sucesso; `e2e` ainda `in_progress` na última consulta. No E2E, setup, Supabase local isolado, variáveis de teste e build concluíram com sucesso; Playwright desktop/telemóvel permanecia em execução. Sem falha registada até agora.
+- Checks do commit #12 integrado (`2ea328566f8f800418a88bfb944d059d51f9edd2`): `sql`, `qualidade` e `e2e` concluíram com sucesso. O E2E concluiu também Playwright desktop/telemóvel e guardou evidências; não houve falhas. Os três workflows estão `completed/success`.
+
 - Não foi feito merge do PR #13. Aguardará conclusão E2E e aprovação final do Dono.
 - Vercel: a consulta de deployments permanece bloqueada por HTTP 403 (sem permissão de listagem). O preview da Fase 1 também tinha falhado devido ao limite diário de deployments do plano gratuito (mensagem do provider: rate limited / aguardar 24 horas). Não foi possível confirmar o deployment de produção do commit #12.
 - PR #14 permanece aberto, sem merge; a validação visual da Fase 3 continua pendente do registo explícito do Dono.
