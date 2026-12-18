@@ -3,17 +3,13 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, chore/sessao-i-qualidade-lancamento]
+    branches: [main]
 permissions:
   contents: read
 jobs:
   sql:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      contents: read
-      issues: write
-      pull-requests: write
     services:
       postgres:
         image: postgres:16
@@ -39,20 +35,3 @@ jobs:
           name: resultados-sql
           path: resultados
           if-no-files-found: warn
-      - name: Diagnóstico no PR (temporário, remover antes do merge)
-        if: failure()
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const fs = require('fs');
-            let t = '';
-            if (fs.existsSync('resultados')) {
-              for (const f of fs.readdirSync('resultados')) {
-                const p = 'resultados/' + f;
-                if (fs.statSync(p).isFile()) t += '\n### ' + f + '\n' + fs.readFileSync(p, 'utf8').split('\n').slice(-40).join('\n');
-              }
-            }
-            await github.rest.issues.createComment({
-              owner: context.repo.owner, repo: context.repo.repo, issue_number: 11,
-              body: 'Diagnóstico CI (temporário) — commit ' + context.sha + '\n```\n' + (t || 'sem ficheiros de resultados').slice(-6000) + '\n```'
-            });

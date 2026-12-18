@@ -3,17 +3,13 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, chore/sessao-i-qualidade-lancamento]
+    branches: [main]
 permissions:
   contents: read
 jobs:
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    permissions:
-      contents: read
-      issues: write
-      pull-requests: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -65,15 +61,3 @@ jobs:
             e2e/relatorio
             e2e/resultados
           if-no-files-found: warn
-      - name: Diagnóstico no PR (temporário, remover antes do merge)
-        if: failure()
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const fs = require('fs');
-            const NL = String.fromCharCode(10);
-            const semChaves = (l) => !/sb_|publishable|secret|jwt/i.test(l);
-            const cauda = (p, n) => fs.existsSync(p) ? fs.readFileSync(p, 'utf8').split(NL).filter(semChaves).slice(-n).join(NL) : '(sem ficheiro ' + p + ')';
-            const ev = fs.existsSync('e2e/evidencias/evidencias.jsonl') ? cauda('e2e/evidencias/evidencias.jsonl', 30) : '(sem evidências)';
-            const corpo = 'Diagnóstico E2E (temporário) — commit ' + context.sha + NL + '```' + NL + '--- supabase start' + NL + cauda('resultados/supabase-start.txt', 12) + NL + '--- playwright' + NL + cauda('resultados/playwright.txt', 70) + NL + '--- evidências' + NL + ev + NL + '```';
-            await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: 11, body: corpo.slice(-60000) });
