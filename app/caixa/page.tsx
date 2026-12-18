@@ -62,5 +62,6 @@ export default async function Caixa({searchParams}: {searchParams: Promise<{erro
     {fechado && papel === 'dono' && <section className="space-y-3" aria-label="Reabrir Caixa">
       {modo === 'reabrir' ? <form action={gravar.bind(null,'reabrir',r.data)} className="space-y-3"><h2 className="font-semibold">Reabrir Caixa</h2><p>O fecho anterior fica guardado no histórico. Depois de corrigires, tens de fechar o Caixa outra vez.</p><label className="block">Motivo da reabertura<input className={campo} name="motivo" maxLength={200} required /></label><button className={principal}>Confirmar reabertura</button><a className="block py-3 text-center underline" href="/caixa">Cancelar</a></form> : <a className="block py-3 text-center underline" href="?modo=reabrir">Reabrir Caixa</a>}
     </section>}
+    <a className="block py-3 text-center underline" href="/caixa/historico">Histórico de fechos</a>
   </main>;
 }
