@@ -14,11 +14,11 @@
 
 ## Registo de validação visual manual — 18/12/2026
 
-**Estado: APROVADA pelo Dono para o preview HTML e as maquetas do ZIP actualizado.**
+**Estado: APROVADA pelo Dono apenas para o preview HTML.**
 
-O Dono confirmou ter executado a validação visual manual em 18/12/2026, cobrindo:
-- [x] Preview e maquetas a 390 px.
-- [x] Preview e maquetas a 1440 px.
+O Dono confirmou ter executado a validação visual manual em 18/12/2026, cobrindo apenas o preview HTML:
+- [x] Preview HTML a 390 px.
+- [x] Preview HTML a 1440 px.
 - [x] Menus apresentados de acordo com cada papel.
 - [x] Aviso/toast acima da barra de navegação inferior.
 - [x] Janelas/diálogos: navegação com Tab.
@@ -26,7 +26,7 @@ O Dono confirmou ter executado a validação visual manual em 18/12/2026, cobrin
 - [x] Janelas/diálogos: fecho com Esc.
 - [x] Devolução do foco ao elemento que abriu a janela.
 
-**Limitação expressa:** esta validação cobre apenas o preview HTML e as maquetas do ZIP actualizado. Não cobre os componentes React integrados dentro do site. O comportamento dos componentes React será validado no PR de integração. Não interpretar esta aprovação como validação React.
+**Limitação expressa:** esta validação cobre apenas o preview HTML. As maquetas do ZIP não foram abrangidas por esta validação visual. Também não cobre os componentes React integrados dentro do site. O comportamento dos componentes React será validado no PR de integração. Não interpretar esta aprovação como validação React.
 
 ## Correcção do useTrap — 2026-12-18
 - A função de fecho é guardada em `closeRef` e actualizada quando a callback muda.
