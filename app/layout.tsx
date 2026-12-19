@@ -30,7 +30,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const ctx = await getContexto();
   return (
     <html lang="pt-AO" className={`${inter.variable} ${sora.variable}`}>
-      <body className={`min-h-screen bg-bege font-sans text-carvao antialiased ${ctx ? "pb-40" : ""}`}>
+      <body className={`min-h-screen bg-bege font-sans text-carvao antialiased ${ctx ? "pb-40 md:pb-0 md:pl-60" : ""}`}>
         {ctx ? <CabecalhoMarca /> : null}
         {children}
         {ctx ? <BarraNavegacao modulos={modulosDoPapel(ctx.papel)} /> : null}
