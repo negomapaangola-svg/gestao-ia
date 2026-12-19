@@ -1,4 +1,5 @@
 @import "../design/tokens/tokens.css";
+@import "../design/components/fase3/components.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

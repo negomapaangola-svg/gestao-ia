@@ -1,9 +1,10 @@
 import { Badge } from "@/components/ui";
+import { EmptyState } from "@/components/ui/estados";
 import { alertaUrgente, textoAlerta } from "./apresentacao";
 import type { Alerta } from "./dados";
 
 export function AlertasLista({ alertas, limite }: { alertas: Alerta[]; limite?: number }) {
-  if (alertas.length === 0) return <p className="text-sm text-carvao">Sem alertas.</p>;
+  if (alertas.length === 0) return <EmptyState icon="sucesso" title="Sem alertas" text="Tudo em ordem por agora." />;
   const visiveis = limite ? alertas.slice(0, limite) : alertas;
   return (
     <ul className="divide-y divide-cinza">
