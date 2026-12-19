@@ -14,6 +14,7 @@ export type TopProduto = { produtoId: string; nome: string; unidade: string; qua
 export type Alerta = { tipo: TipoAlerta; produtoId: string; nome: string; unidade: string; valor: number };
 export type SemCusto = { produtoId: string; nome: string; unidade: string };
 export type Extra = { caixaFechado: boolean; pagamentosClientesHoje: number; pagamentosClientesMes: number | null; totalAReceber: number };
+export type Semana = { semana: number; vendas: number; lucro: number; despesas: number };
 
 type Linha = Record<string, unknown>;
 
@@ -89,4 +90,16 @@ export async function lerExtra(lojaId: string): Promise<Extra> {
     pagamentosClientesMes: r?.pagamentos_clientes_mes === null || r?.pagamentos_clientes_mes === undefined ? null : n(r.pagamentos_clientes_mes),
     totalAReceber: n(r?.total_a_receber),
   };
+}
+
+// Sessao K: semanas do mes (proposta docs/propostas/K-0900_relatorio_semanas.sql). Enquanto a funcao
+// nao existir em producao devolve null e a interface mostra "sem dados semanais"; nunca inventa valores.
+export async function lerSemanas(lojaId: string): Promise<Semana[] | null> {
+  try {
+    const linhas = await chamar("relatorio_semanas", { p_loja: lojaId });
+    if (linhas.length === 0) return null;
+    return linhas.map((r) => ({ semana: n(r.semana), vendas: n(r.vendas), lucro: n(r.lucro), despesas: n(r.despesas) }));
+  } catch {
+    return null;
+  }
 }
