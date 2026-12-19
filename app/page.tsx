@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TrendingDown } from "lucide-react";
 import { Card } from "@/components/ui";
 import { BotaoNovaVenda } from "@/components/ui/botao-nova-venda";
 import { exigirContexto } from "@/lib/sessao";
@@ -11,11 +12,21 @@ import { lerAlertas, lerExtra, lerMes, lerResumo, lerTopProdutos } from "@/featu
 
 export const dynamic = "force-dynamic";
 
-function Numero({ titulo, texto, classe }: { titulo: string; texto: string; classe?: string }) {
+function Legenda() {
+  return (
+    <p className="mt-1 flex items-center gap-1 text-sm font-medium text-vermelho">
+      <TrendingDown size={16} strokeWidth={1.8} aria-hidden />
+      Prejuízo
+    </p>
+  );
+}
+
+function Numero({ titulo, texto, classe, prejuizo }: { titulo: string; texto: string; classe?: string; prejuizo?: boolean }) {
   return (
     <Card>
       <p className="text-sm text-carvao">{titulo}</p>
       <p className={cn("mt-1 text-3xl font-semibold tabular-nums", classe ?? "text-carvao")}>{texto}</p>
+      {prejuizo ? <Legenda /> : null}
     </Card>
   );
 }
@@ -52,7 +63,7 @@ export default async function Inicio() {
       <section className="mt-4 grid gap-3 md:grid-cols-3">
         <Numero titulo="Vendas de Hoje" texto={formatarKz(resumo.vendasHoje)} />
         {resumo.lucroHoje !== null && (
-          <Numero titulo="Lucro de Hoje" texto={formatarKz(resumo.lucroHoje)} classe={classeLucro(resumo.lucroHoje)} />
+          <Numero titulo="Lucro de Hoje" texto={formatarKz(resumo.lucroHoje)} classe={classeLucro(resumo.lucroHoje)} prejuizo={resumo.lucroHoje < 0} />
         )}
         <Numero titulo="Caixa" texto={formatarKz(resumo.caixa)} />
       </section>
@@ -79,7 +90,7 @@ export default async function Inicio() {
               <h2 className="text-sm font-semibold text-carvao">Visão do Mês</h2>
               <dl className="mt-2 space-y-1 text-sm text-carvao">
                 <div className="flex justify-between"><dt>Vendas</dt><dd className="tabular-nums">{formatarKz(mes.vendas)}</dd></div>
-                <div className="flex justify-between"><dt>Lucro</dt><dd className={cn("tabular-nums font-semibold", classeLucro(mes.lucro))}>{formatarKz(mes.lucro)}</dd></div>
+                <div className="flex justify-between"><dt>Lucro</dt><dd className={cn("tabular-nums font-semibold", classeLucro(mes.lucro))}>{formatarKz(mes.lucro)}{mes.lucro < 0 ? <span className="ml-2 text-vermelho">Prejuízo</span> : null}</dd></div>
                 <div className="flex justify-between"><dt>Despesas</dt><dd className="tabular-nums">{formatarKz(mes.despesas)}</dd></div>
               </dl>
             </Card>

@@ -1,18 +1,24 @@
 import type { Config } from "tailwindcss";
 
+// Identidade visual (Sessão J): os nomes das classes mantêm-se; os valores seguem design/tokens/tokens.css.
 const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./features/**/*.{ts,tsx}"],
   theme: {
     colors: {
       transparent: "transparent",
-      bege: "#F5F0E8",
-      carvao: "#1E1E1E",
-      verde: "#0E9A6B",
-      vermelho: "#D64545",
-      cinza: "#E8E2D6",
+      bege: "#F8FAFC",
+      carvao: "#0B3F43",
+      verde: "#0F766E",
+      vermelho: "#B4534B",
+      cinza: "#E2E8E6",
       branco: "#FFFFFF",
     },
-    extend: {},
+    extend: {
+      fontFamily: {
+        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+        titulo: ["var(--font-sora)", "system-ui", "sans-serif"],
+      },
+    },
   },
   plugins: [],
 };

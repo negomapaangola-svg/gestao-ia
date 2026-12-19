@@ -1,6 +1,14 @@
+@import "../design/tokens/tokens.css";
+@import "../design/components/fase3/components.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-html, body { background: #F5F0E8; color: #1E1E1E; }
-body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+html, body { background: var(--color-bg); color: var(--color-text); }
+body { font-family: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3 { font-family: var(--font-sora), system-ui, sans-serif; font-weight: 600; }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+@layer utilities {
+  .text-3xl.tabular-nums { font-family: var(--font-sora), system-ui, sans-serif; }
+}

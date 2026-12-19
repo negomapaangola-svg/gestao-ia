@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Search } from "lucide-react";
 import { Badge, Button } from "@/components/ui";
+import { EmptyState } from "@/components/ui/estados";
 import { formatarKz } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { diasParaValidade, formatarQuantidade } from "./util";
@@ -39,11 +40,12 @@ export function ListaMercadorias({ produtos, armazens, podeEntrada }: Props) {
         />
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex gap-2" role="group" aria-label="Armazém">
         {[{ id: null as string | null, nome: "Todos" }, ...armazens].map((a) => (
           <button
             key={a.id ?? "todos"}
             type="button"
+            aria-pressed={armazemId === a.id}
             onClick={() => setArmazemId(a.id)}
             className={cn(
               "h-10 rounded-full border border-cinza px-4 text-sm text-carvao",
@@ -56,7 +58,7 @@ export function ListaMercadorias({ produtos, armazens, podeEntrada }: Props) {
       </div>
 
       {linhas.length === 0 ? (
-        <p className="py-8 text-center text-base text-carvao">Sem mercadoria.</p>
+        <EmptyState icon="mercadorias" title="Sem mercadoria" text="Nada para mostrar neste armazém ou pesquisa." />
       ) : (
         <ul>
           {linhas.map(({ p, qtd, dias }) => {

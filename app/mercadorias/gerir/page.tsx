@@ -67,7 +67,7 @@ export default async function Gerir({ searchParams }: { searchParams: Promise<{ 
   return (
     <main className="mx-auto max-w-md space-y-4 bg-bege p-4 pb-24 text-carvao">
       <h1 className="text-xl font-semibold">Gerir Mercadorias</h1>
-      {erro && Object.hasOwn(mensagens, erro) && <p role="alert" className="text-[#D64545]">{mensagens[erro]}</p>}
+      {erro && Object.hasOwn(mensagens, erro) && <p role="alert" className="text-vermelho">{mensagens[erro]}</p>}
       {ok === 'editado' && <p role="status">Produto atualizado.</p>}
       {ok === 'transferido' && <p role="status">Transferência registada.</p>}
       {!p ? (

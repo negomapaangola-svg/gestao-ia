@@ -6,7 +6,7 @@ import {formatarKz} from '@/lib/format';
 
 function Confirmar() {
   const {pending} = useFormStatus();
-  return <button disabled={pending} className="min-h-12 w-full rounded-xl bg-verde px-4 font-semibold text-carvao">{pending ? 'A fechar…' : 'Confirmar fecho'}</button>;
+  return <button disabled={pending} className="min-h-12 w-full rounded-xl bg-verde px-4 font-semibold text-branco">{pending ? 'A fechar…' : 'Confirmar fecho'}</button>;
 }
 
 export function Fecho({sistema,acao}: {sistema:number; acao:(dados:FormData)=>Promise<void>}) {

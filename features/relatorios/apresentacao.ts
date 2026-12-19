@@ -1,6 +1,4 @@
-export function classeLucro(lucro: number): string {
-  if (lucro > 0) return "text-verde";
-  if (lucro < 0) return "text-vermelho";
+export function classeLucro(_lucro: number): string {
   return "text-carvao";
 }
 

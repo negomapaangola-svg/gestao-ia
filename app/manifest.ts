@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Sabe em 5 segundos se estás a ganhar ou a perder.",
     start_url: "/",
     display: "standalone",
-    background_color: "#F5F0E8",
-    theme_color: "#F5F0E8",
+    background_color: "#F8FAFC",
+    theme_color: "#F8FAFC",
     lang: "pt-AO",
     icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],
   };
