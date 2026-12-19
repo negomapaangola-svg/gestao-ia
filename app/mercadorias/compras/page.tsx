@@ -15,7 +15,7 @@ export default async function Compras() {
       <h1 className="text-xl font-semibold">Lista de Compras</h1>
       <p>Produtos com 5 ou menos unidades no total dos armazéns.</p>
       {error ? (
-        <p role="alert" className="text-[#D64545]">Não foi possível carregar a lista de compras.</p>
+        <p role="alert" className="text-vermelho">Não foi possível carregar a lista de compras.</p>
       ) : lista.length === 0 ? (
         <p>Nenhum produto a repor.</p>
       ) : (
@@ -26,7 +26,7 @@ export default async function Compras() {
               <li key={l.produto_id}>
                 <Card>
                   <h2 className="font-semibold">{l.nome}</h2>
-                  <p className={falta ? 'text-[#D64545]' : ''}>{falta ? 'Em falta' : `${Number(l.stock_total)} ${l.unidade}`}</p>
+                  <p className={falta ? 'text-vermelho' : ''}>{falta ? 'Em falta' : `${Number(l.stock_total)} ${l.unidade}`}</p>
                   <p className="tabular-nums">Último custo: {formatarKz(Number(l.preco_custo))}</p>
                 </Card>
               </li>

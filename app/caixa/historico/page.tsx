@@ -51,7 +51,7 @@ export default async function HistoricoFechos({ searchParams }: { searchParams: 
                   <dl className="mt-2 space-y-1">
                     <div className="flex justify-between"><dt>Sistema diz</dt><dd className="tabular-nums">{formatarKz(Number(f.sistema_dinheiro))}</dd></div>
                     <div className="flex justify-between"><dt>Contado na mão</dt><dd className="tabular-nums">{formatarKz(Number(f.contado))}</dd></div>
-                    <div className="flex justify-between"><dt>Diferença</dt><dd className={dif < 0 ? 'tabular-nums text-[#D64545]' : 'tabular-nums'}>{formatarKz(dif)}</dd></div>
+                    <div className="flex justify-between"><dt>Diferença</dt><dd className={dif < 0 ? 'tabular-nums text-vermelho' : 'tabular-nums'}>{formatarKz(dif)}</dd></div>
                   </dl>
                   {f.motivo && <p className="mt-2">Motivo: {f.motivo}</p>}
                   <p className="mt-2 text-sm">Fechado por {f.fechado_por_email ?? '—'} · {quando.format(new Date(f.fechado_em))}</p>
