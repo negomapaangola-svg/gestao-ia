@@ -1,11 +1,12 @@
+"use client";
+
+import { Skeleton } from "@/design/components/fase3/feedback";
+
 export default function Carregando() {
   return (
-    <main className="mx-auto max-w-md p-4 md:max-w-3xl" aria-busy="true" aria-live="polite">
-      <span className="sr-only">A carregar</span>
-      <div className="mt-4 grid gap-3 md:grid-cols-3">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="h-24 animate-pulse rounded-[var(--radius-lg)] border border-cinza bg-[var(--color-disabled-bg)]" />
-        ))}
+    <main className="mx-auto max-w-md p-4 md:max-w-3xl">
+      <div className="[&_.gia-skeleton]:grid [&_.gia-skeleton]:gap-3 md:[&_.gia-skeleton]:grid-cols-3 [&_i]:h-24 [&_i]:rounded-2xl [&_i]:border [&_i]:border-cinza [&_i]:bg-[var(--color-disabled-bg)] motion-safe:[&_i]:animate-pulse [&_.gia-sr-only]:sr-only">
+        <Skeleton />
       </div>
     </main>
   );
