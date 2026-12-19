@@ -25,8 +25,13 @@ function EsqueletoRelatorios() {
   );
 }
 
-function SemSemanas() {
-  return <p className="text-sm text-carvao">Dados semanais ainda não disponíveis.</p>;
+function SemSemanas({ titulo }: { titulo: string }) {
+  return (
+    <>
+      <h2 className="mb-2 text-sm font-semibold text-carvao">{titulo}</h2>
+      <p className="text-sm text-carvao">Dados semanais ainda não disponíveis.</p>
+    </>
+  );
 }
 
 async function ConteudoRelatorios({ lojaId }: { lojaId: string }) {
@@ -55,15 +60,9 @@ async function ConteudoRelatorios({ lojaId }: { lojaId: string }) {
         semana={atual ? { vendas: atual.vendas, lucro: atual.lucro, despesas: atual.despesas } : null}
       />
 
-      <Card>
-        <h2 className="mb-2 text-sm font-semibold text-carvao">Vendas vs Lucro</h2>
-        {semanas ? <GraficoVendasLucro semanas={semanas} /> : <SemSemanas />}
-      </Card>
+      <Card>{semanas ? <GraficoVendasLucro semanas={semanas} /> : <SemSemanas titulo="Vendas vs Lucro" />}</Card>
 
-      <Card>
-        <h2 className="mb-2 text-sm font-semibold text-carvao">Despesas</h2>
-        {semanas ? <GraficoDespesas semanas={semanas} /> : <SemSemanas />}
-      </Card>
+      <Card>{semanas ? <GraficoDespesas semanas={semanas} /> : <SemSemanas titulo="Despesas" />}</Card>
 
       <Card>
         <h2 className="mb-2 text-sm font-semibold text-carvao">Top Produtos por Lucro</h2>
