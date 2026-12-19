@@ -97,3 +97,28 @@
 - Não foram alterados a aplicação, `docs/CONTRATO.md`, Supabase, segredos ou configuração de produção. A validação visual dos componentes React integrados no site continua reservada ao PR de integração.
 
 - Nota sobre o commit documental desta actualização (`b1d728a58ca86896371e0647534be8500471f62f`): a consulta do push não devolveu novos workflows GitHub Actions; o check Vercel desse commit terminou em `failure` com o limite diário do plano (`build-rate-limit`). Este resultado posterior não altera o check Vercel `success` observado no merge commit `f8affce3`.
+
+## Auditoria dos workflows na main — commits f8affce, b1d728a e cef6048 (19/12/2026)
+
+Consulta às execuções GitHub Actions associadas aos três SHAs, com evento `push`; foi também consultado `pull_request` para confirmar se existia execução CI associada. Todos os horários abaixo são de 18/12/2026. A hora indicada é o último timestamp registado no log integral do job (UTC e WAT = UTC+1), usado como referência operacional de conclusão; a API de runs/jobs disponibilizada nesta consulta não expôs o campo exacto `completed_at`.
+
+| Commit | Workflow | Run | Resultado | Último timestamp do log (UTC / WAT) |
+|---|---|---:|---|---|
+| `f8affce` | E2E | #33 (50395399352) | Sucesso | 21:52:35 / 22:52:35 |
+| `f8affce` | Qualidade | #29 (50395399296) | Sucesso | 21:49:42 / 22:49:42 |
+| `f8affce` | Testes SQL | #40 (50395399387) | Sucesso | 21:49:35 / 22:49:35 |
+| `b1d728a` | E2E | #34 (50395607224) | Sucesso | 21:53:45 / 22:53:45 |
+| `b1d728a` | Qualidade | #30 (50395607007) | Sucesso | 21:51:06 / 22:51:06 |
+| `b1d728a` | Testes SQL | #41 (50395606951) | Sucesso | 21:50:56 / 22:50:56 |
+| `cef6048` | E2E | #35 (50395633476) | Sucesso | 21:53:23 / 22:53:23 |
+| `cef6048` | Qualidade | #31 (50395633333) | Sucesso | 21:51:01 / 22:51:01 |
+| `cef6048` | Testes SQL | #42 (50395633454) | Sucesso | 21:51:00 / 22:51:00 |
+
+### CI
+Não foi encontrada execução do workflow CI para nenhum dos três SHAs nos eventos `push` ou `pull_request`. Estado: sem execução associada (não é falha, cancelamento nem execução em curso). O workflow CI que passou no SHA do PR antes do merge não é uma execução destes três commits na main.
+
+### Análise E2E e bloqueios
+Os três E2E terminaram com sucesso. Não houve E2E falhado; por isso, não existe passo de falha nem evidência que permita atribuir falha à identidade visual (`design/` ou `docs/identidade/`) ou a código anterior. Os logs integrais dos três jobs foram consultados. Em todos, inicialização do Supabase local, build, Playwright desktop/telemóvel e recolha de evidências concluíram com sucesso. Nenhuma execução permaneceu em curso por mais de 20 minutos; não há sinais de bloqueio.
+
+### Resumo
+Nos três commits, todos os workflows encontrados (E2E, Qualidade e Testes SQL) concluíram com sucesso. CI não foi accionado/encontrado para estes SHAs. Esta auditoria foi apenas de leitura dos workflows e logs; não alterou código, aplicação, Supabase, segredos ou produção.
