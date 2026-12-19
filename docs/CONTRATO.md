@@ -21,7 +21,7 @@ Ordem de merge: A, depois B, depois C. Cada sessao so altera as suas pastas e ta
 - Chaves primarias: uuid com gen_random_uuid().
 - Fuso: Africa/Luanda.
 - Papeis: dono, caixa, armazem. Caixa nao ve lucro nem apaga. Armazem so mexe em Mercadorias.
-- Cores: #F5F0E8 fundo, #1E1E1E texto e numeros, #0E9A6B acao principal e lucro. Vermelho #D64545 so para alerta. Bordas #E8E2D6.
+- Cores (revisao visual da Sessao J, nova identidade, fonte docs/identidade/fase1/identidade.md): #F8FAFC fundo, #0B3F43 texto e numeros (dinheiro sempre na cor do texto), #0F766E acao principal e lucro. Alerta #B4534B so para falta, atraso, erro ou prejuizo. Bordas #E2E8E6. Emerald e dourado nao se usam em fluxos operacionais. Paleta anterior (historico): #F5F0E8, #1E1E1E, #0E9A6B, #D64545, #E8E2D6.
 
 ## Tabelas por dona
 

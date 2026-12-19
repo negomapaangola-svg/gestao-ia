@@ -6,7 +6,7 @@ import { evidencia } from '../ajudas.mjs';
 const RAIZ = path.resolve(process.cwd(), '..');
 const PASTAS = ['app', 'components', 'features', 'lib'];
 const EXTENSOES = ['.ts', '.tsx', '.css'];
-const CORES_PERMITIDAS = ['F5F0E8', '1E1E1E', '0E9A6B', 'D64545', 'E8E2D6'];
+const CORES_PERMITIDAS = ['F8FAFC', '0B3F43', '0F766E', 'B4534B', 'E2E8E6'];
 const FAMILIAS = ['red', 'green', 'blue', 'gray', 'grey', 'slate', 'zinc', 'neutral', 'stone', 'yellow', 'orange', 'amber', 'lime', 'emerald', 'teal', 'cyan', 'sky', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose'];
 const PREFIXOS = ['text-', 'bg-', 'border-', 'ring-', 'fill-', 'stroke-', 'from-', 'to-', 'via-', 'divide-', 'outline-', 'shadow-', 'decoration-', 'accent-', 'caret-', 'placeholder-'];
 const CARACTERES_CLASSE = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_:/[]#-';
@@ -76,7 +76,7 @@ test('so as cinco cores do contrato (hex) em app, components, features e lib', a
       if (!CORES_PERMITIDAS.includes(h)) fora.push(`${path.relative(RAIZ, f)}: #${h}`);
     }
   }
-  evidencia(info, 'contrato visual: hex', 'nenhuma cor hex fora de F5F0E8, 1E1E1E, 0E9A6B, D64545, E8E2D6', fora.length ? fora.join('; ') : 'nenhuma');
+  evidencia(info, 'contrato visual: hex', 'nenhuma cor hex fora de F8FAFC, 0B3F43, 0F766E, B4534B, E2E8E6', fora.length ? fora.join('; ') : 'nenhuma');
   expect(fora).toEqual([]);
 });
 
