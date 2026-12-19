@@ -27,6 +27,7 @@ type Passo = "produtos" | "pagamento" | "confirmar" | "feito";
 type EsperaEstado = "a_carregar" | "ok" | "erro";
 
 const chaveAntiga = (lojaId: string) => `gestao-ia:vendas-espera:${lojaId}`;
+const MSG_ESPERA = "Nao foi possivel carregar as vendas em espera.";
 const classeCampo = "h-12 w-full rounded-xl border border-cinza bg-bege px-4 text-base text-carvao outline-none focus:border-verde";
 
 function qtdMil(l: Linha): number {
@@ -68,6 +69,7 @@ export default function VendasCliente({ lojaId, produtos, clientes: clientesInic
   const [resultado, setResultado] = useState<ConfirmarVendaResultado | null>(null);
 
   const carregarEspera = useCallback(async () => {
+    setEsperaEstado("a_carregar");
     const supabase = createClient();
     const { data, error } = await supabase
       .from("vendas_em_espera")
@@ -77,12 +79,13 @@ export default function VendasCliente({ lojaId, produtos, clientes: clientesInic
       .order("atualizado_em", { ascending: false });
     if (error) {
       setEsperaEstado("erro");
-      setErro("Nao foi possivel carregar as vendas em espera.");
+      setErro(MSG_ESPERA);
       return;
     }
     const lista = (data ?? []) as unknown as LinhaServidor[];
     setEspera(lista.map((r) => ({ id: r.id, criadoEm: r.atualizado_em, revisao: r.revisao, linhas: linhasDe(r.itens, produtos) })));
     setEsperaEstado("ok");
+    setErro((e) => (e === MSG_ESPERA ? "" : e));
   }, [lojaId, produtos]);
 
   useEffect(() => {
