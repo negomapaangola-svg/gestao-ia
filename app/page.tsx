@@ -7,9 +7,10 @@ import { Esqueleto } from "@/components/ui/esqueleto";
 import { VerMais } from "@/components/ui/ver-mais";
 import { exigirContexto } from "@/lib/sessao";
 import { formatarKz } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { AlertasLista } from "@/features/relatorios/alertas-lista";
 import { AtualizarAuto } from "@/features/relatorios/atualizar-auto";
-import { maisUrgentes } from "@/features/relatorios/apresentacao";
+import { fundoLucro, maisUrgentes, rotuloLucro } from "@/features/relatorios/apresentacao";
 import { TopProdutos } from "@/features/relatorios/top-produtos";
 import { lerAlertas, lerExtra, lerMes, lerResumo, lerTopProdutos } from "@/features/relatorios/dados";
 
@@ -42,15 +43,13 @@ async function ConteudoInicio({ lojaId, ehDono }: { lojaId: string; ehDono: bool
       <section aria-labelledby="hoje" className="space-y-3">
         <h2 id="hoje" className="text-sm font-semibold text-carvao">Hoje</h2>
         {resumo.lucroHoje !== null && (
-          <Card className="text-center">
+          <Card className={cn("text-center", fundoLucro(resumo.lucroHoje))}>
             <p className="text-sm text-carvao">Lucro de Hoje</p>
             <p className="mt-1 text-4xl font-semibold tabular-nums text-carvao">{formatarKz(resumo.lucroHoje)}</p>
-            {resumo.lucroHoje < 0 && (
-              <p className="mt-1 flex items-center justify-center gap-1 text-sm font-medium text-vermelho">
-                <TrendingDown size={16} strokeWidth={1.8} aria-hidden />
-                Prejuízo
-              </p>
-            )}
+            <p className={cn("mt-1 flex items-center justify-center gap-1 text-sm font-medium", resumo.lucroHoje < 0 ? "text-vermelho" : "text-carvao")}>
+              {resumo.lucroHoje < 0 && <TrendingDown size={16} strokeWidth={1.8} aria-hidden />}
+              {rotuloLucro(resumo.lucroHoje)}
+            </p>
           </Card>
         )}
         <div className="grid grid-cols-2 gap-3">
@@ -81,7 +80,7 @@ async function ConteudoInicio({ lojaId, ehDono }: { lojaId: string; ehDono: bool
           </div>
         </Card>
         {ehDono && mes && (
-          <Card>
+          <Card className={fundoLucro(mes.lucro)}>
             <h2 className="text-sm font-semibold text-carvao">Visão do Mês</h2>
             <dl className="mt-2 space-y-2 text-sm text-carvao">
               <div className="flex justify-between"><dt>Vendas</dt><dd className="tabular-nums">{formatarKz(mes.vendas)}</dd></div>

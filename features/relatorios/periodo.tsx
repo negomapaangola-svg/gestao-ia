@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Card } from "@/components/ui";
 import { formatarKz } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { fundoLucro } from "./apresentacao";
 
 type Valores = { vendas: number; lucro: number; despesas: number };
 
@@ -30,7 +31,7 @@ export function PeriodoVisao({ mes, semana }: { mes: Valores; semana: Valores | 
         {botao("semana", "Semana", semana === null)}
         {botao("mes", "Mês")}
       </div>
-      <Card>
+      <Card className={fundoLucro(v.lucro)}>
         <h2 className="text-sm font-semibold text-carvao">{modo === "semana" && semana ? "Visão da Semana" : "Visão do Mês"}</h2>
         <dl className="mt-3 space-y-2 text-carvao">
           <div className="flex justify-between"><dt>Vendas</dt><dd className="font-semibold tabular-nums">{formatarKz(v.vendas)}</dd></div>

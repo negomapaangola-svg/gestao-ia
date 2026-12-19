@@ -2,6 +2,19 @@ export function classeLucro(_lucro: number): string {
   return "text-carvao";
 }
 
+// Cartao de lucro: verde acima de zero, vermelho abaixo, amarelo em zero. O texto fica sempre na cor do texto.
+export function fundoLucro(lucro: number): string {
+  if (lucro > 0) return "!border-[#0F766E] !bg-[#0F766E]/10";
+  if (lucro < 0) return "!border-[#B4534B] !bg-[#B4534B]/10";
+  return "!border-[#CA8A04] !bg-[#CA8A04]/15";
+}
+
+export function rotuloLucro(lucro: number): string {
+  if (lucro > 0) return "Lucro";
+  if (lucro < 0) return "Prejuízo";
+  return "Sem lucro";
+}
+
 export type TipoAlerta = "falta" | "validade" | "parado";
 
 export function textoAlerta(tipo: TipoAlerta, valor: number): string {
