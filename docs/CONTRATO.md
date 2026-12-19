@@ -22,6 +22,7 @@ Ordem de merge: A, depois B, depois C. Cada sessao so altera as suas pastas e ta
 - Fuso: Africa/Luanda.
 - Papeis: dono, caixa, armazem. Caixa nao ve lucro nem apaga. Armazem so mexe em Mercadorias.
 - Cores (revisao visual da Sessao J, nova identidade, fonte docs/identidade/fase1/identidade.md): #F8FAFC fundo, #0B3F43 texto e numeros (dinheiro sempre na cor do texto), #0F766E acao principal e lucro. Alerta #B4534B so para falta, atraso, erro ou prejuizo. Bordas #E2E8E6. Emerald e dourado nao se usam em fluxos operacionais. Paleta anterior (historico): #F5F0E8, #1E1E1E, #0E9A6B, #D64545, #E8E2D6.
+- Cor do sinal do lucro (Sessao K, decisao do Dono em 2026-12-19; unica excecao a regra de cores acima): os cartoes que mostram lucro (Lucro de Hoje e Visao do Mes/Semana, no Dashboard e nos Relatorios) tingem o fundo e a borda conforme o sinal do lucro: verde #0F766E acima de zero, vermelho #B4534B abaixo de zero, amarelo #CA8A04 igual a zero. O texto e os numeros mantem sempre a cor do texto (#0B3F43). O estado nunca depende so da cor: o cartao Lucro de Hoje mostra tambem o rotulo Lucro, Prejuizo ou Sem lucro. O amarelo so se usa nesta excecao; fora dela continua proibido, e dourado e emerald tambem. Implementacao: fundoLucro e rotuloLucro em features/relatorios/apresentacao.ts. Outras sessoes que mostrem lucro devem reutilizar estas funcoes.
 
 ## Tabelas por dona
 
@@ -109,3 +110,7 @@ Caso uma sessao mude estas tabelas ou funcoes, so estas quatro funcoes precisam 
 
 ### Ainda nao mostrado na interface
 Caixa fechado, Pagamentos de Clientes e Total a receber estao ligados no SQL, mas o Dashboard so tem 3 numeros (regra de Hick e Miller). Despesas aparece na Visao do Mes.
+
+## Sessao K (Dashboard e Relatorios: organizacao), migracao k_0900
+
+relatorio_semanas(p_loja, p_agora) returns (semana, vendas, lucro, despesas): so dono, so leitura, aplicada em producao a 2026-12-19 (proposta em docs/propostas/K-0900_relatorio_semanas.sql). Semanas do mes corrente em Africa/Luanda: Sem1 dias 1-7, Sem2 8-14, Sem3 15-21, Sem4 dia 22 ate ao fim do mes. Mesmas regras de relatorio_mes; a soma das 4 semanas coincide com o mes. Leitura em features/relatorios/dados.ts (lerSemanas).
