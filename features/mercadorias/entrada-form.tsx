@@ -10,21 +10,22 @@ import { formatarQuantidade, lerNumero, margem, quantidadeValida, rotuloArmazem 
 import type { Armazem, Unidade } from "./tipos";
 
 type ProdutoOpcao = { id: string; nome: string; unidade: Unidade; preco_venda: number };
-type Props = { produtos: ProdutoOpcao[]; armazens: Armazem[] };
+type Props = { produtos: ProdutoOpcao[]; armazens: Armazem[]; produtoInicial?: string };
 
 const NOVO = "__novo__";
 const CAMPO =
   "h-12 w-full rounded-xl border border-cinza bg-bege px-4 text-base text-carvao outline-none focus:border-verde";
 
-export function EntradaForm({ produtos, armazens }: Props) {
+export function EntradaForm({ produtos, armazens, produtoInicial }: Props) {
   const router = useRouter();
+  const inicial = produtos.find((p) => p.id === produtoInicial);
   const [passo, setPasso] = useState<1 | 2>(1);
-  const [produtoId, setProdutoId] = useState("");
+  const [produtoId, setProdutoId] = useState(inicial?.id ?? "");
   const [nome, setNome] = useState("");
   const [unidadeNovo, setUnidadeNovo] = useState<Unidade>("pcs");
   const [qtd, setQtd] = useState("");
   const [custo, setCusto] = useState("");
-  const [venda, setVenda] = useState("");
+  const [venda, setVenda] = useState(inicial ? String(inicial.preco_venda) : "");
   const [validade, setValidade] = useState("");
   const [armazemId, setArmazemId] = useState(armazens[0]?.id ?? "");
   const [erro, setErro] = useState<string | null>(null);
