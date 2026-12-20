@@ -1,34 +1,47 @@
 # Sessao N - Gestao de funcionarios
 
-## Estado
-- Fase 1 em preparacao (2026-12-20 20:40 WAT). Branch feat/n-funcionarios-fase1.
-- Base: Supabase Gestao IA (ilvwgmttdcrbhgepfpfi), 21 migracoes registadas, ultima k_0903_relatorio_serie. Migracoes da N: 1000+.
+## Estado (2026-12-20 20:58 WAT)
+- Fase 1 em curso. Branch feat/n-funcionarios-fase1. Fase NAO fechada.
+- Migracao 1000_equipa_acesso APLICADA em producao (versao 20261220195212), registada em list_migrations. Aplicada diretamente em producao por decisao do Dono, SEM backup (nao existe backup; risco aceite pelo Dono) e sem ambiente protegido do GitHub.
+- Ensaio antes de aplicar: bloco DO unico com migracao + testes, sempre terminado em RAISE EXCEPTION (reversao total). Resultado: TESTES_OK em todos os casos T1 a T10 (ver abaixo).
+- Codigo da interface nesta branch, ainda SEM PR, SEM checks do GitHub Actions, SEM preview da Vercel verificado, SEM capturas 390/1440, SEM teste manual na loja de teste.
 
 ## Decisoes do Dono (2026-12-20)
 - a) Entrada do funcionario: email.
-- b) Salarios entram em Despesas e no Lucro. Implica alterar relatorio_mes, relatorio_dia, relatorio_serie, relatorio_semanas e dashboard_resumo e a regra de Despesas em docs/CONTRATO.md (f_ler_despesas le so saidas do Caixa). Fica para a Fase 4 e exige aprovacao de alteracao ao CONTRATO.
-- c) Horas dos turnos e tolerancia: definidas pelo utilizador em Definicoes (sem valores fixos no codigo). Fase 3.
-- d) Paleta: a do CONTRATO (#F8FAFC fundo, #0B3F43 texto e dinheiro, #0F766E acao principal, #B4534B alerta, #E2E8E6 bordas).
-- e) Migracoes aplicadas diretamente em producao, sem ambiente protegido do GitHub. Mantem-se: backup confirmado antes, testes SQL com ROLLBACK, aprovacao explicita por fase.
+- b) Salarios entram em Despesas e no Lucro. Fase 4. Exige alterar relatorio_mes, relatorio_dia, relatorio_serie, relatorio_semanas, dashboard_resumo e a regra de Despesas do CONTRATO.md (aprovacao).
+- c) Turnos e tolerancia configuraveis pelo utilizador em Definicoes. Fase 3.
+- d) Paleta do CONTRATO.
+- e) Migracoes diretamente em producao.
+- f) Excecao a regra so-aditiva: papel_na_loja e e_membro redefinidas (mesmo nome, argumentos e resultado) para a suspensao valer ja em todas as tabelas e funcoes.
 
-## Lista de Utilizadores atual
-- app/definicoes/utilizadores: le membros(user_id, papel) e o email via Auth admin. Cria conta com email e palavra-passe (min. 8). Botao Remover apaga membros e o utilizador no Auth: a Fase 1 substitui por Suspender e Desligar (nao existe apagar).
-- membros nao tem nome, telefone nem estado. O modulo estende esta lista.
+## O que a migracao 1000 faz
+- Tabelas novas funcionarios e funcionarios_salario (salario separado: so Dono e o proprio veem, por RLS). RLS ativo, so SELECT para authenticated; escrita so por funcoes SECURITY DEFINER (registar_funcionario, editar_funcionario, alterar_estado_funcionario, concluir_troca_palavra_passe).
+- Triggers: funcionarios e membros nao se apagam (42501); nao ha segundo Dono; o papel do Dono nao muda; o Dono nao se suspende nem desliga; desligado nao volta; trigger em membros cria o funcionario automaticamente.
+- Preenchimento dos 3 membros existentes (nome = parte local do email, estado ativo, salario 0).
+- Nota: o 'apagar com historico' fica coberto por uma regra mais forte: nunca se apaga funcionario nem membro.
 
-## Autoria por tabela
-| Tabela | Autor |
-|---|---|
-| vendas | criado_por |
-| pagamentos_venda | sem coluna; via vendas.criado_por |
-| recebimentos_fiado | criado_por |
-| caixa_movimentos | criado_por (anulavel em linhas antigas) |
-| fecho_caixa | fechado_por, reaberto_por |
-| entradas_stock | criado_por |
-| produtos | sem autor nem historico |
-| vendas_em_espera | criado_por |
-| definicoes_loja | atualizado_por |
-| transferencias | sem tabela; funcao da 0804 por inspecionar |
+## Testes SQL (ensaio com reversao, producao)
+T1 Dono ve a equipa; T2 Caixa ve so o proprio perfil; T3 salarios: Dono ve todos, Caixa so o seu e nunca o do Dono; T4 isolamento por loja (outra loja ve 0 e nao regista); T5 Caixa nao regista funcionarios; T6 salario do funcionario sem acesso visivel so ao Dono; T7 apagar funcionario e membro recusado (como Dono e como superutilizador); T8 suspensao imediata (papel nulo, nao e membro, nao ve membros, ve so o seu estado) e reativacao; T9 desligado nao volta; T10 Dono nao suspende/muda papel, segundo Dono recusado.
+Nao coberto na Fase 1: auditoria so de acrescentar (Fase 2).
+Ficheiros supabase/migrations/1000_equipa_acesso.sql e supabase/tests/1000_equipa_acesso.test.sql: por commitar (ver Pendentes).
 
-## Riscos
-- Sem ambiente de teste nem de restauro; loja de teste sera uma segunda loja na mesma base.
-- Backup com restauro testado nao existe (G-definicoes). Bloqueia a aplicacao de migracoes ate confirmacao do estado do backup.
+## Avisos de seguranca (Supabase, apos aplicar)
+- 42 avisos 0029 (SECURITY DEFINER executavel por authenticated), todos do padrao ja aceite; os novos: alterar_estado_funcionario, concluir_troca_palavra_passe, editar_funcionario, registar_funcionario (intencionais, validam o papel) e funcionarios_guarda, membros_guarda, membros_apos (funcoes de trigger; execute ainda concedido a authenticated por defeito do Supabase - a revogar numa migracao 1001).
+- Protecao contra palavras-passe comprometidas desativada (ja conhecido).
+- Avisos de desempenho: nao corridos ainda.
+
+## Interface nesta branch
+- /definicoes/utilizadores estendida: lista por funcionario (nome, papel, estado), Suspender/Reativar, formulario com campos essenciais e Ver mais, /definicoes/utilizadores/[id] para editar e desligar. Remover deixou de existir.
+- Suspensao/desligamento: funcao na base + bloqueio da conta no Auth (ban) feito no servidor com a chave de servico.
+- /trocar-palavra-passe (obrigatoria no primeiro acesso) e /acesso-suspenso; lib/sessao.ts redireciona.
+- Nao verificado: typecheck (se os tipos gerados do Supabase nao conhecerem funcionarios, tera de se regenerar), lint, build.
+
+## Risco imediato
+A migracao esta em producao e a interface antiga em producao ainda tem o botao Remover (apaga membros), que agora e recusado pela base. Ate o merge, remover utilizadores falha; adicionar continua a funcionar.
+
+## Pendentes
+1. Commitar migracao e teste SQL na branch.
+2. Abrir PR, correr GitHub Actions, preview da Vercel, loja de teste, capturas 390 e 1440.
+3. Migracao 1001: revogar execute das funcoes de trigger a authenticated.
+4. Avisos de desempenho.
+5. Backup.

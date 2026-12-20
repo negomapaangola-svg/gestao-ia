@@ -1,0 +1,60 @@
+"use client";
+import { useActionState } from "react";
+import { Input } from "@/components/ui/input";
+import { BotaoSubmit } from "@/components/ui/botao-submit";
+import { editarFuncionario } from "../actions";
+
+const SELECT = "h-12 rounded-xl border border-cinza bg-bege px-4 text-base";
+
+export type Dados = {
+  id: string;
+  nome: string;
+  telefone: string;
+  funcao: string;
+  papel: string;
+  inicio: string;
+  turno: string;
+  salario: string;
+};
+
+export function FormEditar({ d }: { d: Dados }) {
+  const [estado, acao] = useActionState(editarFuncionario.bind(null, d.id), undefined);
+  return (
+    <form action={acao} className="flex flex-col gap-4">
+      <Input rotulo="Nome" name="nome" type="text" defaultValue={d.nome} required />
+      {d.papel !== "dono" ? (
+        <div className="flex flex-col gap-1">
+          <label htmlFor="papel" className="text-sm">
+            Papel
+          </label>
+          <select id="papel" name="papel" defaultValue={d.papel} className={SELECT}>
+            <option value="caixa">Caixa</option>
+            <option value="armazem">Armazém</option>
+          </select>
+        </div>
+      ) : null}
+      <Input rotulo="Telefone" name="telefone" type="tel" defaultValue={d.telefone} />
+      <details className="flex flex-col gap-4">
+        <summary className="cursor-pointer py-2 text-sm">Ver mais</summary>
+        <div className="flex flex-col gap-4">
+          <Input rotulo="Função" name="funcao" type="text" defaultValue={d.funcao} />
+          <Input rotulo="Início" name="inicio" type="date" defaultValue={d.inicio} />
+          <Input rotulo="Salário base (Kz)" name="salario" type="number" min={0} step="0.01" defaultValue={d.salario} />
+          <div className="flex flex-col gap-1">
+            <label htmlFor="turno" className="text-sm">
+              Turno
+            </label>
+            <select id="turno" name="turno" defaultValue={d.turno} className={SELECT}>
+              <option value="manha">Manhã</option>
+              <option value="tarde">Tarde</option>
+              <option value="dia_todo">Dia todo</option>
+            </select>
+          </div>
+        </div>
+      </details>
+      {estado?.erro ? <span className="text-sm text-vermelho">{estado.erro}</span> : null}
+      {estado?.ok ? <span className="text-sm">Guardado.</span> : null}
+      <BotaoSubmit>Guardar</BotaoSubmit>
+    </form>
+  );
+}
