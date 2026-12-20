@@ -15,6 +15,7 @@ export type Alerta = { tipo: TipoAlerta; produtoId: string; nome: string; unidad
 export type SemCusto = { produtoId: string; nome: string; unidade: string };
 export type Extra = { caixaFechado: boolean; pagamentosClientesHoje: number; pagamentosClientesMes: number | null; totalAReceber: number };
 export type Semana = { semana: number; vendas: number; lucro: number; despesas: number };
+export type Dia = { vendas: number; lucro: number; despesas: number };
 
 type Linha = Record<string, unknown>;
 
@@ -99,6 +100,18 @@ export async function lerSemanas(lojaId: string): Promise<Semana[] | null> {
     const linhas = await chamar("relatorio_semanas", { p_loja: lojaId });
     if (linhas.length === 0) return null;
     return linhas.map((r) => ({ semana: n(r.semana), vendas: n(r.vendas), lucro: n(r.lucro), despesas: n(r.despesas) }));
+  } catch {
+    return null;
+  }
+}
+
+// Sessao K: dia de hoje (proposta docs/propostas/K-0901_relatorio_dia.sql). Sem a funcao em producao devolve null
+// e o botao Dia fica desativado; nunca inventa valores.
+export async function lerDia(lojaId: string): Promise<Dia | null> {
+  try {
+    const [r] = await chamar("relatorio_dia", { p_loja: lojaId });
+    if (!r) return null;
+    return { vendas: n(r.vendas), lucro: n(r.lucro), despesas: n(r.despesas) };
   } catch {
     return null;
   }

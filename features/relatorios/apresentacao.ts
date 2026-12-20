@@ -37,3 +37,10 @@ export function maisUrgentes<T extends { tipo: TipoAlerta; valor: number }>(aler
   const peso = (a: T) => (a.tipo === "falta" ? -1e6 : a.tipo === "validade" ? a.valor : 1e6 - a.valor);
   return [...alertas].sort((x, y) => peso(x) - peso(y)).slice(0, n);
 }
+
+// Destino de cada alerta: falta leva a Entrada de mercadoria (produto ja escolhido);
+// validade e parado levam a Gerir Mercadorias no produto (corrigir validade, preco ou transferir stock).
+export function destinoAlerta(tipo: TipoAlerta, produtoId: string): string {
+  const id = encodeURIComponent(produtoId);
+  return tipo === "falta" ? `/mercadorias/entrada?produto=${id}` : `/mercadorias/gerir?produto=${id}`;
+}

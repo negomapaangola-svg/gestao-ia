@@ -10,7 +10,7 @@ import { maisUrgentes } from "@/features/relatorios/apresentacao";
 import { GraficoDespesas, GraficoVendasLucro } from "@/features/relatorios/graficos";
 import { PeriodoVisao } from "@/features/relatorios/periodo";
 import { TopProdutos } from "@/features/relatorios/top-produtos";
-import { lerAlertas, lerExtra, lerMes, lerSemanas, lerSemCusto, lerTopProdutos } from "@/features/relatorios/dados";
+import { lerAlertas, lerDia, lerExtra, lerMes, lerSemanas, lerSemCusto, lerTopProdutos } from "@/features/relatorios/dados";
 
 export const dynamic = "force-dynamic";
 
@@ -35,17 +35,18 @@ function SemSemanas({ titulo }: { titulo: string }) {
 }
 
 async function ConteudoRelatorios({ lojaId }: { lojaId: string }) {
-  const [mes, top, alertas, semCusto, extra, semanas] = await Promise.all([
+  const [mes, top, alertas, semCusto, extra, semanas, dia] = await Promise.all([
     lerMes(lojaId),
     lerTopProdutos(lojaId, 3),
     lerAlertas(lojaId),
     lerSemCusto(lojaId),
     lerExtra(lojaId),
     lerSemanas(lojaId),
+    lerDia(lojaId),
   ]);
 
-  const dia = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Luanda", day: "numeric" }).format(new Date()));
-  const atual = semanas ? semanas[Math.min(Math.ceil(dia / 7), 4) - 1] ?? null : null;
+  const hoje = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Luanda", day: "numeric" }).format(new Date()));
+  const atual = semanas ? semanas[Math.min(Math.ceil(hoje / 7), 4) - 1] ?? null : null;
 
   return (
     <div className="space-y-4">
@@ -56,8 +57,9 @@ async function ConteudoRelatorios({ lojaId }: { lojaId: string }) {
       )}
 
       <PeriodoVisao
-        mes={{ vendas: mes.vendas, lucro: mes.lucro, despesas: mes.despesas }}
+        dia={dia}
         semana={atual ? { vendas: atual.vendas, lucro: atual.lucro, despesas: atual.despesas } : null}
+        mes={{ vendas: mes.vendas, lucro: mes.lucro, despesas: mes.despesas }}
       />
 
       <Card>{semanas ? <GraficoVendasLucro semanas={semanas} /> : <SemSemanas titulo="Vendas vs Lucro" />}</Card>
@@ -80,7 +82,7 @@ async function ConteudoRelatorios({ lojaId }: { lojaId: string }) {
         <Card>
           <h2 className="text-sm font-semibold text-carvao">Alertas</h2>
           <div className="mt-2">
-            <AlertasLista alertas={maisUrgentes(alertas, 3)} compacto />
+            <AlertasLista alertas={maisUrgentes(alertas, 3)} compacto ligar />
           </div>
         </Card>
       </VerMais>

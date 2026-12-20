@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { alertaUrgente, classeLucro, fundoLucro, maisUrgentes, rotuloLucro, textoAlerta } from "./apresentacao";
+import { alertaUrgente, classeLucro, destinoAlerta, fundoLucro, maisUrgentes, rotuloLucro, textoAlerta } from "./apresentacao";
 
 assert.equal(classeLucro(5700), "text-carvao");
 assert.equal(classeLucro(-200), "text-carvao");
@@ -21,6 +21,9 @@ assert.equal(alertaUrgente("validade", 7), true);
 assert.equal(alertaUrgente("validade", -1), true);
 assert.equal(alertaUrgente("falta", 0), true);
 assert.equal(alertaUrgente("parado", 60), false);
+assert.equal(destinoAlerta("falta", "abc"), "/mercadorias/entrada?produto=abc");
+assert.equal(destinoAlerta("validade", "abc"), "/mercadorias/gerir?produto=abc");
+assert.equal(destinoAlerta("parado", "abc"), "/mercadorias/gerir?produto=abc");
 
 const lista = [
   { tipo: "parado" as const, valor: 40 },

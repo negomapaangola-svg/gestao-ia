@@ -76,7 +76,7 @@ async function ConteudoInicio({ lojaId, ehDono }: { lojaId: string; ehDono: bool
         <Card>
           <h2 className="text-sm font-semibold text-carvao">Alertas</h2>
           <div className="mt-2">
-            <AlertasLista alertas={maisUrgentes(alertas, 2)} compacto />
+            <AlertasLista alertas={maisUrgentes(alertas, 2)} compacto ligar={ehDono} />
           </div>
         </Card>
         {ehDono && mes && (
@@ -114,7 +114,7 @@ export default async function Inicio() {
       <main className="mx-auto max-w-md p-4 pb-28 md:max-w-3xl">
         <h1 className="text-lg font-semibold text-carvao">Alertas</h1>
         <Card className="mt-2">
-          <AlertasLista alertas={alertas} />
+          <AlertasLista alertas={alertas} ligar />
         </Card>
         <AtualizarAuto />
       </main>

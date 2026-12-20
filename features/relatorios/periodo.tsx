@@ -6,12 +6,14 @@ import { cn } from "@/lib/utils";
 import { fundoLucro } from "./apresentacao";
 
 type Valores = { vendas: number; lucro: number; despesas: number };
+type Modo = "dia" | "semana" | "mes";
+const TITULO: Record<Modo, string> = { dia: "Visão do Dia", semana: "Visão da Semana", mes: "Visão do Mês" };
 
-// Os dois conjuntos de valores chegam do servidor: a troca e instantanea, sem pedido nem Calcular.
-export function PeriodoVisao({ mes, semana }: { mes: Valores; semana: Valores | null }) {
-  const [modo, setModo] = useState<"semana" | "mes">("mes");
-  const v = modo === "semana" && semana ? semana : mes;
-  const botao = (m: "semana" | "mes", texto: string, desativado = false) => (
+// Os tres conjuntos de valores chegam do servidor: a troca e instantanea, sem pedido nem Calcular.
+export function PeriodoVisao({ dia, semana, mes }: { dia: Valores | null; semana: Valores | null; mes: Valores }) {
+  const [modo, setModo] = useState<Modo>("mes");
+  const v = (modo === "dia" ? dia : modo === "semana" ? semana : mes) ?? mes;
+  const botao = (m: Modo, texto: string, desativado = false) => (
     <button
       type="button"
       aria-pressed={modo === m}
@@ -28,11 +30,12 @@ export function PeriodoVisao({ mes, semana }: { mes: Valores; semana: Valores | 
   return (
     <>
       <div className="flex gap-3">
+        {botao("dia", "Dia", dia === null)}
         {botao("semana", "Semana", semana === null)}
         {botao("mes", "Mês")}
       </div>
       <Card className={fundoLucro(v.lucro)}>
-        <h2 className="text-sm font-semibold text-carvao">{modo === "semana" && semana ? "Visão da Semana" : "Visão do Mês"}</h2>
+        <h2 className="text-sm font-semibold text-carvao">{TITULO[modo]}</h2>
         <dl className="mt-3 space-y-2 text-carvao">
           <div className="flex justify-between"><dt>Vendas</dt><dd className="font-semibold tabular-nums">{formatarKz(v.vendas)}</dd></div>
           <div className="flex justify-between"><dt>Lucro</dt><dd className="font-semibold tabular-nums">{formatarKz(v.lucro)}</dd></div>
