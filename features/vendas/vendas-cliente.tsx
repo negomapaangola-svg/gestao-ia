@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui";
+import { Toast } from "@/components/ui/estados";
 import { createClient } from "@/lib/supabase/client";
 import { formatarCent, paraCentimos, parseCentimos, resumoPagamento } from "./calculo";
 import type { ConfirmarVendaResultado } from "./tipos";
@@ -45,9 +46,11 @@ export default function VendasCliente({ lojaId, produtos, clientes: clientesInic
   const [clienteId, setClienteId] = useState("");
   const [erro, setErro] = useState("");
   const [erroCliente, setErroCliente] = useState("");
+  const [aviso, setAviso] = useState("");
   const [aEnviar, setAEnviar] = useState(false);
   const [resultado, setResultado] = useState<ConfirmarVendaResultado | null>(null);
   const enviando = useRef(false);
+  const fecharAviso = useCallback(() => setAviso(""), []);
 
   const carregarEspera = useCallback(async () => {
     setEsperaEstado("a_carregar");
@@ -192,6 +195,7 @@ export default function VendasCliente({ lojaId, produtos, clientes: clientesInic
     resetPag();
     setPasso("produtos");
     await carregarEspera();
+    setAviso("Venda posta em espera.");
   }
 
   async function retomar(id: string) {
@@ -222,6 +226,7 @@ export default function VendasCliente({ lojaId, produtos, clientes: clientesInic
     }
     if (esperaAtual?.id === id) setEsperaAtual(null);
     await carregarEspera();
+    setAviso("Venda em espera apagada.");
   }
 
   async function criarCliente(nomeBruto: string, telefone: string): Promise<boolean> {
@@ -244,6 +249,7 @@ export default function VendasCliente({ lojaId, produtos, clientes: clientesInic
     setClientes((l) => [...l, c].sort((a, b) => a.nome.localeCompare(b.nome)));
     setClienteId(c.id);
     setErroCliente("");
+    setAviso("Cliente criado.");
     return true;
   }
 
@@ -341,6 +347,7 @@ export default function VendasCliente({ lojaId, produtos, clientes: clientesInic
   return (
     <>
       <EsconderNavegacao />
+      {aviso ? <Toast message={aviso} onClose={fecharAviso} /> : null}
       {passo === "produtos" ? (
         <TelaProdutos
           produtos={produtos}
