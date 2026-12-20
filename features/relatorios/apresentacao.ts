@@ -2,17 +2,40 @@ export function classeLucro(_lucro: number): string {
   return "text-carvao";
 }
 
-// Cartao de lucro: verde acima de zero, vermelho abaixo, amarelo em zero. O texto fica sempre na cor do texto.
-export function fundoLucro(lucro: number): string {
-  if (lucro > 0) return "!border-[#0F766E] !bg-[#0F766E]/10";
-  if (lucro < 0) return "!border-[#B4534B] !bg-[#B4534B]/10";
-  return "!border-[#CA8A04] !bg-[#CA8A04]/15";
+export type EstadoLucro = "positivo" | "prejuizo" | "zero";
+
+export function estadoLucro(lucro: number): EstadoLucro {
+  if (lucro > 0) return "positivo";
+  if (lucro < 0) return "prejuizo";
+  return "zero";
+}
+
+// Opcao B (Sessao K): o cartao de lucro e branco com borda neutra. So a barra lateral de 4 px leva cor:
+// teal acima de zero, alerta abaixo de zero, cinzento neutro em zero. Os numeros ficam sempre na cor do texto.
+export function barraLucro(lucro: number): string {
+  const e = estadoLucro(lucro);
+  if (e === "positivo") return "bg-verde";
+  if (e === "prejuizo") return "bg-vermelho";
+  return "bg-carvao opacity-40";
+}
+
+// Mantida por compatibilidade: o cartao deixou de ter fundo colorido.
+export function fundoLucro(_lucro: number): string {
+  return "";
 }
 
 export function rotuloLucro(lucro: number): string {
   if (lucro > 0) return "Lucro";
   if (lucro < 0) return "Prejuízo";
   return "Sem lucro";
+}
+
+export type IconeLucro = "cima" | "baixo" | "traco";
+
+export function iconeLucro(lucro: number): IconeLucro {
+  if (lucro > 0) return "cima";
+  if (lucro < 0) return "baixo";
+  return "traco";
 }
 
 export type TipoAlerta = "falta" | "validade" | "parado";

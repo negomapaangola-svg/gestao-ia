@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Info } from "lucide-react";
 import { Badge, Card } from "@/components/ui";
 import { Esqueleto } from "@/components/ui/esqueleto";
 import { VerMais } from "@/components/ui/ver-mais";
@@ -50,8 +51,11 @@ async function ConteudoRelatorios({ lojaId }: { lojaId: string }) {
   return (
     <div className="space-y-4">
       {(semCusto.length > 0 || mes.vendasSemCusto > 0) && (
-        <Card className="border-vermelho">
-          <p className="text-sm text-carvao">Aviso: existem vendas sem custo, fora do lucro</p>
+        <Card>
+          <p className="flex items-center gap-2 text-sm text-carvao">
+            <Info size={16} strokeWidth={1.8} aria-hidden className="shrink-0" />
+            Aviso: existem vendas sem custo, fora do lucro
+          </p>
         </Card>
       )}
 
