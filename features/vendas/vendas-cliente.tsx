@@ -24,8 +24,10 @@ type EsperaAntiga = { id: string; criadoEm: string; linhas: Linha[] };
 type ItemEspera = { produto_id: string; armazem_id: string; quantidade: number };
 type LinhaServidor = { id: string; itens: ItemEspera[]; revisao: number; atualizado_em: string };
 type Passo = "produtos" | "pagamento" | "confirmar" | "feito";
+type EsperaEstado = "a_carregar" | "ok" | "erro";
 
 const chaveAntiga = (lojaId: string) => `gestao-ia:vendas-espera:${lojaId}`;
+const MSG_ESPERA = "Nao foi possivel carregar as vendas em espera.";
 const classeCampo = "h-12 w-full rounded-xl border border-cinza bg-bege px-4 text-base text-carvao outline-none focus:border-verde";
 
 function qtdMil(l: Linha): number {
@@ -51,6 +53,7 @@ export default function VendasCliente({ lojaId, produtos, clientes: clientesInic
   const [busca, setBusca] = useState("");
   const [verMais, setVerMais] = useState(false);
   const [espera, setEspera] = useState<Espera[]>([]);
+  const [esperaEstado, setEsperaEstado] = useState<EsperaEstado>("a_carregar");
   const [esperaAtual, setEsperaAtual] = useState<{ id: string; revisao: number } | null>(null);
   const [din, setDin] = useState("");
   const [tpa, setTpa] = useState("");
@@ -66,6 +69,7 @@ export default function VendasCliente({ lojaId, produtos, clientes: clientesInic
   const [resultado, setResultado] = useState<ConfirmarVendaResultado | null>(null);
 
   const carregarEspera = useCallback(async () => {
+    setEsperaEstado("a_carregar");
     const supabase = createClient();
     const { data, error } = await supabase
       .from("vendas_em_espera")
@@ -74,11 +78,14 @@ export default function VendasCliente({ lojaId, produtos, clientes: clientesInic
       .is("resultado", null)
       .order("atualizado_em", { ascending: false });
     if (error) {
-      setErro("Nao foi possivel carregar as vendas em espera.");
+      setEsperaEstado("erro");
+      setErro(MSG_ESPERA);
       return;
     }
     const lista = (data ?? []) as unknown as LinhaServidor[];
     setEspera(lista.map((r) => ({ id: r.id, criadoEm: r.atualizado_em, revisao: r.revisao, linhas: linhasDe(r.itens, produtos) })));
+    setEsperaEstado("ok");
+    setErro((e) => (e === MSG_ESPERA ? "" : e));
   }, [lojaId, produtos]);
 
   useEffect(() => {
@@ -429,7 +436,8 @@ export default function VendasCliente({ lojaId, produtos, clientes: clientesInic
 
       {aba === "espera" ? (
         <div className="flex flex-col gap-3">
-          {espera.length === 0 ? <p>Sem vendas em espera.</p> : null}
+          {espera.length === 0 && esperaEstado === "a_carregar" ? <p role="status">A carregar vendas em espera.</p> : null}
+          {espera.length === 0 && esperaEstado === "ok" ? <p>Sem vendas em espera.</p> : null}
           {espera.map((e) => (
             <div key={e.id} className="flex items-center gap-3 rounded-2xl border border-cinza p-4">
               <button type="button" onClick={() => void retomar(e.id)} className="flex flex-1 flex-col items-start text-left">
