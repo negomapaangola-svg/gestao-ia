@@ -1,43 +1,18 @@
-# Sessao K - Organizar Dashboard e Relatorios
+# Sessão K — Dashboard e Relatórios
 
-Estado a 2026-12-20, 20:41 WAT: opcao B integrada na main (PR #25, commit e54d965ea0d8ec621e3b6e78bf146259676eea1d) e publicada em producao (deployment READY). Pendentes de validacao abaixo.
-Historico: PR #16 (8365410), #20 (8018211), #23 (9c80cef), #21 (601a3a8) e #25 (e54d965) integrados. PR #24 (aceitava o amarelo) fechado sem merge a 2026-12-20, substituido pelo #25. PR #22 nao foi tocado.
+Estado: concluída em 2026-12-20, às 20:43 WAT, por confirmação do Dono. O Dono confirmou que verificou o Dashboard e os Relatórios no domínio público e que está tudo confirmado. Não foram indicados papéis, larguras, cenários individuais ou capturas para essa verificação.
 
-## Decisao do Dono (2026-12-20): politica de cor do lucro, opcao B
-- Todo o valor em Kz na cor do texto.
-- Cartao de lucro branco com borda neutra e barra lateral de 4 px: teal com seta para cima e Lucro; alerta com seta para baixo, Prejuizo e sinal menos; cinzento com traco e Sem lucro.
-- Sem amarelo. Vendas e Despesas sem cor nem marcador.
-- Grafico Vendas vs Lucro: Lucro linha cheia teal, Vendas tracejada na cor do texto, legenda abaixo. Despesas em barras cinzentas. Top Produtos inalterado.
-- Aviso de vendas sem custo: cartao neutro com icone.
-- Paleta geral e regra do lucro no mesmo PR. Merge autorizado pelo Dono a 2026-12-20.
+## Entrega
+- Opção B integrada na main pelo PR #25 (e54d965ea0d8ec621e3b6e78bf146259676eea1d). Deploy de produção READY confirmado na Vercel e associado a gestao-ia-seven.vercel.app. O registo pós-merge foi atualizado no commit ba24ccf.
+- Valores em Kz na cor do texto. Cartões de lucro neutros, com barra lateral de 4 px, palavra e ícone: teal e seta para cima para Lucro; alerta e seta para baixo para Prejuízo, com sinal menos no valor; cinzento e traço para Sem lucro. Sem amarelo.
+- Vendas e Despesas sem marcadores coloridos. Lucro em linha cheia teal e Vendas em linha tracejada na cor do texto, com legenda. Barras de Despesas cinzentas. Top Produtos inalterado. Aviso de vendas sem custo em cartão neutro com ícone.
+- Paleta geral e regra do lucro atualizadas no contrato no mesmo PR, com aprovação do Dono. Sem alterações a cálculos, permissões, períodos, dados ou migrações.
 
-## Avaliacao manual ja feita pelo Dono (anterior, nao e validacao da opcao B)
-O Dono viu previews anteriores da Sessao K e pediu alteracoes (graficos que acompanham o periodo, cores por metrica), aplicadas nos commits fc7045a e seguintes. O registo das conversas nao descreve cenarios nem resultados detalhados desta avaliacao.
+## Validação e limites do registo
+- O Dono aprovou os testes manuais no preview 0d09406 às 19:09 WAT e confirmou os ecrãs publicados às 20:43 WAT. O build do preview e o deploy de produção ficaram READY.
+- A confirmação em produção não é um resultado de CI. Não há resultados registados de tsc, lint, testes automatizados, capturas antes/depois, comparação com dashboard_resumo e relatorio_serie, verificação escrita das sete leis de UX ou ensaio dos três estados com dados fictícios. Não foram criados dados de teste em produção.
 
-## Validacao da opcao B
-- Teste manual do Dono no preview do commit 0d09406 (2026-12-20, 19:09 WAT): o Dono declarou que nao ha nenhum problema e que os testes estao aprovados. Nao foram fornecidos cenarios, papeis, larguras nem capturas; nada mais e afirmado aqui.
-- Build: a Vercel compilou o commit 0d09406 (preview READY) e o e54d965 (producao READY).
-- Producao: os dominios gestao-ia-seven.vercel.app, gestao-ia-negomapaangola-svg.vercel.app e gestao-ia-git-main-negomapaangola-svg.vercel.app apontam para o deployment do e54d965 (aliases lidos na Vercel). Os ecras autenticados (Dashboard e Relatorios) ainda nao foram abertos no dominio publico: pendente.
-- Nao feito neste ambiente: tsc, lint e testes automatizados; capturas antes/depois; comparacao dos numeros com dashboard_resumo e relatorio_serie; verificacao escrita das 7 leis de UX com evidencia; os 3 estados de lucro com dados ficticios (sem ambiente de testes); abertura dos ecras no dominio publico.
-
-## Feito (Sessao K)
-- VerMais, Dashboard e Relatorios com Ver mais, esqueletos, estados vazios, alertas clicaveis para Dono e Armazem.
-- Relatorios com Dia, Semana e Mes; Visao e graficos acompanham o periodo (migracoes k_0900 a k_0903, ver K-migracoes-aplicadas.md).
-- Lucro de Hoje do Dono desconta despesas (k_0902).
-- Opcao B: BarraLucro e SinalLucro (features/relatorios/cartao-lucro.tsx), estadoLucro, barraLucro, iconeLucro em apresentacao.ts; Amostra de legenda em metricas.tsx; graficos, periodo, Dashboard e Relatorios atualizados. fundoLucro mantida a devolver vazio por compatibilidade.
-- Testes atualizados: apresentacao.test.ts (barra, icone e palavra dos 3 estados; sem amarelo) e e2e 04 (sem CA8A04).
-- Contrato: paleta geral alinhada com os tokens de tailwind.config.ts, com a lista de usos permitidos do alerta; regra do lucro da opcao B.
-
-## Pendente
-1. Abrir o Dashboard e os Relatorios no dominio publico (Dono, Caixa e Armazem), sem criar dados de teste em producao, e registar o resultado.
-2. Resultado de tsc, lint e testes automatizados (CI).
-3. Capturas antes/depois, comparacao de numeros com a base, verificacao das 7 leis de UX e os 3 estados de lucro com dados ficticios (precisa de ambiente de testes).
-4. Propostas SQL ja aplicadas (K-0900, K-0901, K-0903) mantidas em docs/propostas/ por decisao do Dono.
-
-## Plano de reversao
-A alteracao e so de apresentacao e documentacao: reverter o commit e54d965 repoe a politica anterior sem tocar na base de dados.
-
-## Notas
-- Os componentes Icon e BrandMark nao existem com esses nomes; usado lucide-react (como a navegacao) e CabecalhoMarca no layout.
-- Pagamentos de Clientes nos Relatorios: valor do mes quando disponivel, senao de hoje.
-- Semana = bloco do mes que contem hoje (Sem1 dias 1-7, ..., Sem4 dia 22 ao fim).
+## Histórico e reversão
+- PRs #16, #20, #23 e #21 integrados antes do #25. PR #24 fechado sem merge, substituído pelo #25. PR #22 não foi alterado.
+- Migrações k_0900 a k_0903 confirmadas no Supabase, conforme K-migracoes-aplicadas.md. As propostas K-0900, K-0901 e K-0903 permanecem em docs/propostas/ por decisão do Dono. O Lucro de Hoje continua a descontar despesas (k_0902).
+- Reverter e54d965 repõe a política anterior sem alterar a base de dados.
