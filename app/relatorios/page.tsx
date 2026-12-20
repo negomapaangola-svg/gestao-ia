@@ -7,10 +7,10 @@ import { formatarKz } from "@/lib/format";
 import { AlertasLista } from "@/features/relatorios/alertas-lista";
 import { AtualizarAuto } from "@/features/relatorios/atualizar-auto";
 import { maisUrgentes } from "@/features/relatorios/apresentacao";
-import { GraficoDespesas, GraficoVendasLucro } from "@/features/relatorios/graficos";
 import { PeriodoVisao } from "@/features/relatorios/periodo";
 import { TopProdutos } from "@/features/relatorios/top-produtos";
-import { lerAlertas, lerDia, lerExtra, lerMes, lerSemanas, lerSemCusto, lerTopProdutos } from "@/features/relatorios/dados";
+import { lerAlertas, lerDia, lerExtra, lerMes, lerSemanas, lerSemCusto, lerSerie, lerTopProdutos } from "@/features/relatorios/dados";
+import type { Ponto } from "@/features/relatorios/dados";
 
 export const dynamic = "force-dynamic";
 
@@ -25,17 +25,8 @@ function EsqueletoRelatorios() {
   );
 }
 
-function SemSemanas({ titulo }: { titulo: string }) {
-  return (
-    <>
-      <h2 className="mb-2 text-sm font-semibold text-carvao">{titulo}</h2>
-      <p className="text-sm text-carvao">Dados semanais ainda não disponíveis.</p>
-    </>
-  );
-}
-
 async function ConteudoRelatorios({ lojaId }: { lojaId: string }) {
-  const [mes, top, alertas, semCusto, extra, semanas, dia] = await Promise.all([
+  const [mes, top, alertas, semCusto, extra, semanas, dia, serieDia, serieSemana, serieMes] = await Promise.all([
     lerMes(lojaId),
     lerTopProdutos(lojaId, 3),
     lerAlertas(lojaId),
@@ -43,10 +34,18 @@ async function ConteudoRelatorios({ lojaId }: { lojaId: string }) {
     lerExtra(lojaId),
     lerSemanas(lojaId),
     lerDia(lojaId),
+    lerSerie(lojaId, "dia"),
+    lerSerie(lojaId, "semana"),
+    lerSerie(lojaId, "mes"),
   ]);
 
   const hoje = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Luanda", day: "numeric" }).format(new Date()));
   const atual = semanas ? semanas[Math.min(Math.ceil(hoje / 7), 4) - 1] ?? null : null;
+
+  // Sem relatorio_serie, o Mes continua a usar as semanas ja disponiveis.
+  const mesPorSemanas: Ponto[] | null = semanas
+    ? semanas.map((s) => ({ rotulo: `Sem${s.semana}`, titulo: `Sem${s.semana}`, vendas: s.vendas, lucro: s.lucro, despesas: s.despesas }))
+    : null;
 
   return (
     <div className="space-y-4">
@@ -60,11 +59,8 @@ async function ConteudoRelatorios({ lojaId }: { lojaId: string }) {
         dia={dia}
         semana={atual ? { vendas: atual.vendas, lucro: atual.lucro, despesas: atual.despesas } : null}
         mes={{ vendas: mes.vendas, lucro: mes.lucro, despesas: mes.despesas }}
+        series={{ dia: serieDia, semana: serieSemana, mes: serieMes ?? mesPorSemanas }}
       />
-
-      <Card>{semanas ? <GraficoVendasLucro semanas={semanas} /> : <SemSemanas titulo="Vendas vs Lucro" />}</Card>
-
-      <Card>{semanas ? <GraficoDespesas semanas={semanas} /> : <SemSemanas titulo="Despesas" />}</Card>
 
       <Card>
         <h2 className="mb-2 text-sm font-semibold text-carvao">Top Produtos por Lucro</h2>

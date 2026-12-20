@@ -16,11 +16,17 @@ export type SemCusto = { produtoId: string; nome: string; unidade: string };
 export type Extra = { caixaFechado: boolean; pagamentosClientesHoje: number; pagamentosClientesMes: number | null; totalAReceber: number };
 export type Semana = { semana: number; vendas: number; lucro: number; despesas: number };
 export type Dia = { vendas: number; lucro: number; despesas: number };
+export type Ponto = { rotulo: string; titulo: string; vendas: number | null; lucro: number | null; despesas: number | null };
+export type ModoSerie = "dia" | "semana" | "mes";
 
 type Linha = Record<string, unknown>;
 
 function n(v: unknown): number {
   return v === null || v === undefined ? 0 : Number(v);
+}
+
+function nulo(v: unknown): number | null {
+  return v === null || v === undefined ? null : Number(v);
 }
 
 async function chamar(nome: string, args: Record<string, unknown>): Promise<Linha[]> {
@@ -93,8 +99,7 @@ export async function lerExtra(lojaId: string): Promise<Extra> {
   };
 }
 
-// Sessao K: semanas do mes (proposta docs/propostas/K-0900_relatorio_semanas.sql). Enquanto a funcao
-// nao existir em producao devolve null e a interface mostra "sem dados semanais"; nunca inventa valores.
+// Sessao K: semanas do mes (k_0900_relatorio_semanas, aplicada). Sem a funcao devolve null; nunca inventa valores.
 export async function lerSemanas(lojaId: string): Promise<Semana[] | null> {
   try {
     const linhas = await chamar("relatorio_semanas", { p_loja: lojaId });
@@ -105,13 +110,28 @@ export async function lerSemanas(lojaId: string): Promise<Semana[] | null> {
   }
 }
 
-// Sessao K: dia de hoje (proposta docs/propostas/K-0901_relatorio_dia.sql). Sem a funcao em producao devolve null
-// e o botao Dia fica desativado; nunca inventa valores.
+// Sessao K: dia de hoje (k_0901_relatorio_dia, aplicada). Sem a funcao devolve null; nunca inventa valores.
 export async function lerDia(lojaId: string): Promise<Dia | null> {
   try {
     const [r] = await chamar("relatorio_dia", { p_loja: lojaId });
     if (!r) return null;
     return { vendas: n(r.vendas), lucro: n(r.lucro), despesas: n(r.despesas) };
+  } catch {
+    return null;
+  }
+}
+
+// Sessao K: serie dos graficos por periodo (proposta docs/propostas/K-0903_relatorio_serie.sql).
+// Sem a funcao devolve null e a pagina usa so o que ja existe (Mes por semanas); nunca inventa valores.
+export async function lerSerie(lojaId: string, modo: ModoSerie): Promise<Ponto[] | null> {
+  try {
+    const linhas = await chamar("relatorio_serie", { p_loja: lojaId, p_modo: modo });
+    if (linhas.length === 0) return null;
+    return linhas.map((r) => {
+      const rotulo = String(r.rotulo);
+      const titulo = modo === "mes" ? rotulo : modo === "semana" ? `Dia ${rotulo}` : `Das ${rotulo}`;
+      return { rotulo, titulo, vendas: nulo(r.vendas), lucro: nulo(r.lucro), despesas: nulo(r.despesas) };
+    });
   } catch {
     return null;
   }
