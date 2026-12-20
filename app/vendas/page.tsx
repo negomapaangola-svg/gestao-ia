@@ -16,8 +16,9 @@ export default async function PaginaVendas() {
     supabase.from("clientes").select("id, nome").eq("loja_id", ctx.lojaId).order("nome"),
   ]);
   const nomes = new Map<string, string>(((arm.data ?? []) as { id: string; nome: string }[]).map((a) => [a.id, a.nome]));
+  // Produtos sem stock continuam na lista (desativados, com "Sem stock").
   const produtos: ProdutoLinha[] = ((prod.data ?? []) as Linha[])
-    .filter((p) => p.id && p.armazem_id && p.ativo !== false && (p.quantidade ?? 0) > 0)
+    .filter((p) => p.id && p.armazem_id && p.ativo !== false)
     .map((p) => ({
       produtoId: p.id as string,
       armazemId: p.armazem_id as string,
@@ -25,7 +26,7 @@ export default async function PaginaVendas() {
       nome: p.nome ?? "",
       unidade: (p.unidade ?? "pcs") as Unidade,
       precoCent: paraCentimos(Number(p.preco_venda ?? 0)),
-      stockMil: Math.round(Number(p.quantidade ?? 0) * 1000),
+      stockMil: Math.max(0, Math.round(Number(p.quantidade ?? 0) * 1000)),
     }));
   const clientes = (cli.data ?? []) as ClienteOpcao[];
   return <VendasCliente lojaId={ctx.lojaId} produtos={produtos} clientes={clientes} />;
