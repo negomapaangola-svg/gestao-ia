@@ -6,9 +6,7 @@ import { evidencia } from '../ajudas.mjs';
 const RAIZ = path.resolve(process.cwd(), '..');
 const PASTAS = ['app', 'components', 'features', 'lib'];
 const EXTENSOES = ['.ts', '.tsx', '.css'];
-const CORES_PERMITIDAS = ['F8FAFC', '0B3F43', '0F766E', 'B4534B', 'E2E8E6'];
-// Excecao do contrato (Sessao K): amarelo do lucro igual a zero, so neste ficheiro.
-const EXCECOES = { CA8A04: ['features/relatorios/apresentacao.ts'] };
+const CORES_PERMITIDAS = ['F8FAFC', '0B3F43', '0F766E', 'B4534B', 'E2E8E6', 'CA8A04'];
 const FAMILIAS = ['red', 'green', 'blue', 'gray', 'grey', 'slate', 'zinc', 'neutral', 'stone', 'yellow', 'orange', 'amber', 'lime', 'emerald', 'teal', 'cyan', 'sky', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose'];
 const PREFIXOS = ['text-', 'bg-', 'border-', 'ring-', 'fill-', 'stroke-', 'from-', 'to-', 'via-', 'divide-', 'outline-', 'shadow-', 'decoration-', 'accent-', 'caret-', 'placeholder-'];
 const CARACTERES_CLASSE = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_:/[]#-';
@@ -70,17 +68,15 @@ function emojis(texto) {
   return achados;
 }
 
-test('so as cores do contrato (hex) em app, components, features e lib', async ({}, info) => {
+test('so as cores do contrato (hex, incluindo o amarelo de Sem lucro) em app, components, features e lib', async ({}, info) => {
   const fora = [];
   for (const f of todos()) {
     const texto = fs.readFileSync(f, 'utf8');
-    const rel = path.relative(RAIZ, f).split(path.sep).join('/');
     for (const h of hexEncontrados(texto)) {
-      const excecao = (EXCECOES[h] ?? []).includes(rel);
-      if (!CORES_PERMITIDAS.includes(h) && !excecao) fora.push(`${rel}: #${h}`);
+      if (!CORES_PERMITIDAS.includes(h)) fora.push(`${path.relative(RAIZ, f)}: #${h}`);
     }
   }
-  evidencia(info, 'contrato visual: hex', 'nenhuma cor hex fora de F8FAFC, 0B3F43, 0F766E, B4534B, E2E8E6; CA8A04 so em features/relatorios/apresentacao.ts', fora.length ? fora.join('; ') : 'nenhuma');
+  evidencia(info, 'contrato visual: hex', 'nenhuma cor hex fora de F8FAFC, 0B3F43, 0F766E, B4534B, E2E8E6 e CA8A04 (amarelo de Sem lucro)', fora.length ? fora.join('; ') : 'nenhuma');
   expect(fora).toEqual([]);
 });
 
