@@ -1,45 +1,42 @@
 # Sessao K - Organizar Dashboard e Relatorios
 
-Branch: feat/k-paginas-dashboard-relatorios (PR #16, integrado na main em 8365410, 2026-12-20).
-Estado: integrada em producao (migracoes k_0900 a k_0903 aplicadas com aprovacao do Dono). Validacao completa no browser e testes automatizados ainda por confirmar (ver Pendente).
+Branch da politica de cor: feat/k-cor-lucro-opcao-b (parte da main 601a3a86d381f7e0373a6104dfa0e072d9e45a2d, confirmada a 2026-12-20). Sessao K anterior: PR #16 (8365410) e PR #20 (8018211) integrados; PR #23 integrado (9c80cef); PR #21 integrado (601a3a8). PR #24 aberto (aceita o amarelo): substituido por este trabalho; o Dono decidiu nao o fechar por agora.
+Estado: opcao B enviada e compilada no preview (commit 0d09406, deployment READY). Testes manuais aprovados pelo Dono. Falta aprovacao do merge.
 
-## Feito
-- Componente VerMais (client): seta que roda, Ver mais/Ver menos, recolhido por defeito, conteudo ja carregado no servidor, area tocavel min-h-12.
-- Dashboard: Hoje (Lucro de Hoje grande e centrado, agora com despesas descontadas para o Dono; Vendas de Hoje e Caixa lado a lado), Ver mais, + Nova Venda. Ver mais: Caixa e Clientes (badge neutro Aberto/Fechado), Alertas (2 mais urgentes), Visao do Mes, Top 3 com barras, Abrir Relatorios (so Dono). Caixa nao recebe Lucro, Visao do Mes nem Top. Armazem so ve Alertas.
-- Relatorios: titulo + badge So Dono, aviso de vendas sem custo, seletor Dia/Semana/Mes, Visao do periodo com formula, graficos Vendas vs Lucro e Despesas que acompanham o periodo, Top 3, Ver mais (Caixa e Clientes, Alertas).
-- Graficos: Dia = 8 blocos de 3 horas; Semana = um ponto por dia; Mes = Sem1..Sem4. Blocos futuros ficam vazios, sem zeros. Toque mostra cartao com titulo e valores.
-- Cores por metrica: Vendas verde, Lucro cor do texto, Despesas vermelho; marcadores nas Visoes e em Vendas de Hoje; Top Produtos na cor do texto. Cartoes de lucro com fundo/borda verde, vermelho ou amarelo conforme o sinal. Regras no CONTRATO.md.
-- Esqueletos via Suspense; vazio tratado; erro pelo app/error.tsx.
-- alertaUrgente: validade a 7 dias ou menos usa cor de alerta. Alertas clicaveis para Dono e Armazem.
-- Teste apresentacao.test.ts atualizado.
+## Decisao do Dono (2026-12-20): politica de cor do lucro, opcao B
+- Todo o valor em Kz na cor do texto.
+- Cartao de lucro branco com borda neutra e barra lateral de 4 px: teal com seta para cima e Lucro; alerta com seta para baixo, Prejuizo e sinal menos; cinzento com traco e Sem lucro.
+- Sem amarelo. Vendas e Despesas sem cor nem marcador.
+- Grafico Vendas vs Lucro: Lucro linha cheia teal, Vendas tracejada na cor do texto, legenda abaixo. Despesas em barras cinzentas. Top Produtos inalterado.
+- Aviso de vendas sem custo: cartao neutro com icone.
+- A paleta geral e a regra de cor do lucro entram no mesmo PR. Aprovacao do conteudo dada; a aprovacao do merge continua por dar.
 
-## Migracoes (todas so de leitura, aprovadas e aplicadas)
-| Migracao | Funcao | Data |
-|---|---|---|
-| k_0900 | relatorio_semanas | 2026-12-19 |
-| k_0901 | relatorio_dia | 2026-12-20 |
-| k_0902 | dashboard_resumo (Lucro de Hoje desconta despesas) | 2026-12-20 |
-| k_0903 | relatorio_serie | 2026-12-20 |
+## Avaliacao manual ja feita pelo Dono (anterior, nao e validacao da opcao B)
+O Dono viu previews anteriores da Sessao K e pediu alteracoes (graficos que acompanham o periodo, cores por metrica), aplicadas nos commits fc7045a e seguintes. O registo das conversas nao descreve cenarios nem resultados detalhados desta avaliacao.
+
+## Validacao da opcao B
+- Teste manual do Dono no preview do commit 0d09406 (2026-12-20, 19:09 WAT): o Dono declarou que nao ha nenhum problema e que os testes estao aprovados. Nao foram fornecidos cenarios, papeis, larguras nem capturas; nada mais e afirmado aqui.
+- Build: a Vercel compilou o commit 0d09406 (deployment READY).
+- Nao feito neste ambiente: tsc, lint e testes automatizados; capturas antes/depois; comparacao dos numeros com dashboard_resumo e relatorio_serie; verificacao escrita das 7 leis de UX com evidencia; os 3 estados de lucro com dados ficticios (o Dono nao disponibilizou ambiente de testes); validacao em producao.
+
+## Feito (Sessao K)
+- VerMais, Dashboard e Relatorios com Ver mais, esqueletos, estados vazios, alertas clicaveis para Dono e Armazem.
+- Relatorios com Dia, Semana e Mes; Visao e graficos acompanham o periodo (migracoes k_0900 a k_0903, ver K-migracoes-aplicadas.md).
+- Lucro de Hoje do Dono desconta despesas (k_0902).
+- Opcao B: BarraLucro e SinalLucro (features/relatorios/cartao-lucro.tsx), estadoLucro, barraLucro, iconeLucro em apresentacao.ts; Amostra de legenda em metricas.tsx; graficos, periodo, Dashboard e Relatorios atualizados. fundoLucro mantida a devolver vazio por compatibilidade.
+- Testes atualizados: apresentacao.test.ts (barra, icone e palavra dos 3 estados; sem amarelo) e e2e 04 (sem CA8A04).
+- Contrato: paleta geral alinhada com os tokens de tailwind.config.ts, com a lista de usos permitidos do alerta; regra do lucro da opcao B.
 
 ## Pendente
-1. Validacao no browser a 390 e 1440 px com os 3 papeis (Dono, Caixa, Armazem), capturas antes/depois e comparacao dos totais com a base (Sem1..Sem4 somam o mes; Dia coincide com Lucro de Hoje).
-2. tsc, lint, build e testes automatizados da Sessao K.
-3. Verificacao do dominio publico apos o deploy da main.
-4. Mover docs/propostas/K-0903_relatorio_serie.sql e as outras propostas K para o historico de aplicadas.
+1. Aprovacao explicita do Dono para o merge do PR #25; depois, confirmar o commit servido pelo dominio e verificar os ecras sem criar dados de teste em producao. Producao esta em 9c80cef, atras da main.
+2. Resultado de tsc, lint e testes automatizados (CI do PR).
+3. PR #24 continua aberto por decisao do Dono; entra em conflito com o contrato da opcao B se o #25 for integrado.
+4. Propostas SQL ja aplicadas (K-0900, K-0901, K-0903) mantidas em docs/propostas/ por decisao do Dono.
+
+## Plano de reversao
+A alteracao e so de apresentacao e documentacao: reverter o commit de merge repoe a politica anterior sem tocar na base de dados.
 
 ## Notas
 - Os componentes Icon e BrandMark nao existem com esses nomes; usado lucide-react (como a navegacao) e CabecalhoMarca no layout.
 - Pagamentos de Clientes nos Relatorios: valor do mes quando disponivel, senao de hoje.
 - Semana = bloco do mes que contem hoje (Sem1 dias 1-7, ..., Sem4 dia 22 ao fim).
-- O verde significa Vendas e tambem lucro positivo no fundo do cartao; se confundir, rever.
-
-## Leis de UX (verificacao por leitura do codigo; confirmar no browser)
-| Lei | Dashboard | Relatorios |
-|---|---|---|
-| Hick | Cumpre: 3 numeros + 1 acao, resto em Ver mais | Cumpre |
-| Fitts | Cumpre: Nova Venda existente; Ver mais min-h-12 | Cumpre: Dia/Semana/Mes e Ver mais min-h-12 |
-| Jakob | Cumpre: seta ChevronDown que roda | Cumpre |
-| Miller | Cumpre: 4 blocos + acao, max 3 linhas por secao | Cumpre |
-| Proximidade | Cumpre: rotulo e valor na mesma linha | Cumpre: formula sob as linhas |
-| Doherty | Cumpre: dados com o ecra; esqueletos | Cumpre: troca de periodo e graficos em estado local |
-| Estetica | Cumpre: sem emojis nem boas-vindas | Cumpre |

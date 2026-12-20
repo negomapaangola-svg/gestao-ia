@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { formatarKz } from "@/lib/format";
-import { Marcador } from "./metricas";
+import { Amostra } from "./metricas";
 import type { Ponto } from "./dados";
 
 const W = 340;
@@ -68,6 +68,7 @@ function Colunas({ n, ativos, onSel }: { n: number; ativos: boolean[]; onSel: (i
   );
 }
 
+// Lucro: linha cheia teal. Vendas: linha tracejada na cor do texto, com ponto vazado. Legenda abaixo.
 export function GraficoVendasLucro({ serie }: { serie: Ponto[] }) {
   const [sel, setSel] = useState<number | null>(null);
   const n = serie.length;
@@ -77,21 +78,15 @@ export function GraficoVendasLucro({ serie }: { serie: Ponto[] }) {
   const s = sel !== null ? serie[sel] : null;
   return (
     <div>
-      <div className="mb-2 flex items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold text-carvao">Vendas vs Lucro</h2>
-        <ul className="flex items-center gap-4 text-xs text-carvao">
-          <li className="flex items-center"><Marcador cor="vendas" />Vendas</li>
-          <li className="flex items-center"><Marcador cor="lucro" />Lucro</li>
-        </ul>
-      </div>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Vendas e Lucro no periodo" className="h-auto w-full touch-manipulation">
+      <h2 className="mb-2 text-sm font-semibold text-carvao">Vendas vs Lucro</h2>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Vendas (linha tracejada) e Lucro (linha cheia) no periodo" className="h-auto w-full touch-manipulation">
         <Base rotulos={serie.map((p) => p.rotulo)} y0={d.y(0)}>
-          <polyline points={linha((p) => p.vendas as number)} fill="none" className="stroke-verde" strokeWidth={2} strokeLinejoin="round" />
-          <polyline points={linha((p) => p.lucro as number)} fill="none" className="stroke-carvao" strokeWidth={2} strokeLinejoin="round" />
+          <polyline points={linha((p) => p.vendas as number)} fill="none" className="stroke-carvao" strokeWidth={2} strokeDasharray="6 4" strokeLinejoin="round" />
+          <polyline points={linha((p) => p.lucro as number)} fill="none" className="stroke-verde" strokeWidth={2} strokeLinejoin="round" />
           {pts.map(({ p, i }) => (
             <g key={i}>
-              <circle cx={cx(i, n)} cy={d.y(p.vendas as number)} r={3} className="fill-verde" stroke="#fff" strokeWidth={1} />
-              <circle cx={cx(i, n)} cy={d.y(p.lucro as number)} r={3} className="fill-carvao" stroke="#fff" strokeWidth={1} />
+              <circle cx={cx(i, n)} cy={d.y(p.vendas as number)} r={3} className="fill-branco stroke-carvao" strokeWidth={1.5} />
+              <circle cx={cx(i, n)} cy={d.y(p.lucro as number)} r={3} className="fill-verde" stroke="#fff" strokeWidth={1} />
             </g>
           ))}
           <Colunas n={n} ativos={serie.map((p) => p.vendas !== null && p.lucro !== null)} onSel={setSel} />
@@ -100,6 +95,10 @@ export function GraficoVendasLucro({ serie }: { serie: Ponto[] }) {
           )}
         </Base>
       </svg>
+      <ul className="mt-2 flex items-center justify-center gap-6 text-xs text-carvao">
+        <li className="flex items-center gap-2"><Amostra tipo="vendas" />Vendas (tracejada)</li>
+        <li className="flex items-center gap-2"><Amostra tipo="lucro" />Lucro (cheia)</li>
+      </ul>
     </div>
   );
 }
@@ -110,6 +109,7 @@ function barra(x: number, base: number, topo: number, w: number, r: number) {
   return `M${x},${base} V${topo + rr} a${rr},${rr} 0 0 1 ${rr},${-rr} h${w - 2 * rr} a${rr},${rr} 0 0 1 ${rr},${rr} V${base} Z`;
 }
 
+// Despesas: barras em cinzento neutro (despesa nao e prejuizo, por isso sem vermelho).
 export function GraficoDespesas({ serie }: { serie: Ponto[] }) {
   const [sel, setSel] = useState<number | null>(null);
   const n = serie.length;
@@ -121,7 +121,7 @@ export function GraficoDespesas({ serie }: { serie: Ponto[] }) {
       <h2 className="mb-2 text-sm font-semibold text-carvao">Despesas</h2>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Despesas no periodo" className="h-auto w-full touch-manipulation">
         <Base rotulos={serie.map((p) => p.rotulo)} y0={d.y(0)}>
-          {serie.map((p, i) => (p.despesas !== null && p.despesas > 0 ? <path key={i} d={barra(cx(i, n) - larg / 2, d.y(0), d.y(p.despesas), larg, 6)} className="fill-vermelho" /> : null))}
+          {serie.map((p, i) => (p.despesas !== null && p.despesas > 0 ? <path key={i} d={barra(cx(i, n) - larg / 2, d.y(0), d.y(p.despesas), larg, 6)} fill="#0B3F43" fillOpacity={0.4} /> : null))}
           <Colunas n={n} ativos={serie.map((p) => p.despesas !== null)} onSel={setSel} />
           {s && sel !== null && s.despesas !== null && <Cartao x={cx(sel, n)} topo={d.y(s.despesas)} linhas={[s.titulo, `Despesas: ${formatarKz(s.despesas)}`]} />}
         </Base>

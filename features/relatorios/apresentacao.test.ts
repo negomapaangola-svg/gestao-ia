@@ -1,15 +1,29 @@
 import assert from "node:assert/strict";
-import { alertaUrgente, classeLucro, destinoAlerta, fundoLucro, maisUrgentes, rotuloLucro, textoAlerta } from "./apresentacao";
+import { alertaUrgente, barraLucro, classeLucro, destinoAlerta, estadoLucro, fundoLucro, iconeLucro, maisUrgentes, rotuloLucro, textoAlerta } from "./apresentacao";
 
 assert.equal(classeLucro(5700), "text-carvao");
 assert.equal(classeLucro(-200), "text-carvao");
 assert.equal(classeLucro(0), "text-carvao");
-assert.ok(fundoLucro(1).includes("#0F766E"));
-assert.ok(fundoLucro(-1).includes("#B4534B"));
-assert.ok(fundoLucro(0).includes("#CA8A04"));
+
+assert.equal(estadoLucro(1), "positivo");
+assert.equal(estadoLucro(-1), "prejuizo");
+assert.equal(estadoLucro(0), "zero");
+assert.equal(barraLucro(1), "bg-verde");
+assert.equal(barraLucro(-1), "bg-vermelho");
+assert.equal(barraLucro(0), "bg-carvao opacity-40");
+assert.equal(iconeLucro(10), "cima");
+assert.equal(iconeLucro(-10), "baixo");
+assert.equal(iconeLucro(0), "traco");
 assert.equal(rotuloLucro(10), "Lucro");
 assert.equal(rotuloLucro(-10), "Prejuízo");
 assert.equal(rotuloLucro(0), "Sem lucro");
+assert.equal(fundoLucro(1), "");
+assert.equal(fundoLucro(-1), "");
+assert.equal(fundoLucro(0), "");
+for (const v of [1, -1, 0]) {
+  assert.ok(!barraLucro(v).includes("yellow") && !barraLucro(v).includes("CA8A04"));
+}
+
 assert.equal(textoAlerta("falta", 0), "Sem stock");
 assert.equal(textoAlerta("validade", 10), "Expira em 10 dias");
 assert.equal(textoAlerta("validade", 1), "Expira em 1 dia");

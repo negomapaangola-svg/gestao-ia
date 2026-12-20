@@ -1,17 +1,15 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { TrendingDown } from "lucide-react";
 import { Badge, Card } from "@/components/ui";
 import { BotaoNovaVenda } from "@/components/ui/botao-nova-venda";
 import { Esqueleto } from "@/components/ui/esqueleto";
 import { VerMais } from "@/components/ui/ver-mais";
 import { exigirContexto } from "@/lib/sessao";
 import { formatarKz } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import { AlertasLista } from "@/features/relatorios/alertas-lista";
 import { AtualizarAuto } from "@/features/relatorios/atualizar-auto";
-import { fundoLucro, maisUrgentes, rotuloLucro } from "@/features/relatorios/apresentacao";
-import { Marcador } from "@/features/relatorios/metricas";
+import { maisUrgentes } from "@/features/relatorios/apresentacao";
+import { BarraLucro, SinalLucro } from "@/features/relatorios/cartao-lucro";
 import { TopProdutos } from "@/features/relatorios/top-produtos";
 import { lerAlertas, lerExtra, lerMes, lerResumo, lerTopProdutos } from "@/features/relatorios/dados";
 
@@ -44,18 +42,16 @@ async function ConteudoInicio({ lojaId, ehDono }: { lojaId: string; ehDono: bool
       <section aria-labelledby="hoje" className="space-y-3">
         <h2 id="hoje" className="text-sm font-semibold text-carvao">Hoje</h2>
         {resumo.lucroHoje !== null && (
-          <Card className={cn("text-center", fundoLucro(resumo.lucroHoje))}>
+          <Card className="relative overflow-hidden text-center">
+            <BarraLucro lucro={resumo.lucroHoje} />
             <p className="text-sm text-carvao">Lucro de Hoje</p>
             <p className="mt-1 text-4xl font-semibold tabular-nums text-carvao">{formatarKz(resumo.lucroHoje)}</p>
-            <p className={cn("mt-1 flex items-center justify-center gap-1 text-sm font-medium", resumo.lucroHoje < 0 ? "text-vermelho" : "text-carvao")}>
-              {resumo.lucroHoje < 0 && <TrendingDown size={16} strokeWidth={1.8} aria-hidden />}
-              {rotuloLucro(resumo.lucroHoje)}
-            </p>
+            <SinalLucro lucro={resumo.lucroHoje} className="mt-1 justify-center" />
           </Card>
         )}
         <div className="grid grid-cols-2 gap-3">
           <Card>
-            <p className="flex items-center text-sm text-carvao"><Marcador cor="vendas" />Vendas de Hoje</p>
+            <p className="text-sm text-carvao">Vendas de Hoje</p>
             <p className="mt-1 text-xl font-semibold tabular-nums text-carvao">{formatarKz(resumo.vendasHoje)}</p>
           </Card>
           <Card>
@@ -81,13 +77,15 @@ async function ConteudoInicio({ lojaId, ehDono }: { lojaId: string; ehDono: bool
           </div>
         </Card>
         {ehDono && mes && (
-          <Card className={fundoLucro(mes.lucro)}>
+          <Card className="relative overflow-hidden">
+            <BarraLucro lucro={mes.lucro} />
             <h2 className="text-sm font-semibold text-carvao">Visão do Mês</h2>
             <dl className="mt-2 space-y-2 text-sm text-carvao">
-              <div className="flex justify-between"><dt className="flex items-center"><Marcador cor="vendas" />Vendas</dt><dd className="tabular-nums">{formatarKz(mes.vendas)}</dd></div>
-              <div className="flex justify-between"><dt className="flex items-center"><Marcador cor="lucro" />Lucro</dt><dd className="font-semibold tabular-nums">{formatarKz(mes.lucro)}</dd></div>
-              <div className="flex justify-between"><dt className="flex items-center"><Marcador cor="despesas" />Despesas</dt><dd className="tabular-nums">{formatarKz(mes.despesas)}</dd></div>
+              <div className="flex justify-between"><dt>Vendas</dt><dd className="tabular-nums">{formatarKz(mes.vendas)}</dd></div>
+              <div className="flex justify-between"><dt>Lucro</dt><dd className="font-semibold tabular-nums">{formatarKz(mes.lucro)}</dd></div>
+              <div className="flex justify-between"><dt>Despesas</dt><dd className="tabular-nums">{formatarKz(mes.despesas)}</dd></div>
             </dl>
+            <SinalLucro lucro={mes.lucro} className="mt-2" />
           </Card>
         )}
         {ehDono && (

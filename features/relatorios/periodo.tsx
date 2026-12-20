@@ -3,9 +3,8 @@ import { useState } from "react";
 import { Card } from "@/components/ui";
 import { formatarKz } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { fundoLucro } from "./apresentacao";
+import { BarraLucro, SinalLucro } from "./cartao-lucro";
 import { GraficoDespesas, GraficoVendasLucro } from "./graficos";
-import { Marcador } from "./metricas";
 import type { Ponto } from "./dados";
 
 type Valores = { vendas: number; lucro: number; despesas: number };
@@ -48,14 +47,16 @@ export function PeriodoVisao({ dia, semana, mes, series }: { dia: Valores | null
         {botao("semana", "Semana", semana === null)}
         {botao("mes", "Mês")}
       </div>
-      <Card className={fundoLucro(v.lucro)}>
+      <Card className="relative overflow-hidden">
+        <BarraLucro lucro={v.lucro} />
         <h2 className="text-sm font-semibold text-carvao">{TITULO[modo]}</h2>
         <dl className="mt-3 space-y-2 text-carvao">
-          <div className="flex justify-between"><dt className="flex items-center"><Marcador cor="vendas" />Vendas</dt><dd className="font-semibold tabular-nums">{formatarKz(v.vendas)}</dd></div>
-          <div className="flex justify-between"><dt className="flex items-center"><Marcador cor="lucro" />Lucro</dt><dd className="font-semibold tabular-nums">{formatarKz(v.lucro)}</dd></div>
-          <div className="flex justify-between"><dt className="flex items-center"><Marcador cor="despesas" />Despesas</dt><dd className="font-semibold tabular-nums">{formatarKz(v.despesas)}</dd></div>
+          <div className="flex justify-between"><dt>Vendas</dt><dd className="font-semibold tabular-nums">{formatarKz(v.vendas)}</dd></div>
+          <div className="flex justify-between"><dt>Lucro</dt><dd className="font-semibold tabular-nums">{formatarKz(v.lucro)}</dd></div>
+          <div className="flex justify-between"><dt>Despesas</dt><dd className="font-semibold tabular-nums">{formatarKz(v.despesas)}</dd></div>
         </dl>
-        <p className="mt-2 text-xs text-carvao">Lucro = Venda - Custo - Despesas</p>
+        <SinalLucro lucro={v.lucro} className="mt-2" />
+        <p className="mt-1 text-xs text-carvao">Lucro = Venda - Custo - Despesas</p>
       </Card>
       <Card>{serie ? <GraficoVendasLucro key={`vl-${modo}`} serie={serie} /> : <SemDados titulo="Vendas vs Lucro" />}</Card>
       <Card>{serie ? <GraficoDespesas key={`d-${modo}`} serie={serie} /> : <SemDados titulo="Despesas" />}</Card>
