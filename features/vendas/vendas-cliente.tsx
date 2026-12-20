@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui";
+import { Toast } from "@/components/ui/estados";
 import { createClient } from "@/lib/supabase/client";
 import { formatarCent, paraCentimos, parseCentimos, resumoPagamento } from "./calculo";
 import type { ConfirmarVendaResultado } from "./tipos";
@@ -25,6 +26,7 @@ type EsperaEstado = "a_carregar" | "ok" | "erro";
 
 const chaveAntiga = (lojaId: string) => `gestao-ia:vendas-espera:${lojaId}`;
 const MSG_ESPERA = "Não foi possível carregar as vendas em espera.";
+const MSG_ESPERA_GUARDADA = "A venda foi guardada, mas não aparece na lista de espera. Recarrega a lista antes de criar outra.";
 const SEL0: Record<Modo, boolean> = { dinheiro: false, tpa: false, transferencia: false, fiado: false };
 const VAL0: Record<ModoValor, string> = { dinheiro: "", tpa: "", transferencia: "" };
 const VALORES: ModoValor[] = ["dinheiro", "tpa", "transferencia"];
@@ -45,11 +47,13 @@ export default function VendasCliente({ lojaId, produtos, clientes: clientesInic
   const [clienteId, setClienteId] = useState("");
   const [erro, setErro] = useState("");
   const [erroCliente, setErroCliente] = useState("");
+  const [aviso, setAviso] = useState("");
   const [aEnviar, setAEnviar] = useState(false);
   const [resultado, setResultado] = useState<ConfirmarVendaResultado | null>(null);
   const enviando = useRef(false);
+  const fecharAviso = useCallback(() => setAviso(""), []);
 
-  const carregarEspera = useCallback(async () => {
+  const carregarEspera = useCallback(async (): Promise<Espera[] | null> => {
     setEsperaEstado("a_carregar");
     const supabase = createClient();
     const { data, error } = await supabase
@@ -61,12 +65,14 @@ export default function VendasCliente({ lojaId, produtos, clientes: clientesInic
     if (error) {
       setEsperaEstado("erro");
       setErro(MSG_ESPERA);
-      return;
+      return null;
     }
     const lista = (data ?? []) as unknown as LinhaServidor[];
-    setEspera(lista.map((r) => ({ id: r.id, criadoEm: r.atualizado_em, revisao: r.revisao, linhas: linhasDe(r.itens, produtos) })));
+    const nova = lista.map((r) => ({ id: r.id, criadoEm: r.atualizado_em, revisao: r.revisao, linhas: linhasDe(r.itens, produtos) }));
+    setEspera(nova);
     setEsperaEstado("ok");
-    setErro((e) => (e === MSG_ESPERA ? "" : e));
+    setErro((e) => (e === MSG_ESPERA || e === MSG_ESPERA_GUARDADA ? "" : e));
+    return nova;
   }, [lojaId, produtos]);
 
   useEffect(() => {
@@ -160,26 +166,28 @@ export default function VendasCliente({ lojaId, produtos, clientes: clientesInic
     setVal((v) => ({ ...v, [m]: texto }));
   }
 
-  // Guarda o carrinho atual no servidor: atualiza o rascunho retomado ou cria um novo.
-  async function guardarCarrinho(): Promise<boolean> {
+  // Guarda o carrinho atual no servidor: atualiza o rascunho retomado ou cria um novo. Devolve o id guardado.
+  async function guardarCarrinho(): Promise<string | null> {
     const supabase = createClient();
+    const id = esperaAtual ? esperaAtual.id : crypto.randomUUID();
     const { error } = await supabase.rpc("guardar_venda_em_espera", {
       p_loja: lojaId,
-      p_id: esperaAtual ? esperaAtual.id : crypto.randomUUID(),
+      p_id: id,
       p_revisao: esperaAtual ? esperaAtual.revisao : 0,
       p_itens: itensDe(L),
     });
     if (error) {
       setErro(error.message);
-      return false;
+      return null;
     }
-    return true;
+    return id;
   }
 
   async function porEmEspera(sair: boolean) {
     if (linhas.length === 0) return;
     setErro("");
-    if (!(await guardarCarrinho())) {
+    const idGuardado = await guardarCarrinho();
+    if (!idGuardado) {
       setFolha("");
       return;
     }
@@ -191,7 +199,12 @@ export default function VendasCliente({ lojaId, produtos, clientes: clientesInic
     setEsperaAtual(null);
     resetPag();
     setPasso("produtos");
-    await carregarEspera();
+    const lista = await carregarEspera();
+    if (lista && lista.some((e) => e.id === idGuardado)) {
+      setAviso("Venda posta em espera.");
+      return;
+    }
+    if (lista) setErro(MSG_ESPERA_GUARDADA);
   }
 
   async function retomar(id: string) {
@@ -221,7 +234,8 @@ export default function VendasCliente({ lojaId, produtos, clientes: clientesInic
       return;
     }
     if (esperaAtual?.id === id) setEsperaAtual(null);
-    await carregarEspera();
+    const lista = await carregarEspera();
+    if (lista && !lista.some((e) => e.id === id)) setAviso("Venda em espera apagada.");
   }
 
   async function criarCliente(nomeBruto: string, telefone: string): Promise<boolean> {
@@ -244,6 +258,7 @@ export default function VendasCliente({ lojaId, produtos, clientes: clientesInic
     setClientes((l) => [...l, c].sort((a, b) => a.nome.localeCompare(b.nome)));
     setClienteId(c.id);
     setErroCliente("");
+    setAviso("Cliente criado.");
     return true;
   }
 
@@ -341,6 +356,7 @@ export default function VendasCliente({ lojaId, produtos, clientes: clientesInic
   return (
     <>
       <EsconderNavegacao />
+      {aviso ? <Toast message={aviso} onClose={fecharAviso} /> : null}
       {passo === "produtos" ? (
         <TelaProdutos
           produtos={produtos}
@@ -412,6 +428,7 @@ export default function VendasCliente({ lojaId, produtos, clientes: clientesInic
           {espera.length === 0 && esperaEstado === "a_carregar" ? <p role="status">A carregar vendas em espera.</p> : null}
           {espera.length === 0 && esperaEstado === "ok" ? <p>Sem vendas em espera.</p> : null}
           {erro ? <p role="alert" className="text-sm text-vermelho">{erro}</p> : null}
+          {esperaEstado === "erro" || erro === MSG_ESPERA_GUARDADA ? <Button onClick={() => void carregarEspera()}>Recarregar lista</Button> : null}
           {espera.map((e) => (
             <div key={e.id} className="flex items-center gap-3 rounded-2xl border border-cinza bg-branco p-4">
               <button type="button" onClick={() => void retomar(e.id)} className="flex flex-1 flex-col items-start text-left">

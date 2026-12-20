@@ -139,12 +139,12 @@ test('Armazem so atua em Mercadorias: transfere e edita pela interface', async (
   await page.locator('select[name=destino]').selectOption({ label: 'Casa' });
   await page.locator('input[name=quantidade]').fill('2');
   await page.getByRole('button', { name: 'Transferir' }).click();
-  await expect(page.getByText('Transferência registada.')).toBeVisible();
+  await expect(page.locator('.gia-toast', { hasText: 'Transferência registada.' })).toBeVisible();
   const depois = await stock();
 
   await page.locator('input[name=preco]').fill('120');
   await page.getByRole('button', { name: 'Guardar' }).click();
-  await expect(page.getByText('Produto atualizado.')).toBeVisible();
+  await expect(page.locator('.gia-toast', { hasText: 'Produto atualizado.' })).toBeVisible();
   const { data: prod } = await admin.from('produtos').select('preco_venda, preco_custo').eq('id', produtoId).single();
   evidencia(info, 'gerir mercadorias como armazem', 'excesso recusado sem alterar stock; transferencia 6 -> Loja 4 e Casa 2, total 6; preco 120 com custo 60 intacto', JSON.stringify({ semAlteracao, depois, preco: Number(prod.preco_venda), custo: Number(prod.preco_custo) }));
   expect(semAlteracao).toEqual({ loja: 6, casa: 0, total: 6 });

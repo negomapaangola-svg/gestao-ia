@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { Card } from '@/components/ui/card';
+import { AvisoOk } from '@/components/ui/aviso-ok';
 import { exigirContexto } from '@/lib/sessao';
 import { createClient } from '@/lib/supabase/server';
 import { listarMercadorias } from '@/features/mercadorias/dados';
@@ -68,8 +69,8 @@ export default async function Gerir({ searchParams }: { searchParams: Promise<{ 
     <main className="mx-auto max-w-md space-y-4 bg-bege p-4 pb-24 text-carvao">
       <h1 className="text-xl font-semibold">Gerir Mercadorias</h1>
       {erro && Object.hasOwn(mensagens, erro) && <p role="alert" className="text-vermelho">{mensagens[erro]}</p>}
-      {ok === 'editado' && <p role="status">Produto atualizado.</p>}
-      {ok === 'transferido' && <p role="status">Transferência registada.</p>}
+      {ok === 'editado' && <AvisoOk mensagem="Produto atualizado." />}
+      {ok === 'transferido' && <AvisoOk mensagem="Transferência registada." />}
       {!p ? (
         <ul className="space-y-2">
           {produtos.slice(0, 7).map((x) => (
