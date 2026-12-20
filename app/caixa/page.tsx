@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { Card } from '@/components/ui/card';
+import { AvisoOk } from '@/components/ui/aviso-ok';
 import { exigirContexto } from '@/lib/sessao';
 import { createClient } from '@/lib/supabase/server';
 import { formatarKz } from '@/lib/format';
@@ -31,17 +32,17 @@ async function gravar(tipo: 'saida' | 'fecho' | 'reabrir', dia: string, form: Fo
     ? await db.rpc('registar_saida',{p_loja:lojaId,p_valor:valor,p_motivo:motivo})
     : await db.rpc('fechar_caixa',{p_loja:lojaId,p_contado:valor,p_motivo:motivo || null,p_data:dia});
   if (error) redirect('/caixa?erro=' + (error.message.includes('motivo da diferenca') ? 'motivo' : error.message.includes('ja foi fechado') ? 'fechado' : 'gravar'));
-  redirect('/caixa');
+  redirect(tipo === 'saida' ? '/caixa?ok=saida' : '/caixa');
 }
 
 type Resumo = {data:string; fechado:boolean; dinheiro_fisico:number; tpa:number; transferencia:number; pagamentos_clientes:number};
 const erros: Record<string,string> = {valor:'Introduz um valor válido em Kz.',saida:'Indica um valor positivo e o motivo da saída.',dia:'O dia mudou ou não pôde ser confirmado. Revê o Caixa e tenta novamente.',motivo:'Indica o motivo da diferença.',fechado:'O Caixa deste dia já foi fechado.',reabrir:'Indica o motivo da reabertura.',permissao:'Só o Dono pode reabrir o Caixa.',gravar:'Não foi possível concluir a operação. Confirma o estado do Caixa antes de tentar novamente.'};
 const metodos: Record<string,string> = {dinheiro:'Dinheiro',tpa:'TPA',transferencia:'Transferência'};
 
-export default async function Caixa({searchParams}: {searchParams: Promise<{erro?:string; modo?:string; pagina?:string}>}) {
+export default async function Caixa({searchParams}: {searchParams: Promise<{erro?:string; ok?:string; modo?:string; pagina?:string}>}) {
   const {lojaId, papel} = await exigirContexto(['dono','caixa']);
   const db = await createClient();
-  const {erro,modo,pagina} = await searchParams;
+  const {erro,ok,modo,pagina} = await searchParams;
   const p = Math.min(100000, Math.max(0, Number.parseInt(pagina ?? '',10) || 0));
   const {data:r,error} = await db.rpc('caixa_resumo',{p_loja:lojaId}).single<Resumo>();
   if (error || !r) return <main className="mx-auto max-w-md p-4" role="alert">Não foi possível consultar o Caixa.</main>;
@@ -50,6 +51,7 @@ export default async function Caixa({searchParams}: {searchParams: Promise<{erro
   const fechado = r.fechado || !!f;
   return <main className="mx-auto max-w-md space-y-4 bg-bege p-4 pb-24 text-carvao">
     <header><h1 className="text-xl font-semibold">Caixa de Hoje</h1><p>{r.data.split('-').reverse().join('/')} · Luanda{fechado ? ' · Fechado' : ''}</p></header>
+    {ok === 'saida' && <AvisoOk mensagem="Saída registada." />}
     {erro && Object.hasOwn(erros,erro) && <p role="alert">{erros[erro]}</p>}
     <Card><dl className="grid grid-cols-2 gap-3">{([['Dinheiro físico',r.dinheiro_fisico],['TPA · Banco',r.tpa],['Transferência · Banco',r.transferencia],['Pagamentos de Clientes',r.pagamentos_clientes]] as const).map(([nome,valor]) => <div key={nome}><dt>{nome}</dt><dd className="font-semibold tabular-nums">{formatarKz(valor)}</dd></div>)}</dl></Card>
     {f && <Card><h2 className="font-semibold">Fecho às {hora.format(new Date(f.fechado_em))}</h2><dl><div>Sistema diz: {formatarKz(f.sistema_dinheiro)}</div><div>Contado na mão: {formatarKz(f.contado)}</div><div>Diferença: {formatarKz(f.diferenca)}</div></dl>{f.motivo && <p>Motivo: {f.motivo}</p>}</Card>}
