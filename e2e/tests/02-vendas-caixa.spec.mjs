@@ -46,13 +46,21 @@ async function stock() {
   return { loja, casa, total: loja + casa };
 }
 
-async function adicionar(page, qtd) {
-  await page.goto('/vendas');
+// Fluxo de 4 telas: produto, quantidade, ate ao inicio do pagamento.
+async function escolherQuantidade(page, qtd) {
   await page.getByRole('button', { name: PRODUTO }).first().click();
+  await page.getByRole('button', { name: 'Continuar (1)' }).click();
+  await page.getByRole('button', { name: `Editar quantidade de ${PRODUTO}` }).click();
   await page.locator('input[inputmode=numeric]').first().fill(String(qtd));
-  await page.getByRole('button', { name: 'Pagar' }).click();
 }
 
+async function adicionar(page, qtd) {
+  await page.goto('/vendas');
+  await escolherQuantidade(page, qtd);
+  await page.getByRole('button', { name: 'Continuar para pagamento' }).click();
+}
+
+const modo = (page, nome) => page.getByRole('button', { name: nome, exact: true });
 const campoPag = (page, rotulo) => page.locator('label', { hasText: rotulo }).locator('input');
 
 test('preparar loja de teste com produto, stock e cliente', async ({}, info) => {
@@ -83,9 +91,12 @@ test('venda com pagamento dividido e troco', async ({ page }, info) => {
   test.setTimeout(120000);
   await entrarNaUI(page, mailDono);
   await adicionar(page, 3);
-  await campoPag(page, 'Dinheiro').fill('250');
+  await modo(page, 'Dinheiro').click();
+  await modo(page, 'TPA').click();
+  await campoPag(page, 'Dinheiro').fill('200');
   await campoPag(page, 'TPA').fill('100');
-  await page.getByRole('button', { name: 'Continuar' }).click();
+  await campoPag(page, 'Recebido').fill('250');
+  await page.getByRole('button', { name: 'Rever venda' }).click();
   await page.getByRole('button', { name: 'Confirmar venda' }).click();
   await expect(page.getByText('Venda confirmada')).toBeVisible();
   await expect.poll(async () => (await estado()).vendasN).toBe(1);
@@ -105,10 +116,11 @@ test('venda com fiado', async ({ page }, info) => {
   test.setTimeout(120000);
   await entrarNaUI(page, mailDono);
   await adicionar(page, 2);
+  await modo(page, 'Dinheiro').click();
   await campoPag(page, 'Dinheiro').fill('50');
-  await page.getByRole('button', { name: 'Resto para o Cliente' }).click();
-  await page.getByRole('button', { name: 'Continuar' }).click();
-  await page.locator('#cliente').selectOption({ label: 'Cliente E2E' });
+  await modo(page, 'Fiado').click();
+  await page.getByLabel('Cliente', { exact: true }).selectOption({ label: 'Cliente E2E' });
+  await page.getByRole('button', { name: 'Rever venda' }).click();
   await page.getByRole('button', { name: 'Confirmar venda' }).click();
   await expect(page.getByText('Venda confirmada')).toBeVisible();
   await expect.poll(async () => (await estado()).vendasN).toBe(2);
@@ -145,28 +157,31 @@ test('venda em espera retomada noutro aparelho sem duplicar', async ({ page, bro
   const antes = await estado();
   await entrarNaUI(page, mailDono);
   await page.goto('/vendas');
-  await page.getByRole('button', { name: PRODUTO }).first().click();
-  await page.locator('input[inputmode=numeric]').first().fill('2');
-  await page.getByRole('button', { name: 'Pôr em espera' }).click();
+  await escolherQuantidade(page, 2);
+  await page.getByRole('button', { name: 'Voltar' }).click();
+  await page.getByRole('button', { name: 'Voltar' }).click();
+  await page.getByRole('button', { name: 'Pôr em espera', exact: true }).click();
+  await page.waitForURL((u) => u.pathname === '/');
+  await page.goto('/vendas');
   await expect(page.getByRole('button', { name: 'Em espera (1)' })).toBeVisible();
 
   const ctxB = await browser.newContext({ baseURL });
   const pb = await ctxB.newPage();
   await entrarNaUI(pb, mailDono);
   await pb.goto('/vendas');
-  await pb.getByRole('button', { name: 'Em espera' }).click();
+  await pb.getByRole('button', { name: 'Em espera (1)' }).click();
   await pb.locator('button.items-start').first().click();
-  await pb.getByRole('button', { name: 'Pagar' }).click();
-  await campoPag(pb, 'Dinheiro').fill('200');
-  await pb.getByRole('button', { name: 'Continuar' }).click();
+  await pb.getByRole('button', { name: 'Continuar (1)' }).click();
+  await pb.getByRole('button', { name: 'Continuar para pagamento' }).click();
+  await modo(pb, 'Dinheiro').click();
+  await pb.getByRole('button', { name: 'Rever venda' }).click();
   await pb.getByRole('button', { name: 'Confirmar venda' }).click();
   await expect(pb.getByText('Venda confirmada')).toBeVisible();
   await ctxB.close();
 
   await expect.poll(async () => (await estado()).vendasN).toBe(antes.vendasN + 1);
   await page.goto('/vendas');
-  await page.getByRole('button', { name: 'Em espera' }).click();
-  await expect(page.getByText('Sem vendas em espera.')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Em espera/ })).toHaveCount(0);
   const depois = await estado();
   const { data: rascunhos } = await admin.from('vendas_em_espera').select('resultado').eq('loja_id', lojaId);
   const concluidos = rascunhos.filter((d) => d.resultado !== null).length;
