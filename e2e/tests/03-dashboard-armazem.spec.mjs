@@ -79,7 +79,7 @@ test('Dashboard do Dono mostra Vendas, Lucro e Caixa e os detalhes em Ver mais',
   const vendas = await cartao(page, 'Vendas de Hoje');
   const lucro = await cartao(page, 'Lucro de Hoje');
   const caixa = await cartao(page, 'Caixa');
-  await page.locator('summary', { hasText: 'Ver mais' }).click();
+  await page.getByRole('button', { name: 'Ver mais' }).click();
   const aReceber = kz(await linhaDetalhe(page, 'Total a receber'));
   const clientes = kz(await linhaDetalhe(page, 'Pagamentos de Clientes'));
   const estadoCaixa = (await linhaDetalhe(page, 'Caixa de hoje')).trim();
