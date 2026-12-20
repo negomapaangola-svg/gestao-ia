@@ -34,6 +34,9 @@ export default async function PaginaClientes() {
       clientes={clientes}
       fiado={linhasFiado}
       totalCent={Math.round(Number(total.data ?? 0) * 100)}
+      clientesErro={!!cli.error}
+      fiadoErro={!!fiado.error}
+      totalErro={!!total.error}
     />
   );
 }

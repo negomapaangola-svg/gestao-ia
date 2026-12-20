@@ -32,6 +32,8 @@ export default async function PaginaDetalheCliente({ params }: { params: Promise
       pagoCent={Math.round(Number(s.pago) * 100)}
       faltaCent={Math.round(Number(s.falta) * 100)}
       historico={historico}
+      saldoErro={!!saldo.error}
+      historicoErro={!!hist.error}
     />
   );
 }

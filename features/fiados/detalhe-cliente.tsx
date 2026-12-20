@@ -26,8 +26,10 @@ export default function DetalheCliente(props: {
   pagoCent: number;
   faltaCent: number;
   historico: Movimento[];
+  saldoErro?: boolean;
+  historicoErro?: boolean;
 }) {
-  const { cliente, deveCent, pagoCent, faltaCent, historico } = props;
+  const { cliente, deveCent, pagoCent, faltaCent, historico, saldoErro = false, historicoErro = false } = props;
   const router = useRouter();
   const [texto, setTexto] = useState("");
   const [metodo, setMetodo] = useState<Metodo>("dinheiro");
@@ -87,23 +89,36 @@ export default function DetalheCliente(props: {
         <span className="flex flex-col"><span className="text-xl font-semibold">{cliente.nome}</span><span className="text-sm">{cliente.telefone ?? ""}</span></span>
         <button type="button" onClick={() => { setErro(""); setAEditar(true); }} className="h-10 rounded-xl border border-cinza px-4">Editar</button>
       </div>
-      <div className="flex justify-between rounded-2xl border border-cinza p-4 text-sm tabular-nums">
-        <span>Deve {formatarCent(deveCent)}</span>
-        <span>Pago {formatarCent(pagoCent)}</span>
-        <span className="font-semibold">Falta {formatarCent(faltaCent)}</span>
-      </div>
-      <BarraProgresso pago={pagoCent / 100} total={deveCent / 100} />
+      {saldoErro || historicoErro ? (
+        <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-vermelho p-4 text-sm">
+          <p>{saldoErro ? "Não foi possível consultar o saldo deste cliente." : "Não foi possível consultar o histórico deste cliente."}</p>
+          <Button variante="secundario" type="button" onClick={() => router.refresh()}>Tentar novamente</Button>
+        </div>
+      ) : null}
+      {saldoErro ? (
+        <div className="rounded-2xl border border-cinza p-4 text-sm">Saldo indisponível</div>
+      ) : (
+        <>
+          <div className="flex justify-between rounded-2xl border border-cinza p-4 text-sm tabular-nums">
+            <span>Deve {formatarCent(deveCent)}</span>
+            <span>Pago {formatarCent(pagoCent)}</span>
+            <span className="font-semibold">Falta {formatarCent(faltaCent)}</span>
+          </div>
+          <BarraProgresso pago={pagoCent / 100} total={deveCent / 100} />
+        </>
+      )}
       <div className="flex flex-col gap-2">
-        {historico.length === 0 ? <p>Sem movimentos.</p> : null}
-        {visiveis.map((h, i) => (
+        {historico.length === 0 && !historicoErro ? <p>Sem movimentos.</p> : null}
+        {historicoErro ? <p className="text-sm">Histórico indisponível.</p> : null}
+        {(historicoErro ? [] : visiveis).map((h, i) => (
           <div key={i} className="flex justify-between rounded-xl border border-cinza px-4 py-3 text-sm tabular-nums">
             <span>{dia(h.data)} {h.tipo === "compra" ? "Compra" : "Pagamento"} {nomesMetodo[h.metodo] ?? h.metodo}</span>
             <span className="font-semibold">{formatarCent(h.valorCent)}</span>
           </div>
         ))}
-        {!verMais && historico.length > 4 ? <button type="button" onClick={() => setVerMais(true)} className="h-12 rounded-xl border border-cinza">Ver mais</button> : null}
+        {!historicoErro && !verMais && historico.length > 4 ? <button type="button" onClick={() => setVerMais(true)} className="h-12 rounded-xl border border-cinza">Ver mais</button> : null}
       </div>
-      {faltaCent > 0 ? (
+      {!saldoErro && faltaCent > 0 ? (
         <div className="flex flex-col gap-3">
           <input value={texto} onChange={(e) => { setTexto(e.target.value); setErro(""); }} inputMode="decimal" placeholder="Valor recebido" aria-label="Valor recebido" className={classeCampo} />
           <div className="flex gap-2">
