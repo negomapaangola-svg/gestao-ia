@@ -13,7 +13,17 @@ export type FiadoLinha = { id: string; nome: string; telefone: string | null; de
 
 const classeCampo = "h-12 w-full rounded-xl border border-cinza bg-bege px-4 text-base text-carvao outline-none focus:border-verde";
 
-export default function ClientesCliente({ lojaId, clientes, fiado, totalCent }: { lojaId: string; clientes: ClienteLinha[]; fiado: FiadoLinha[]; totalCent: number }) {
+type Props = {
+  lojaId: string;
+  clientes: ClienteLinha[];
+  fiado: FiadoLinha[];
+  totalCent: number;
+  clientesErro: boolean;
+  fiadoErro: boolean;
+  totalErro: boolean;
+};
+
+export default function ClientesCliente({ lojaId, clientes, fiado, totalCent, clientesErro, fiadoErro, totalErro }: Props) {
   const router = useRouter();
   const [aba, setAba] = useState<"todos" | "fiado">("fiado");
   const [aAdicionar, setAAdicionar] = useState(false);
@@ -23,8 +33,16 @@ export default function ClientesCliente({ lojaId, clientes, fiado, totalCent }: 
   const [aGuardar, setAGuardar] = useState(false);
   const [verMais, setVerMais] = useState(false);
 
+  const listaErro = aba === "fiado" ? fiadoErro : clientesErro;
+  const mensagemErro = aba === "fiado"
+    ? (fiadoErro ? "Não foi possível consultar as dívidas." : null)
+    : clientesErro
+      ? "Não foi possível consultar os clientes."
+      : fiadoErro
+        ? "Não foi possível consultar as dívidas."
+        : null;
   const lista = aba === "fiado" ? fiado : clientes;
-  const visiveis = verMais ? lista : lista.slice(0, 7);
+  const visiveis = listaErro ? [] : verMais ? lista : lista.slice(0, 7);
 
   async function guardar() {
     if (!nome.trim()) {
@@ -67,10 +85,17 @@ export default function ClientesCliente({ lojaId, clientes, fiado, totalCent }: 
           {aba === "fiado" ? (
             <div className="flex flex-col gap-1 rounded-2xl border border-cinza p-4">
               <span className="text-sm">Total a receber</span>
-              <span className="text-3xl font-semibold tabular-nums">{formatarCent(totalCent)}</span>
+              <span className="text-3xl font-semibold tabular-nums">{totalErro ? "—" : formatarCent(totalCent)}</span>
+              {totalErro ? <span role="alert" className="text-sm text-vermelho">Não foi possível consultar o total a receber.</span> : null}
             </div>
           ) : null}
-          {lista.length === 0 ? <p>{aba === "fiado" ? "Ninguem lhe deve." : "Ainda sem clientes."}</p> : null}
+          {mensagemErro ? (
+            <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-vermelho p-4">
+              <p className="text-sm">{mensagemErro}</p>
+              <Button variante="secundario" type="button" onClick={() => router.refresh()}>Tentar novamente</Button>
+            </div>
+          ) : null}
+          {!listaErro && lista.length === 0 ? <p>{aba === "fiado" ? "Ninguem lhe deve." : "Ainda sem clientes."}</p> : null}
           <div className="flex flex-col gap-2">
             {aba === "fiado"
               ? (visiveis as FiadoLinha[]).map((c) => (
@@ -89,10 +114,10 @@ export default function ClientesCliente({ lojaId, clientes, fiado, totalCent }: 
               : (visiveis as ClienteLinha[]).map((c) => (
                   <Link key={c.id} href={`/clientes/${c.id}`} className="flex items-center justify-between gap-3 rounded-2xl border border-cinza p-4">
                     <span className="flex flex-col"><span className="font-semibold">{c.nome}</span><span className="text-sm">{c.telefone ?? ""}</span></span>
-                    <span className="font-semibold tabular-nums">{c.faltaCent > 0 ? formatarCent(c.faltaCent) : "Sem divida"}</span>
+                    <span className="font-semibold tabular-nums">{fiadoErro ? "—" : c.faltaCent > 0 ? formatarCent(c.faltaCent) : "Sem divida"}</span>
                   </Link>
                 ))}
-            {!verMais && lista.length > 7 ? (
+            {!listaErro && !verMais && lista.length > 7 ? (
               <button type="button" onClick={() => setVerMais(true)} className="h-12 rounded-xl border border-cinza">Ver mais</button>
             ) : null}
           </div>
