@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { chamarRpc } from "@/lib/funcionarios-rpc";
 
 export type Estado = { erro?: string; ok?: boolean } | undefined;
 
@@ -18,11 +19,10 @@ export async function entrar(_prev: Estado, fd: FormData): Promise<Estado> {
   if (!email || !password) return { erro: "Preenche o email e a palavra-passe." };
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) {
-    const bloqueado = error.code === "user_banned" || /banned/i.test(error.message);
-    return { erro: bloqueado ? "O teu acesso está bloqueado. Contacta o Dono da loja." : "Email ou palavra-passe errados." };
-  }
+  if (error) return { erro: "Email ou palavra-passe errados." };
   revalidatePath("/", "layout");
+  const { data: bloqueio } = await chamarRpc(supabase, "dados_acesso_bloqueado");
+  if (Array.isArray(bloqueio) && bloqueio.length > 0) redirect("/acesso-suspenso");
   redirect("/");
 }
 

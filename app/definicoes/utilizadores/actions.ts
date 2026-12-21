@@ -7,9 +7,9 @@ import { getContexto } from "@/lib/sessao";
 import { chamarRpc } from "@/lib/funcionarios-rpc";
 import type { Estado } from "@/app/(auth)/actions";
 
-const BLOQUEIO = "876000h";
 const TURNOS = ["manha", "tarde", "dia_todo"];
 const PERIODOS = ["diario", "semanal", "mensal"];
+const ESTADOS = ["ativo", "suspenso", "desligado"];
 
 async function contextoDono() {
   const ctx = await getContexto();
@@ -92,18 +92,24 @@ export async function adicionarUtilizador(_prev: Estado, fd: FormData): Promise<
   redirect("/definicoes/utilizadores");
 }
 
-export async function alterarEstadoFuncionario(id: string, estado: string): Promise<void> {
+export async function alterarEstadoFuncionario(id: string, _prev: Estado, fd: FormData): Promise<Estado> {
   const ctx = await contextoDono();
-  if (!ctx) return;
+  if (!ctx) return { erro: "Sem permissão." };
+  const estado = ler(fd, "estado");
+  const motivo = ler(fd, "motivo");
+  if (!ESTADOS.includes(estado)) return { erro: "Estado inválido." };
+  if (estado !== "ativo" && (motivo.length < 3 || motivo.length > 500)) return { erro: "Escreve o motivo (entre 3 e 500 letras)." };
   const supabase = await createClient();
-  const { data, error } = await chamarRpc(supabase, "alterar_estado_funcionario", { p_loja: ctx.lojaId, p_id: id, p_estado: estado });
-  if (error) return;
-  if (typeof data === "string") {
-    const admin = createAdminClient();
-    await admin.auth.admin.updateUserById(data, { ban_duration: estado === "ativo" ? "none" : BLOQUEIO });
-  }
+  const { error } = await chamarRpc(supabase, "alterar_estado_funcionario", {
+    p_loja: ctx.lojaId,
+    p_id: id,
+    p_estado: estado,
+    p_motivo: estado === "ativo" ? null : motivo,
+  });
+  if (error) return { erro: "Não foi possível alterar o estado." };
   revalidatePath("/definicoes/utilizadores");
   revalidatePath(`/definicoes/utilizadores/${id}`);
+  return { ok: true };
 }
 
 export async function editarFuncionario(id: string, _prev: Estado, fd: FormData): Promise<Estado> {
