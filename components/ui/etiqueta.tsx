@@ -5,7 +5,7 @@ export type Tom = "neutro" | "dono" | "suspenso" | "bloqueado";
 const TOM: Record<Tom, string> = {
   neutro: "border border-cinza text-carvao",
   dono: "bg-carvao text-branco",
-  suspenso: "bg-[#D4A017] text-carvao",
+  suspenso: "bg-cinza text-carvao",
   bloqueado: "bg-vermelho text-branco",
 };
 

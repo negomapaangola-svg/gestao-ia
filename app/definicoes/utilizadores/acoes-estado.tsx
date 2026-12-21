@@ -14,7 +14,7 @@ const CFG: Record<Alvo, { titulo: string; texto: string; confirmar: string; tom:
   ativo: { titulo: "Reativar funcionário?", texto: "O funcionário volta a ter acesso ao sistema.", confirmar: "Reativar", tom: "neutro", aviso: "Funcionário reativado" },
 };
 
-const COR: Record<Pendente, string> = { suspenso: "bg-[#D4A017] text-carvao", desligado: "bg-vermelho text-branco" };
+const COR: Record<Pendente, string> = { suspenso: "bg-carvao text-branco", desligado: "bg-vermelho text-branco" };
 
 export function AcoesEstado({ id, estado }: { id: string; estado: string }) {
   const router = useRouter();
@@ -75,7 +75,7 @@ export function AcoesEstado({ id, estado }: { id: string; estado: string }) {
       ) : (
         <div className="flex flex-col gap-3">
           {estado === "ativo" ? (
-            <button type="button" onClick={() => setPendente("suspenso")} className="h-12 w-full rounded-xl bg-[#D4A017] text-base font-semibold text-carvao">
+            <button type="button" onClick={() => setPendente("suspenso")} className="h-12 w-full rounded-xl bg-carvao text-base font-semibold text-branco">
               Suspender
             </button>
           ) : (

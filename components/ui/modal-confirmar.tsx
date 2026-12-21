@@ -5,7 +5,7 @@ export type TomModal = "neutro" | "suspenso" | "bloqueado";
 
 const COR: Record<TomModal, string> = {
   neutro: "bg-verde text-branco",
-  suspenso: "bg-[#D4A017] text-carvao",
+  suspenso: "bg-carvao text-branco",
   bloqueado: "bg-vermelho text-branco",
 };
 
