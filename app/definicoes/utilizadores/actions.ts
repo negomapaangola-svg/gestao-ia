@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getContexto } from "@/lib/sessao";
 import { chamarRpc, type EstadoCriar } from "@/lib/funcionarios-rpc";
+import { avaliarSenha } from "@/lib/seguranca/senha";
 import type { Estado } from "@/app/(auth)/actions";
 
 const TURNOS = ["manha", "tarde", "dia_todo"];
@@ -56,7 +57,8 @@ export async function adicionarUtilizador(_prev: EstadoCriar, fd: FormData): Pro
   let userId: string | null = null;
   if (temAcesso) {
     if (!/^\S+@\S+\.\S+$/.test(email)) return { erro: "Email inválido." };
-    if (password.length < 8) return { erro: "A palavra-passe precisa de 8 caracteres ou mais." };
+    const avaliacao = avaliarSenha(password);
+    if (!avaliacao.valida) return { erro: avaliacao.erro ?? "Palavra-passe inválida." };
     const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
     if (error || !data.user) return { erro: "Não foi possível criar. O email pode já estar registado." };
     userId = data.user.id;

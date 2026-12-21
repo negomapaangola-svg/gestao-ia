@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { BotaoSubmit } from "@/components/ui/botao-submit";
 import { useAviso } from "@/components/ui/aviso-topo";
+import { SENHA_MIN, SENHA_MAX } from "@/lib/seguranca/senha";
 import { adicionarUtilizador } from "./actions";
 import { CampoSalario } from "./campo-salario";
 
@@ -32,7 +33,7 @@ export function FormNovo() {
         </select>
       </div>
       <Input rotulo="Email" name="email" type="email" />
-      <Input rotulo="Palavra-passe provisória" name="password" type="text" minLength={8} />
+      <Input rotulo="Palavra-passe provisória" name="password" type="text" minLength={SENHA_MIN} maxLength={SENHA_MAX} />
       <details className="flex flex-col gap-4">
         <summary className="cursor-pointer py-2 text-sm">Ver mais</summary>
         <div className="flex flex-col gap-4">
