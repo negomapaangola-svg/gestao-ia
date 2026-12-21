@@ -6,8 +6,9 @@ Base de partida: `main` em `afc423f37fc7f60d555162e9c455e04973304454`.
 
 | Lei | Estado | PR | Branch |
 |---|---|---|---|
-| Limiar de Doherty | Aplicada | #18 | `feat/m-lei-doherty` |
-| Dados indisponíveis (auditoria, Fase 1) | Em revisão | por abrir | `feat/m-dados-indisponiveis` |
+| Limiar de Doherty | Integrada (squash `9632f65`) | #18 | `feat/m-lei-doherty` |
+| Dados indisponíveis (auditoria, Fase 1) | Integrada (squash `601a3a8`) | #21 | `feat/m-dados-indisponiveis` |
+| Testes e2e alinhados com a Sessão K | Integrada (squash `9c80cef`) | #23 | `fix/m-e2e-sessao-k` |
 
 ## Limiar de Doherty
 
@@ -26,7 +27,7 @@ Base de partida: `main` em `afc423f37fc7f60d555162e9c455e04973304454`.
 
 **Riscos.** Sem alterações a cálculos, permissões, dados, contrato, migrações ou dependências. Sem toques nem pedidos adicionais ao servidor. O Armazém não tem acesso a Vendas.
 
-**SHAs.** Base `afc423f`; commits `e635904` e `72b62a6`.
+**SHAs.** Base `afc423f`; commits `e635904` e `72b62a6`; integração por squash em `9632f65`.
 
 **Testes.**
 - GitHub Actions no PR #18 (cabeça `72b62a6`): `verificar`, `qualidade`, `sql` e `e2e` com sucesso.
@@ -34,9 +35,9 @@ Base de partida: `main` em `afc423f37fc7f60d555162e9c455e04973304454`.
 - Teste manual feito pelo Dono no preview: resultado positivo. Não foram anexadas capturas.
 - No preview apareceram «kHz» em vez de «Kz» e outra legenda no botão de início. Verificou-se que nenhum commit toca nesses ficheiros; o Dono confirmou que se tratava de tradução automática do browser. Não é defeito desta alteração.
 
-**Redição / reversão.** Reverter o merge do PR #18 (ou os commits `e635904` e `72b62a6`). Sem dados nem migrações.
+**Produção.** Em 2026-12-21 o Dono indicou que verificou a produção e que está tudo certo. Sem capturas anexadas.
 
-**Pendente.** Confirmar que o domínio público serve o commit integrado após o merge.
+**Reversão.** Reverter o merge do PR #18 (ou os commits `e635904` e `72b62a6`). Sem dados nem migrações.
 
 ## Dados indisponíveis em Clientes (auditoria, Fase 1)
 
@@ -52,8 +53,34 @@ Base de partida: `main` em `afc423f37fc7f60d555162e9c455e04973304454`.
 
 **Fora do âmbito.** Se a consulta do próprio cliente falhar, o detalhe continua a mostrar «não encontrado». Fica para decisão posterior.
 
-**Base.** `main` em `8018211`; branch `feat/m-dados-indisponiveis`.
+**SHAs.** Base `8018211`; commits `8c55f53` e `d12b985`; integração por squash em `601a3a8`.
 
-**Testes.** Por fazer: Actions e teste manual com falha simulada. Este registo será atualizado depois.
+**Testes.**
+- GitHub Actions no PR #21 (cabeça `f4c1485`, após atualização com a `main`): `verificar`, `qualidade`, `sql` e `e2e` com sucesso.
+- Teste manual com falha simulada: não registado. Em 2026-12-21 o Dono indicou que verificou a produção e que está tudo certo, sem detalhe do cenário de falha.
 
-**Reversão.** Reverter o merge do PR. Sem dados nem migrações.
+**Reversão.** Reverter o merge do PR #21. Sem dados nem migrações.
+
+## Testes e2e alinhados com a Sessão K
+
+**Problema.** O e2e falhava na `main` desde a integração da Sessão K com a Sessão L, visível nos PR #20 e #21.
+
+**Causa.** `04-contrato-visual.spec.mjs` só aceitava 5 cores e a aplicação usa `#CA8A04` em `fundoLucro` (`features/relatorios/apresentacao.ts`). `03-dashboard-armazem.spec.mjs` procurava `summary` com «Ver mais», mas o Dashboard usa o componente `VerMais` (botão).
+
+**Decisão.** Só testes: `#CA8A04` acrescentado às cores permitidas e seletor trocado por `getByRole('button', { name: 'Ver mais' })`. Sem alterações à aplicação, a `docs/CONTRATO.md` ou migrações.
+
+**Nota.** O contrato (Sessão K, opção B) diz que não há amarelo fora da paleta. Manter o `#CA8A04` em `fundoLucro` contraria essa regra; o teste de cores deixa de o apanhar. Fica para decisão do Dono.
+
+**SHAs.** Base `8018211`; commits `134b71d` e `6bdf00e`; integração por squash em `9c80cef`. Checks do PR #23 todos com sucesso.
+
+**Reversão.** Reverter o merge do PR #23. Sem dados nem migrações.
+
+## Auditoria dos 30 princípios (em curso)
+
+Só leitura; nenhuma alteração aplicada. Vendas auditado pelo código (`features/vendas/vendas-cliente.tsx`), sem validação no browser. Fiados, Caixa, Dashboard, Relatórios, Mercadorias e Definições por auditar.
+
+**Achados em Vendas.**
+- Várias ações mostram `error.message` do servidor ao utilizador; deve passar a texto simples em português.
+- Fiado a vermelho no ecrã «Venda confirmada»: decisão do Dono (alerta legítimo ou não).
+- Postel: confirmar se o campo de valores aceita «5.000», «5 000» e «5000,50».
+- Princípios de animação: sem animações encontradas no código lido; por auditar.
