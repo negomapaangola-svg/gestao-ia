@@ -42,7 +42,7 @@ begin
 
   set local role authenticated;
   assert (select count(*) from public.funcionarios_auditoria where loja_id = loja) >= 6, 'Dono le o historico da loja';
-  assert (select count(*) from public.historico_funcionario(loja, ficha)) = 4, 'Historico do funcionario via funcao';
+  assert (select count(*) from public.historico_funcionario(loja, ficha)) = 5, 'Historico do funcionario via funcao: registo, edicao, estado, papel e salario';
   assert (select feito_por_nome from public.historico_funcionario(loja, ficha) where acao = 'estado') = 'Dono teste', 'Nome de quem fez a alteracao';
   assert (select count(*) from public.historico_funcionario(loja, ficha, 2)) = 2, 'Limite respeitado';
   begin
