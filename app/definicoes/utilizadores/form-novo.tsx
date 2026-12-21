@@ -1,19 +1,16 @@
 "use client";
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState } from "react";
 import { Input } from "@/components/ui/input";
 import { BotaoSubmit } from "@/components/ui/botao-submit";
 import { adicionarUtilizador } from "./actions";
+import { CampoSalario } from "./campo-salario";
 
 const SELECT = "h-12 rounded-xl border border-cinza bg-bege px-4 text-base";
 
 export function FormNovo() {
   const [estado, acao] = useActionState(adicionarUtilizador, undefined);
-  const ref = useRef<HTMLFormElement>(null);
-  useEffect(() => {
-    if (estado?.ok) ref.current?.reset();
-  }, [estado]);
   return (
-    <form ref={ref} action={acao} className="flex flex-col gap-4">
+    <form action={acao} className="flex flex-col gap-4">
       <Input rotulo="Nome" name="nome" type="text" required />
       <div className="flex flex-col gap-1">
         <label htmlFor="papel" className="text-sm">
@@ -32,7 +29,7 @@ export function FormNovo() {
           <Input rotulo="Telefone" name="telefone" type="tel" />
           <Input rotulo="Função" name="funcao" type="text" />
           <Input rotulo="Início" name="inicio" type="date" />
-          <Input rotulo="Salário base (Kz)" name="salario" type="number" min={0} step="0.01" />
+          <CampoSalario />
           <div className="flex flex-col gap-1">
             <label htmlFor="turno" className="text-sm">
               Turno
@@ -55,8 +52,7 @@ export function FormNovo() {
         </div>
       </details>
       {estado?.erro ? <span className="text-sm text-vermelho">{estado.erro}</span> : null}
-      {estado?.ok ? <span className="text-sm">Funcionário adicionado.</span> : null}
-      <BotaoSubmit>Adicionar</BotaoSubmit>
+      <BotaoSubmit>Guardar</BotaoSubmit>
     </form>
   );
 }

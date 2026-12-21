@@ -3,6 +3,7 @@ import { useActionState } from "react";
 import { Input } from "@/components/ui/input";
 import { BotaoSubmit } from "@/components/ui/botao-submit";
 import { editarFuncionario } from "../actions";
+import { CampoSalario, type SalarioInicial } from "../campo-salario";
 
 const SELECT = "h-12 rounded-xl border border-cinza bg-bege px-4 text-base";
 
@@ -14,7 +15,7 @@ export type Dados = {
   papel: string;
   inicio: string;
   turno: string;
-  salario: string;
+  salario: SalarioInicial;
 };
 
 export function FormEditar({ d }: { d: Dados }) {
@@ -39,7 +40,7 @@ export function FormEditar({ d }: { d: Dados }) {
         <div className="flex flex-col gap-4">
           <Input rotulo="Função" name="funcao" type="text" defaultValue={d.funcao} />
           <Input rotulo="Início" name="inicio" type="date" defaultValue={d.inicio} />
-          <Input rotulo="Salário base (Kz)" name="salario" type="number" min={0} step="0.01" defaultValue={d.salario} />
+          <CampoSalario inicial={d.salario} />
           <div className="flex flex-col gap-1">
             <label htmlFor="turno" className="text-sm">
               Turno

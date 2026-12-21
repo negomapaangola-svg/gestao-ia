@@ -18,7 +18,10 @@ export async function entrar(_prev: Estado, fd: FormData): Promise<Estado> {
   if (!email || !password) return { erro: "Preenche o email e a palavra-passe." };
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { erro: "Email ou palavra-passe errados." };
+  if (error) {
+    const bloqueado = error.code === "user_banned" || /banned/i.test(error.message);
+    return { erro: bloqueado ? "O teu acesso está bloqueado. Contacta o Dono da loja." : "Email ou palavra-passe errados." };
+  }
   revalidatePath("/", "layout");
   redirect("/");
 }

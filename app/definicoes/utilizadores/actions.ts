@@ -1,4 +1,5 @@
 "use server";
+import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -8,6 +9,7 @@ import type { Estado } from "@/app/(auth)/actions";
 
 const BLOQUEIO = "876000h";
 const TURNOS = ["manha", "tarde", "dia_todo"];
+const PERIODOS = ["diario", "semanal", "mensal"];
 
 async function contextoDono() {
   const ctx = await getContexto();
@@ -16,6 +18,22 @@ async function contextoDono() {
 
 function ler(fd: FormData, campo: string): string {
   return String(fd.get(campo) ?? "").trim();
+}
+
+function lerSalario(fd: FormData) {
+  const texto = ler(fd, "salario").replace(",", ".");
+  const periodo = ler(fd, "periodo") || "mensal";
+  const usado = ler(fd, "usado") || periodo;
+  const dias = Number(ler(fd, "dias") || "5");
+  const valor = texto === "" ? null : Number(texto);
+  const valido =
+    (valor === null || (Number.isFinite(valor) && valor >= 0)) &&
+    PERIODOS.includes(periodo) &&
+    PERIODOS.includes(usado) &&
+    Number.isInteger(dias) &&
+    dias >= 1 &&
+    dias <= 7;
+  return { valor, periodo, usado, dias, valido };
 }
 
 export async function adicionarUtilizador(_prev: Estado, fd: FormData): Promise<Estado> {
@@ -28,11 +46,11 @@ export async function adicionarUtilizador(_prev: Estado, fd: FormData): Promise<
   const temAcesso = ler(fd, "acesso") !== "nao";
   const turno = ler(fd, "turno") || "dia_todo";
   const inicio = ler(fd, "inicio");
-  const salario = Number((ler(fd, "salario") || "0").replace(",", "."));
+  const sal = lerSalario(fd);
   if (nome.length < 1 || nome.length > 120) return { erro: "Escreve o nome." };
   if (papel !== "caixa" && papel !== "armazem") return { erro: "Escolhe o papel." };
   if (!TURNOS.includes(turno)) return { erro: "Turno inválido." };
-  if (!Number.isFinite(salario) || salario < 0) return { erro: "Salário inválido." };
+  if (!sal.valido) return { erro: "Salário inválido." };
   if (inicio && !/^\d{4}-\d{2}-\d{2}$/.test(inicio)) return { erro: "Data de início inválida." };
 
   const admin = createAdminClient();
@@ -45,7 +63,7 @@ export async function adicionarUtilizador(_prev: Estado, fd: FormData): Promise<
     userId = data.user.id;
   }
   const supabase = await createClient();
-  const { error } = await chamarRpc(supabase, "registar_funcionario", {
+  const { data: novoId, error } = await chamarRpc(supabase, "registar_funcionario", {
     p_loja: ctx.lojaId,
     p_user: userId,
     p_nome: nome,
@@ -53,16 +71,25 @@ export async function adicionarUtilizador(_prev: Estado, fd: FormData): Promise<
     p_funcao: ler(fd, "funcao") || null,
     p_papel: papel,
     p_inicio: inicio || null,
-    p_salario: salario,
+    p_salario: sal.valor ?? 0,
     p_turno: turno,
     p_tem_acesso: temAcesso,
   });
-  if (error) {
+  if (error || typeof novoId !== "string") {
     if (userId) await admin.auth.admin.deleteUser(userId);
     return { erro: "Não foi possível adicionar o funcionário." };
   }
+  const { error: erroSalario } = await chamarRpc(supabase, "definir_salario", {
+    p_loja: ctx.lojaId,
+    p_id: novoId,
+    p_valor: sal.valor ?? 0,
+    p_periodo: sal.periodo,
+    p_usado: sal.usado,
+    p_dias: sal.dias,
+  });
   revalidatePath("/definicoes/utilizadores");
-  return { ok: true };
+  if (erroSalario) return { erro: "Funcionário criado, mas o salário não ficou guardado. Abre Editar para o definir." };
+  redirect("/definicoes/utilizadores");
 }
 
 export async function alterarEstadoFuncionario(id: string, estado: string): Promise<void> {
@@ -76,6 +103,7 @@ export async function alterarEstadoFuncionario(id: string, estado: string): Prom
     await admin.auth.admin.updateUserById(data, { ban_duration: estado === "ativo" ? "none" : BLOQUEIO });
   }
   revalidatePath("/definicoes/utilizadores");
+  revalidatePath(`/definicoes/utilizadores/${id}`);
 }
 
 export async function editarFuncionario(id: string, _prev: Estado, fd: FormData): Promise<Estado> {
@@ -83,11 +111,10 @@ export async function editarFuncionario(id: string, _prev: Estado, fd: FormData)
   if (!ctx) return { erro: "Sem permissão." };
   const nome = ler(fd, "nome");
   const turno = ler(fd, "turno") || null;
-  const salarioTxt = ler(fd, "salario").replace(",", ".");
-  const salario = salarioTxt === "" ? null : Number(salarioTxt);
+  const sal = lerSalario(fd);
   if (nome.length < 1 || nome.length > 120) return { erro: "Escreve o nome." };
   if (turno && !TURNOS.includes(turno)) return { erro: "Turno inválido." };
-  if (salario !== null && (!Number.isFinite(salario) || salario < 0)) return { erro: "Salário inválido." };
+  if (!sal.valido) return { erro: "Salário inválido." };
   const supabase = await createClient();
   const { error } = await chamarRpc(supabase, "editar_funcionario", {
     p_loja: ctx.lojaId,
@@ -97,10 +124,21 @@ export async function editarFuncionario(id: string, _prev: Estado, fd: FormData)
     p_funcao: ler(fd, "funcao") || null,
     p_papel: ler(fd, "papel") || null,
     p_inicio: ler(fd, "inicio") || null,
-    p_salario: salario,
+    p_salario: sal.valor,
     p_turno: turno,
   });
   if (error) return { erro: "Não foi possível guardar." };
+  if (sal.valor !== null) {
+    const { error: erroSalario } = await chamarRpc(supabase, "definir_salario", {
+      p_loja: ctx.lojaId,
+      p_id: id,
+      p_valor: sal.valor,
+      p_periodo: sal.periodo,
+      p_usado: sal.usado,
+      p_dias: sal.dias,
+    });
+    if (erroSalario) return { erro: "Dados guardados, mas o salário não ficou guardado." };
+  }
   revalidatePath("/definicoes/utilizadores");
   return { ok: true };
 }
