@@ -1,7 +1,7 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLICAS = ["/login", "/registo"];
+const PUBLICAS = ["/login"];
 
 type CookieParaDefinir = { name: string; value: string; options: CookieOptions };
 
