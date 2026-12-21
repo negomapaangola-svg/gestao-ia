@@ -7,6 +7,7 @@ import { Etiqueta, ROTULO_ESTADO, tomEstado } from "@/components/ui/etiqueta";
 import { AcoesEstado } from "../acoes-estado";
 import type { Periodo } from "../campo-salario";
 import { FormEditar } from "./form-editar";
+import { Historico } from "./historico";
 
 type Salario = { salario_base: number | string; periodo: Periodo; periodo_usado: Periodo; dias_semana: number };
 
@@ -79,6 +80,7 @@ export default async function Funcionario({ params }: { params: Promise<{ id: st
           <AcoesEstado id={f.id} estado={f.estado} />
         </Card>
       ) : null}
+      <Historico lojaId={ctx.lojaId} funcionarioId={f.id} />
     </main>
   );
 }
