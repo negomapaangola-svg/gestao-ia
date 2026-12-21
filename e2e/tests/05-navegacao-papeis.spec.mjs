@@ -1,0 +1,119 @@
+import { test, expect } from '@playwright/test';
+import { admin, evidencia, entrarNaUI, criarUtilizador } from '../ajudas.mjs';
+
+test.describe.configure({ mode: 'serial' });
+
+let mailDono;
+let mailCaixa;
+let mailArm;
+let lojaId;
+
+const largo = (page) => (page.viewportSize()?.width ?? 0) >= 768;
+const menu = (page) => page.getByRole('navigation', { name: largo(page) ? 'Menu lateral' : 'Principal' });
+const ligacao = (alvo, nome) => alvo.getByRole('link', { name: new RegExp(`^${nome}`) });
+
+async function verMenu(page, visiveis, ausentes) {
+  const m = menu(page);
+  for (const n of visiveis) await expect(ligacao(m, n), `menu deve ter ${n}`).toHaveCount(1);
+  for (const n of ausentes) await expect(ligacao(m, n), `menu nao deve ter ${n}`).toHaveCount(0);
+}
+
+async function bloqueada(page, rota, destino) {
+  await page.goto(rota);
+  expect(new URL(page.url()).pathname, `${rota} deve ser bloqueada`).toBe(destino);
+}
+
+test('preparar loja de teste com tres papeis', async ({}, info) => {
+  const t = Date.now();
+  mailDono = `e2e-n-dono-${info.project.name}-${t}@teste.local`;
+  mailCaixa = `e2e-n-caixa-${info.project.name}-${t}@teste.local`;
+  mailArm = `e2e-n-arm-${info.project.name}-${t}@teste.local`;
+  const idDono = await criarUtilizador(mailDono);
+  const idCaixa = await criarUtilizador(mailCaixa);
+  const idArm = await criarUtilizador(mailArm);
+  const { data: loja, error } = await admin.from('lojas').insert({ nome: 'Loja Navegacao E2E', dono_id: idDono }).select('id').single();
+  expect(error).toBeNull();
+  lojaId = loja.id;
+  await admin.from('membros').insert([
+    { loja_id: lojaId, user_id: idCaixa, papel: 'caixa' },
+    { loja_id: lojaId, user_id: idArm, papel: 'armazem' },
+  ]);
+  const { data: arm } = await admin.from('armazens').select('id, nome').eq('loja_id', lojaId);
+  const armLoja = arm.find((a) => a.nome === 'Loja').id;
+  const { data: prod } = await admin.from('produtos').insert({ loja_id: lojaId, nome: 'Produto Alerta', unidade: 'pcs', preco_custo: 60, preco_venda: 100, ativo: true }).select('id').single();
+  await admin.from('stock_armazem').insert({ produto_id: prod.id, armazem_id: armLoja, loja_id: lojaId, quantidade: 0 });
+  evidencia(info, 'preparacao da navegacao', 'loja de teste com Dono, Caixa e Armazem e um produto sem stock', JSON.stringify({ lojaId }));
+});
+
+test('Dono: menu, Mais agrupado e engrenagem de Definicoes', async ({ page }, info) => {
+  await entrarNaUI(page, mailDono);
+  await page.goto('/');
+  const visiveis = largo(page) ? ['Início', 'Vendas', 'Mercadorias', 'Caixa', 'Relatórios', 'Clientes', 'Funcionários'] : ['Início', 'Vendas', 'Mercadorias', 'Mais'];
+  const ausentes = largo(page) ? ['Mais', 'Alertas'] : ['Caixa', 'Relatórios', 'Clientes', 'Funcionários', 'Alertas'];
+  await verMenu(page, visiveis, ausentes);
+  const engrenagem = await page.getByRole('banner').getByRole('link', { name: 'Definições' }).count();
+  expect(engrenagem).toBe(1);
+
+  await page.goto('/mais');
+  const principal = page.getByRole('main');
+  await expect(principal.getByRole('heading', { name: 'Operação' })).toBeVisible();
+  await expect(principal.getByRole('heading', { name: 'Pessoas' })).toBeVisible();
+  for (const n of ['Caixa', 'Relatórios', 'Clientes', 'Funcionários']) await expect(ligacao(principal, n)).toHaveCount(1);
+  await expect(principal.getByRole('button', { name: /Terminar sessão/ })).toBeVisible();
+
+  await page.getByRole('banner').getByRole('link', { name: 'Definições' }).click();
+  await page.waitForURL('**/definicoes');
+  evidencia(info, 'navegacao do dono', 'barra Inicio, Vendas, Mercadorias, Mais; Mais com Operacao e Pessoas; engrenagem abre Definicoes', JSON.stringify({ engrenagem, largo: largo(page) }));
+});
+
+test('Caixa: barra curta, Mais sem Relatorios e sem engrenagem', async ({ page }, info) => {
+  await entrarNaUI(page, mailCaixa);
+  await page.goto('/');
+  const visiveis = largo(page) ? ['Início', 'Vendas', 'Caixa', 'Clientes'] : ['Início', 'Vendas', 'Mais'];
+  const ausentes = ['Mercadorias', 'Relatórios', 'Funcionários', 'Alertas', 'Definições'];
+  await verMenu(page, visiveis, ausentes);
+  const engrenagem = await page.getByRole('link', { name: 'Definições' }).count();
+  expect(engrenagem).toBe(0);
+
+  await page.goto('/mais');
+  const principal = page.getByRole('main');
+  for (const n of ['Caixa', 'Clientes']) await expect(ligacao(principal, n)).toHaveCount(1);
+  for (const n of ['Relatórios', 'Mercadorias', 'Funcionários', 'Definições']) await expect(ligacao(principal, n)).toHaveCount(0);
+  await expect(principal.getByRole('button', { name: /Terminar sessão/ })).toBeVisible();
+  evidencia(info, 'navegacao do caixa', 'barra Inicio, Vendas, Mais; Mais com Caixa e Clientes; sem engrenagem', JSON.stringify({ engrenagem }));
+});
+
+test('Armazem: entra em Mercadorias, tem Alertas e Mais so com Terminar sessao', async ({ page }, info) => {
+  await entrarNaUI(page, mailArm);
+  await page.goto('/');
+  expect(new URL(page.url()).pathname).toBe('/mercadorias');
+  await verMenu(page, ['Mercadorias', 'Alertas'].concat(largo(page) ? [] : ['Mais']), ['Início', 'Vendas', 'Caixa', 'Clientes', 'Relatórios', 'Funcionários', 'Definições']);
+  const engrenagem = await page.getByRole('link', { name: 'Definições' }).count();
+  expect(engrenagem).toBe(0);
+
+  await page.goto('/mais');
+  const principal = page.getByRole('main');
+  await expect(principal.getByRole('link')).toHaveCount(0);
+  await expect(principal.getByRole('button', { name: /Terminar sessão/ })).toBeVisible();
+
+  await page.goto('/alertas');
+  await expect(page.getByRole('heading', { name: 'Alertas' })).toBeVisible();
+  await expect(page.getByRole('main').getByText('Produto Alerta')).toBeVisible();
+  const texto = await page.getByRole('main').innerText();
+  expect(/Kz|Lucro|Venda|Cliente/i.test(texto)).toBe(false);
+  evidencia(info, 'navegacao do armazem', 'entra em Mercadorias; barra Mercadorias, Alertas, Mais; Alertas sem Kz, lucro, venda nem cliente', JSON.stringify({ engrenagem, semDinheiro: !/Kz|Lucro|Venda|Cliente/i.test(texto) }));
+});
+
+test('Caixa abre enderecos escritos a mao: todos bloqueados', async ({ page }, info) => {
+  await entrarNaUI(page, mailCaixa);
+  const rotas = ['/mercadorias', '/relatorios', '/definicoes', '/definicoes/utilizadores', '/alertas'];
+  for (const r of rotas) await bloqueada(page, r, '/');
+  evidencia(info, 'acesso por endereco do caixa', 'Mercadorias, Relatorios, Definicoes, Funcionarios e Alertas bloqueados', JSON.stringify(rotas));
+});
+
+test('Armazem abre enderecos escritos a mao: todos bloqueados', async ({ page }, info) => {
+  await entrarNaUI(page, mailArm);
+  const rotas = ['/vendas', '/caixa', '/clientes', '/relatorios', '/definicoes', '/definicoes/utilizadores'];
+  for (const r of rotas) await bloqueada(page, r, '/mercadorias');
+  evidencia(info, 'acesso por endereco do armazem', 'Vendas, Caixa, Clientes, Relatorios e Definicoes bloqueados', JSON.stringify(rotas));
+});

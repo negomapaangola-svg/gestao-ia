@@ -113,6 +113,8 @@ test('Dashboard do Caixa nao mostra lucro nem Visao do Mes', async ({ page }, in
 test('Armazem so atua em Mercadorias: transfere e edita pela interface', async ({ page }, info) => {
   await entrarNaUI(page, mailArm);
   await page.goto('/');
+  expect(new URL(page.url()).pathname).toBe('/mercadorias');
+  await page.goto('/alertas');
   const alertas = await page.getByRole('heading', { name: 'Alertas' }).count();
   const semVendas = await page.getByText('Vendas de Hoje').count();
   expect(alertas).toBeGreaterThan(0);
