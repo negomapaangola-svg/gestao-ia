@@ -2,12 +2,14 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { chamarRpc } from "@/lib/funcionarios-rpc";
+import { avaliarSenha } from "@/lib/seguranca/senha";
 import type { Estado } from "@/app/(auth)/actions";
 
 export async function trocarPalavraPasse(_prev: Estado, fd: FormData): Promise<Estado> {
   const nova = String(fd.get("nova") ?? "");
   const repetir = String(fd.get("repetir") ?? "");
-  if (nova.length < 8) return { erro: "A palavra-passe precisa de 8 caracteres ou mais." };
+  const avaliacao = avaliarSenha(nova);
+  if (!avaliacao.valida) return { erro: avaliacao.erro ?? "Palavra-passe inválida." };
   if (nova !== repetir) return { erro: "As palavras-passe não coincidem." };
   const supabase = await createClient();
   const {
