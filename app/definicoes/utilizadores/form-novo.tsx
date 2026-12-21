@@ -1,14 +1,24 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { BotaoSubmit } from "@/components/ui/botao-submit";
+import { useAviso } from "@/components/ui/aviso-topo";
 import { adicionarUtilizador } from "./actions";
 import { CampoSalario } from "./campo-salario";
 
 const SELECT = "h-12 rounded-xl border border-cinza bg-bege px-4 text-base";
 
 export function FormNovo() {
+  const router = useRouter();
+  const aviso = useAviso();
   const [estado, acao] = useActionState(adicionarUtilizador, undefined);
+  useEffect(() => {
+    if (estado?.ok && estado.id) {
+      aviso({ texto: "Funcionário adicionado", ver: `/definicoes/utilizadores/${estado.id}` });
+      router.push("/definicoes/utilizadores");
+    }
+  }, [estado, aviso, router]);
   return (
     <form action={acao} className="flex flex-col gap-4">
       <Input rotulo="Nome" name="nome" type="text" required />

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, LogOut, Store, Users } from "lucide-react";
+import { ChevronRight, LogOut, Phone, Store, Users } from "lucide-react";
 import { exigirContexto } from "@/lib/sessao";
 import { sair } from "@/app/(auth)/actions";
 import { Card } from "@/components/ui/card";
@@ -37,7 +37,16 @@ export default async function Definicoes() {
             <ChevronRight size={20} />
           </Card>
         </Link>
-      ) : null}
+      ) : (
+        <Link href="/equipa">
+          <Card className="flex items-center justify-between">
+            <span className="flex items-center gap-3">
+              <Phone size={22} strokeWidth={1.8} /> Equipa e contactos
+            </span>
+            <ChevronRight size={20} />
+          </Card>
+        </Link>
+      )}
       <form action={sair}>
         <BotaoSubmit variante="secundario">
           <LogOut size={20} /> Terminar sessão

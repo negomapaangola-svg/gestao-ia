@@ -1,7 +1,8 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { BotaoSubmit } from "@/components/ui/botao-submit";
+import { useAviso } from "@/components/ui/aviso-topo";
 import { editarFuncionario } from "../actions";
 import { CampoSalario, type SalarioInicial } from "../campo-salario";
 
@@ -20,8 +21,12 @@ export type Dados = {
 };
 
 export function FormEditar({ d }: { d: Dados }) {
+  const aviso = useAviso();
   const [estado, acao] = useActionState(editarFuncionario.bind(null, d.id), undefined);
   const dono = d.papel === "dono";
+  useEffect(() => {
+    if (estado?.ok) aviso({ texto: "Alterações guardadas" });
+  }, [estado, aviso]);
   return (
     <form action={acao} className="flex flex-col gap-4">
       <Input rotulo="Nome" name="nome" type="text" defaultValue={d.nome} required />
@@ -63,7 +68,6 @@ export function FormEditar({ d }: { d: Dados }) {
         </>
       )}
       {estado?.erro ? <span className="text-sm text-vermelho">{estado.erro}</span> : null}
-      {estado?.ok ? <span className="text-sm">Guardado.</span> : null}
       <BotaoSubmit>Guardar</BotaoSubmit>
     </form>
   );

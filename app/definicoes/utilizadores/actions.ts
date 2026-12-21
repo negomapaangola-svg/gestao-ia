@@ -1,10 +1,9 @@
 "use server";
-import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getContexto } from "@/lib/sessao";
-import { chamarRpc } from "@/lib/funcionarios-rpc";
+import { chamarRpc, type EstadoCriar } from "@/lib/funcionarios-rpc";
 import type { Estado } from "@/app/(auth)/actions";
 
 const TURNOS = ["manha", "tarde", "dia_todo"];
@@ -36,7 +35,7 @@ function lerSalario(fd: FormData) {
   return { valor, periodo, usado, dias, valido };
 }
 
-export async function adicionarUtilizador(_prev: Estado, fd: FormData): Promise<Estado> {
+export async function adicionarUtilizador(_prev: EstadoCriar, fd: FormData): Promise<EstadoCriar> {
   const ctx = await contextoDono();
   if (!ctx) return { erro: "Sem permissão." };
   const nome = ler(fd, "nome");
@@ -89,7 +88,7 @@ export async function adicionarUtilizador(_prev: Estado, fd: FormData): Promise<
   });
   revalidatePath("/definicoes/utilizadores");
   if (erroSalario) return { erro: "Funcionário criado, mas o salário não ficou guardado. Abre Editar para o definir." };
-  redirect("/definicoes/utilizadores");
+  return { ok: true, id: novoId };
 }
 
 export async function alterarEstadoFuncionario(id: string, _prev: Estado, fd: FormData): Promise<Estado> {
