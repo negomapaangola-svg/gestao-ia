@@ -1,10 +1,11 @@
 # Sessao N - Gestao de funcionarios
 
-## Estado (2026-12-21 21:45 WAT)
+## Estado (2026-12-21 21:58 WAT)
 - Fase 1 INTEGRADA na main: PR #27, merge commit 31df550 (cabeca da branch 93e4617). Checks verdes nesse commit: qualidade, verificar, sql, e2e, Vercel Preview Comments.
 - Migracoes 1000 a 1003 aplicadas em producao (1000: 20261220195212; 1001: 20261221103323; 1002: 20261221110439; 1003: 20261221122152).
 - Dono reporta (2026-12-21): testes feitos na main e ecra Equipa e contactos confirmado. Nao ficaram registados item a item os restantes testes manuais (modais, toasts, libertar email). Capturas 390/1440 nao registadas.
 - Deploy de producao da Vercel: nao verificado por esta sessao.
+- PR #29 (documentacao, 1000 completa e teste 1000), commit 300459c: qualidade, verificar, sql e Vercel Preview Comments verdes; e2e ainda em curso na ultima verificacao (21:57). Por integrar.
 
 ## Decisoes do Dono
 2026-12-20:
@@ -32,7 +33,12 @@ O ficheiro supabase/migrations/1000_equipa_acesso.sql NAO e o original (nunca ti
 Limites conhecidos da reconstrucao:
 - A funcao concluir_troca_palavra_passe foi acrescentada depois (commit 7050d53), com a definicao copiada da producao por pg_get_functiondef. O revoke de public e anon nao vem da producao: la so se leu o acesso atual (postgres, authenticated, service_role).
 - Ordem exata das instrucoes e permissoes de execucao das restantes funcoes inferidas, nao copiadas.
-- supabase/tests/1000_equipa_acesso.test.sql (T1 a T10) nao existe no repositorio e o conteudo original nao esta disponivel; continua por commitar.
+
+## Teste SQL 1000
+supabase/tests/1000_equipa_acesso.test.sql (commit 300459c, PR #29). Reescrito em 2026-12-21, NAO e o ensaio original da producao (esse nao esta disponivel). Transacao com ROLLBACK, estilo do teste 0800. Cobre T1 a T10 e T11 (concluir_troca_palavra_passe limpa so a marca de quem chama).
+T1 Dono ve a equipa; T2 Caixa ve so o proprio perfil; T3 salarios: Dono ve todos, Caixa so o seu e nunca o do Dono; T4 isolamento por loja; T5 Caixa nao regista funcionarios; T6 salario do funcionario sem acesso visivel so ao Dono; T7 apagar funcionario e membro recusado; T8 suspensao imediata e reativacao; T9 desligado nao volta; T10 Dono nao se suspende, papel fixo, segundo Dono recusado.
+Os erros esperados verificam o codigo exato (42501, 22023, 23514). Check sql do CI verde no commit 300459c. Suposicoes do teste: lojas regista o Dono em membros; o Caixa suspenso nao ve membros.
+Nao coberto: auditoria so de acrescentar (Fase 2); equipa_contactos (1003); dados_acesso_bloqueado (1002).
 
 ## Correcoes feitas para os checks passarem
 - 1002: passo banned_until condicionado a existir a coluna.
@@ -46,11 +52,12 @@ Limites conhecidos da reconstrucao:
 - /trocar-palavra-passe (obrigatoria no primeiro acesso) e /acesso-suspenso.
 
 ## Pendentes
-1. Escrever e commitar supabase/tests/1000_equipa_acesso.test.sql (T1 a T10), no estilo dos testes 0700 e 0800.
-2. Os funcionarios bloqueados antes da alteracao j) continuam com o email preso; libertar a mao se for preciso.
-3. Toast: existe tambem components/ui/toast.tsx na main (design). Unificar com aviso-topo.tsx e alargar a outros ecras.
-4. Capturas 390 e 1440 e registo dos testes manuais por item.
-5. Verificar o deploy de producao da Vercel.
-6. Avisos de seguranca e de desempenho do Supabase por rever.
-7. Backup (nao existe; risco aceite pelo Dono).
-8. Auditoria so de acrescentar (Fase 2). Salarios em Despesas e Lucro (Fase 4). Turnos configuraveis (Fase 3).
+1. Integrar o PR #29 depois do e2e verde.
+2. Testes SQL para equipa_contactos (1003) e dados_acesso_bloqueado (1002).
+3. Os funcionarios bloqueados antes da alteracao j) continuam com o email preso; libertar a mao se for preciso.
+4. Toast: existe tambem components/ui/toast.tsx na main (design). Unificar com aviso-topo.tsx e alargar a outros ecras.
+5. Capturas 390 e 1440 e registo dos testes manuais por item.
+6. Verificar o deploy de producao da Vercel.
+7. Avisos de seguranca e de desempenho do Supabase por rever.
+8. Backup (nao existe; risco aceite pelo Dono).
+9. Auditoria so de acrescentar (Fase 2). Salarios em Despesas e Lucro (Fase 4). Turnos configuraveis (Fase 3).
