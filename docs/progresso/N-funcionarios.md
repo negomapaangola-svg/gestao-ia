@@ -1,6 +1,6 @@
 # Sessao N - Gestao de funcionarios
 
-## Estado (2026-12-21 20:45 WAT)
+## Estado (2026-12-21 21:45 WAT)
 - Fase 1 INTEGRADA na main: PR #27, merge commit 31df550 (cabeca da branch 93e4617). Checks verdes nesse commit: qualidade, verificar, sql, e2e, Vercel Preview Comments.
 - Migracoes 1000 a 1003 aplicadas em producao (1000: 20261220195212; 1001: 20261221103323; 1002: 20261221110439; 1003: 20261221122152).
 - Dono reporta (2026-12-21): testes feitos na main e ecra Equipa e contactos confirmado. Nao ficaram registados item a item os restantes testes manuais (modais, toasts, libertar email). Capturas 390/1440 nao registadas.
@@ -22,7 +22,7 @@
 - j) Ao bloquear, o email da conta e libertado (passa a bloqueado-<id>@bloqueado.invalid) para poder ser usado por outro funcionario. Suspender nao liberta. Se o bloqueio falhar, o email original e restaurado. O Dono nao pode ser bloqueado.
 
 ## Migracoes
-- 1000_equipa_acesso: tabelas funcionarios e funcionarios_salario, RLS (so SELECT para authenticated), triggers de protecao (funcionarios e membros nao se apagam, um so Dono, papel do Dono fixo, desligado nao volta, trigger em membros cria o funcionario), e_membro e papel_na_loja respeitam o estado, funcoes registar_funcionario, editar_funcionario, alterar_estado_funcionario (3 argumentos).
+- 1000_equipa_acesso: tabelas funcionarios e funcionarios_salario, RLS (so SELECT para authenticated), triggers de protecao (funcionarios e membros nao se apagam, um so Dono, papel do Dono fixo, desligado nao volta, trigger em membros cria o funcionario), e_membro e papel_na_loja respeitam o estado, funcoes registar_funcionario, editar_funcionario, alterar_estado_funcionario (3 argumentos) e concluir_troca_palavra_passe.
 - 1001_salario_periodo: periodo, periodo_usado e dias_semana em funcionarios_salario; definir_salario; revoga execute das funcoes de trigger a authenticated.
 - 1002_motivo_bloqueio: estado_motivo, estado_alterado_em, estado_alterado_por; alterar_estado_funcionario com motivo (4 argumentos; a de 3 deixa de ser executavel); dados_acesso_bloqueado. O passo que limpa banned_until so corre se a coluna existir (a base dos testes nao a tem).
 - 1003_equipa_contactos: funcao equipa_contactos(p_loja), SECURITY DEFINER, so devolve dados a membros ativos da loja, so funcionarios ativos.
@@ -30,9 +30,9 @@
 ## Aviso: 1000_equipa_acesso.sql esta reconstruido
 O ficheiro supabase/migrations/1000_equipa_acesso.sql NAO e o original (nunca tinha sido commitado). Foi reconstruido em 2026-12-21 a partir do esquema real da producao e das migracoes 1001 e 1002, so para a base de testes do CI conseguir correr as migracoes. Nao ha efeito em producao.
 Limites conhecidos da reconstrucao:
-- A funcao concluir_troca_palavra_passe, citada na versao original, NAO esta no ficheiro (a consulta ao esquema nao a apanhou). Existe em producao. Uma base criada so a partir do repositorio ficara sem ela.
-- Ordem exata das instrucoes e permissoes de execucao de cada funcao inferidas, nao copiadas.
-- supabase/tests/1000_equipa_acesso.test.sql (T1 a T10) continua por commitar.
+- A funcao concluir_troca_palavra_passe foi acrescentada depois (commit 7050d53), com a definicao copiada da producao por pg_get_functiondef. O revoke de public e anon nao vem da producao: la so se leu o acesso atual (postgres, authenticated, service_role).
+- Ordem exata das instrucoes e permissoes de execucao das restantes funcoes inferidas, nao copiadas.
+- supabase/tests/1000_equipa_acesso.test.sql (T1 a T10) nao existe no repositorio e o conteudo original nao esta disponivel; continua por commitar.
 
 ## Correcoes feitas para os checks passarem
 - 1002: passo banned_until condicionado a existir a coluna.
@@ -46,7 +46,7 @@ Limites conhecidos da reconstrucao:
 - /trocar-palavra-passe (obrigatoria no primeiro acesso) e /acesso-suspenso.
 
 ## Pendentes
-1. Commitar supabase/tests/1000_equipa_acesso.test.sql (T1 a T10) e confirmar que concluir_troca_palavra_passe esta num ficheiro de migracao.
+1. Escrever e commitar supabase/tests/1000_equipa_acesso.test.sql (T1 a T10), no estilo dos testes 0700 e 0800.
 2. Os funcionarios bloqueados antes da alteracao j) continuam com o email preso; libertar a mao se for preciso.
 3. Toast: existe tambem components/ui/toast.tsx na main (design). Unificar com aviso-topo.tsx e alargar a outros ecras.
 4. Capturas 390 e 1440 e registo dos testes manuais por item.
