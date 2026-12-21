@@ -10,7 +10,7 @@ type Pendente = "suspenso" | "desligado";
 
 const CFG: Record<Alvo, { titulo: string; texto: string; confirmar: string; tom: TomModal; aviso: string }> = {
   suspenso: { titulo: "Suspender funcionário?", texto: "O funcionário fica sem acesso até o reativares.", confirmar: "Suspender", tom: "suspenso", aviso: "Funcionário suspenso" },
-  desligado: { titulo: "Bloquear funcionário?", texto: "O bloqueio é definitivo. O funcionário não volta a trabalhar no sistema.", confirmar: "Bloquear", tom: "bloqueado", aviso: "Funcionário bloqueado" },
+  desligado: { titulo: "Bloquear funcionário?", texto: "O bloqueio é definitivo. O funcionário não volta a trabalhar no sistema e o email dele fica livre para outro funcionário.", confirmar: "Bloquear", tom: "bloqueado", aviso: "Funcionário bloqueado" },
   ativo: { titulo: "Reativar funcionário?", texto: "O funcionário volta a ter acesso ao sistema.", confirmar: "Reativar", tom: "neutro", aviso: "Funcionário reativado" },
 };
 
