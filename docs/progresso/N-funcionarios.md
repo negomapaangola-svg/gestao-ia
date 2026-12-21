@@ -1,9 +1,11 @@
 # Sessão N — Gestão de funcionários
 
-## Estado (2026-12-21, 22:26 WAT)
+## Estado (2026-12-21, 23:02 WAT)
 - Fase 1 integrada na `main` pelo PR #27 (`31df550`, branch `93e4617`). O Dono confirmou os testes na `main` e o ecrã Equipa e contactos. Não há registo individual dos testes manuais de modais, toasts ou reutilização do email, nem capturas a 390 e 1440 px.
 - PR #29 integrado na `main` às 22:18 WAT, no commit `10a5d0d`. Antes do merge, os cinco checks do commit `2fa6ce0` passaram: `qualidade`, `verificar`, `sql`, `e2e` e `Vercel Preview Comments`. O `e2e` terminou às 22:07:36 WAT.
-- O PR #29 integrou a documentação, a definição de `concluir_troca_palavra_passe` na migração reconstruída e os dois ficheiros de testes SQL. Não foi reaplicada nenhuma migração em produção. O deploy de produção da Vercel ainda não foi verificado.
+- O PR #29 integrou a documentação, a definição de `concluir_troca_palavra_passe` na migração reconstruída e os dois ficheiros de testes SQL. Não foi reaplicada nenhuma migração em produção.
+- PR #30 (documentação) integrado na `main` no commit `742516c`, com os cinco checks verdes.
+- Deploy de produção da Vercel verificado em 21/12 às 22:54 WAT: `dpl_HLnXcyWS1rYTXHPE8pKKzxtFPrPi`, estado READY, target production, commit `10a5d0d` (merge do PR #29).
 
 ## Decisões do Dono
 - 20/12: entrada por email; salários em Despesas e Lucro na Fase 4, sujeitos à aprovação da alteração ao contrato e às funções de relatórios e dashboard; turnos e tolerância configuráveis em Definições na Fase 3; paleta do contrato; migrações diretamente em produção mediante aprovação. `papel_na_loja` e `e_membro` foram redefinidas sem alterar as assinaturas para a suspensão ter efeito imediato.
@@ -21,13 +23,12 @@
 ## Testes SQL integrados
 - `supabase/tests/1000_equipa_acesso.test.sql` (`300459c`): regressão reescrita, não é o ensaio original. T1–T10 cobrem perfis, salários, isolamento entre lojas, registo, proteção contra remoção, suspensão, reativação e regras do Dono. T11 verifica que `concluir_troca_palavra_passe` só limpa a marca de quem chama. Os erros esperados verificam os códigos `42501`, `22023` e `23514`.
 - `supabase/tests/1003_equipa_contactos.test.sql` (`2fa6ce0`): inclui casos para `equipa_contactos` e `dados_acesso_bloqueado`, com visibilidade dos contactos ativos, isolamento entre lojas e acesso ao próprio estado de bloqueio ou suspensão. Usa dados de teste numa transação com `ROLLBACK`, tal como o teste `1000`.
-- O check `sql` passou no commit `2fa6ce0`. A execução individual do ficheiro `1003` não foi confirmada nos logs do job. A auditoria da Fase 2 não está coberta.
+- O check `sql` passou no commit `2fa6ce0`. Em 21/12, às 22:59 WAT, o Dono confirmou que o teste `1003` passou, verde e sem erros, no job `sql`. A confirmação é do Dono; o log não foi lido diretamente. A auditoria da Fase 2 não está coberta.
 
 ## Pendentes
 1. Verificar se há funcionários bloqueados antes da correção com o email ainda preso. Só libertar manualmente se for necessário reutilizar o email.
 2. Unificar `components/ui/toast.tsx` e `components/ui/aviso-topo.tsx` e avaliar a extensão a outros ecrãs.
 3. Registar os testes manuais por item e as capturas a 390 e 1440 px.
-4. Verificar o deploy de produção da Vercel.
-5. Rever os avisos de segurança e desempenho do Supabase.
-6. Preparar backup; não existia no último registo e o risco foi aceite pelo Dono.
-7. Fase 2: histórico de auditoria com registos que só podem ser acrescentados. Fase 3: turnos configuráveis. Fase 4: salários em Despesas e Lucro.
+4. Rever os avisos de segurança e desempenho do Supabase.
+5. Preparar backup; não existia no último registo e o risco foi aceite pelo Dono.
+6. Fase 2: histórico de auditoria com registos que só podem ser acrescentados. Fase 3: turnos configuráveis. Fase 4: salários em Despesas e Lucro.
