@@ -1,18 +1,73 @@
 export type Papel = "dono" | "caixa" | "armazem";
 
-export type Modulo = { href: string; titulo: string; icone: "inicio" | "vendas" | "mercadorias" | "clientes" | "caixa" | "mais"; papeis: Papel[] };
+export type IconeNav = "inicio" | "vendas" | "mercadorias" | "alertas" | "mais" | "caixa" | "relatorios" | "clientes" | "funcionarios" | "definicoes" | "perfil";
 
-export const MODULOS: Modulo[] = [
-  { href: "/", titulo: "Início", icone: "inicio", papeis: ["dono", "caixa", "armazem"] },
-  { href: "/vendas", titulo: "Vendas", icone: "vendas", papeis: ["dono", "caixa"] },
-  { href: "/mercadorias", titulo: "Mercadorias", icone: "mercadorias", papeis: ["dono", "armazem"] },
-  { href: "/clientes", titulo: "Clientes", icone: "clientes", papeis: ["dono", "caixa"] },
-  { href: "/caixa", titulo: "Caixa", icone: "caixa", papeis: ["dono", "caixa"] },
-  { href: "/definicoes", titulo: "Mais", icone: "mais", papeis: ["dono", "caixa", "armazem"] },
-];
+export type ItemNav = { href: string; titulo: string; icone: IconeNav };
+export type GrupoMais = { titulo: string; itens: ItemNav[] };
+export type Navegacao = { barra: ItemNav[]; mais: GrupoMais[]; canto: ItemNav | null; entrada: string };
 
-export function modulosDoPapel(papel: Papel): Modulo[] {
-  return MODULOS.filter((m) => m.papeis.includes(papel));
+// Fonte unica das rotas por papel. O menu e os guardas das paginas usam esta tabela.
+export const PAPEIS_ROTA = {
+  "/": ["dono", "caixa", "armazem"],
+  "/mais": ["dono", "caixa", "armazem"],
+  "/vendas": ["dono", "caixa"],
+  "/mercadorias": ["dono", "armazem"],
+  "/alertas": ["armazem"],
+  "/caixa": ["dono", "caixa"],
+  "/clientes": ["dono", "caixa"],
+  "/relatorios": ["dono"],
+  "/definicoes": ["dono"],
+  "/definicoes/utilizadores": ["dono"],
+} as const satisfies Record<string, readonly Papel[]>;
+
+// "O meu perfil" ainda nao existe em producao: o icone fica escondido ate existir (dependencia registada em docs/progresso/P-menu-por-papel.md).
+export const PERFIL_DISPONIVEL = false;
+
+const INICIO: ItemNav = { href: "/", titulo: "Início", icone: "inicio" };
+const VENDAS: ItemNav = { href: "/vendas", titulo: "Vendas", icone: "vendas" };
+const MERCADORIAS: ItemNav = { href: "/mercadorias", titulo: "Mercadorias", icone: "mercadorias" };
+const ALERTAS: ItemNav = { href: "/alertas", titulo: "Alertas", icone: "alertas" };
+const MAIS: ItemNav = { href: "/mais", titulo: "Mais", icone: "mais" };
+const CAIXA: ItemNav = { href: "/caixa", titulo: "Caixa", icone: "caixa" };
+const RELATORIOS: ItemNav = { href: "/relatorios", titulo: "Relatórios", icone: "relatorios" };
+const CLIENTES: ItemNav = { href: "/clientes", titulo: "Clientes", icone: "clientes" };
+const FUNCIONARIOS: ItemNav = { href: "/definicoes/utilizadores", titulo: "Funcionários", icone: "funcionarios" };
+const DEFINICOES: ItemNav = { href: "/definicoes", titulo: "Definições", icone: "definicoes" };
+const PERFIL: ItemNav = { href: "/perfil", titulo: "O meu perfil", icone: "perfil" };
+
+export function navegacaoDoPapel(papel: Papel): Navegacao {
+  if (papel === "dono") {
+    return {
+      barra: [INICIO, VENDAS, MERCADORIAS, MAIS],
+      mais: [
+        { titulo: "Operação", itens: [CAIXA, RELATORIOS] },
+        { titulo: "Pessoas", itens: [CLIENTES, FUNCIONARIOS] },
+      ],
+      canto: DEFINICOES,
+      entrada: "/",
+    };
+  }
+  if (papel === "caixa") {
+    return {
+      barra: [INICIO, VENDAS, MAIS],
+      mais: [
+        { titulo: "Operação", itens: [CAIXA] },
+        { titulo: "Pessoas", itens: [CLIENTES] },
+      ],
+      canto: PERFIL_DISPONIVEL ? PERFIL : null,
+      entrada: "/",
+    };
+  }
+  return {
+    barra: [MERCADORIAS, ALERTAS, MAIS],
+    mais: [],
+    canto: PERFIL_DISPONIVEL ? PERFIL : null,
+    entrada: "/mercadorias",
+  };
+}
+
+export function todosOsItens(nav: Navegacao): ItemNav[] {
+  return [...nav.barra, ...nav.mais.flatMap((g) => g.itens), ...(nav.canto ? [nav.canto] : [])];
 }
 
 export const VE_LUCRO: Papel[] = ["dono"];
