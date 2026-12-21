@@ -99,13 +99,38 @@ export async function alterarEstadoFuncionario(id: string, _prev: Estado, fd: Fo
   if (!ESTADOS.includes(estado)) return { erro: "Estado inválido." };
   if (estado !== "ativo" && (motivo.length < 3 || motivo.length > 500)) return { erro: "Escreve o motivo (entre 3 e 500 letras)." };
   const supabase = await createClient();
+
+  let restaurar: (() => Promise<void>) | null = null;
+  if (estado === "desligado") {
+    const { data: alvo } = await supabase.from("funcionarios").select("user_id, papel").eq("id", id).eq("loja_id", ctx.lojaId).maybeSingle();
+    const linha = alvo as { user_id: string | null; papel: string } | null;
+    if (!linha) return { erro: "Funcionário não encontrado." };
+    if (linha.papel === "dono") return { erro: "O Dono não pode ser bloqueado." };
+    const userId = linha.user_id;
+    if (userId) {
+      const admin = createAdminClient();
+      const { data: atual } = await admin.auth.admin.getUserById(userId);
+      const antigo = atual?.user?.email ?? null;
+      const { error: erroEmail } = await admin.auth.admin.updateUserById(userId, { email: `bloqueado-${id}@bloqueado.invalid`, email_confirm: true });
+      if (erroEmail) return { erro: "Não foi possível libertar o email. Tenta outra vez." };
+      if (antigo) {
+        restaurar = async () => {
+          await admin.auth.admin.updateUserById(userId, { email: antigo, email_confirm: true });
+        };
+      }
+    }
+  }
+
   const { error } = await chamarRpc(supabase, "alterar_estado_funcionario", {
     p_loja: ctx.lojaId,
     p_id: id,
     p_estado: estado,
     p_motivo: estado === "ativo" ? null : motivo,
   });
-  if (error) return { erro: "Não foi possível alterar o estado." };
+  if (error) {
+    if (restaurar) await restaurar();
+    return { erro: "Não foi possível alterar o estado." };
+  }
   revalidatePath("/definicoes/utilizadores");
   revalidatePath(`/definicoes/utilizadores/${id}`);
   return { ok: true };
