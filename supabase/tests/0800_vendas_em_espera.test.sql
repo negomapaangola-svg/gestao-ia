@@ -11,9 +11,7 @@ declare
 begin
   insert into auth.users (id, email) values (u1, u1||'@teste.local'), (u2, u2||'@teste.local'), (u3, u3||'@teste.local');
   insert into public.lojas (id, nome, dono_id) values (l1, 'Teste H1', u1), (l2, 'Teste H2', u3);
-  insert into public.membros (loja_id, user_id, papel) values (l1, u1, 'dono') on conflict do nothing;
   insert into public.membros (loja_id, user_id, papel) values (l1, u2, 'caixa') on conflict do nothing;
-  insert into public.membros (loja_id, user_id, papel) values (l2, u3, 'dono') on conflict do nothing;
   select id into a1 from public.armazens where loja_id = l1 order by nome limit 1;
   insert into public.produtos (id, loja_id, nome, unidade, preco_custo, preco_venda, ativo) values (p1, l1, 'Produto H', 'pcs', 50, 100, true);
   insert into public.stock_armazem (produto_id, armazem_id, loja_id, quantidade) values (p1, a1, l1, 10);

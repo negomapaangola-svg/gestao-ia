@@ -37,8 +37,26 @@ export async function exigirContexto(papeis?: Papel[]): Promise<Contexto> {
     const {
       data: { user },
     } = await supabase.auth.getUser();
+    if (user) {
+      const { data: inativo } = await supabase
+        .from("funcionarios")
+        .select("estado")
+        .eq("user_id", user.id)
+        .neq("estado", "ativo")
+        .limit(1)
+        .maybeSingle();
+      if (inativo) redirect("/acesso-suspenso");
+    }
     redirect(user ? "/loja/nova" : "/login");
   }
+  const supabase = await createClient();
+  const { data: troca } = await supabase
+    .from("funcionarios")
+    .select("trocar_palavra_passe")
+    .eq("user_id", ctx.userId)
+    .eq("loja_id", ctx.lojaId)
+    .maybeSingle();
+  if ((troca as { trocar_palavra_passe?: boolean } | null)?.trocar_palavra_passe) redirect("/trocar-palavra-passe");
   if (papeis && !papeis.includes(ctx.papel)) redirect("/");
   return ctx;
 }

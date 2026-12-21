@@ -1,0 +1,3 @@
+create function public.equipa_contactos(p_loja uuid) returns table (id uuid, nome text, telefone text, email text, papel text, funcao text, turno text) language sql stable security definer set search_path = '' as $$ select f.id, f.nome, f.telefone, u.email::text, f.papel, f.funcao, f.turno from public.funcionarios f left join auth.users u on u.id = f.user_id where f.loja_id = p_loja and f.estado = 'ativo' and public.papel_na_loja(p_loja) is not null order by (f.papel = 'dono') desc, f.nome; $$;
+revoke all on function public.equipa_contactos(uuid) from public, anon;
+grant execute on function public.equipa_contactos(uuid) to authenticated;
