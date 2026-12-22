@@ -10,9 +10,15 @@ import { cn } from "@/lib/utils";
 import { diasParaValidade, formatarQuantidade } from "./util";
 import type { Armazem, Produto } from "./tipos";
 
-type Props = { produtos: Produto[]; armazens: Armazem[]; podeEntrada: boolean };
+type Props = {
+  produtos: Produto[];
+  armazens: Armazem[];
+  podeEntrada: boolean;
+  erroLista?: boolean;
+  erroArmazens?: boolean;
+};
 
-export function ListaMercadorias({ produtos, armazens, podeEntrada }: Props) {
+export function ListaMercadorias({ produtos, armazens, podeEntrada, erroLista = false, erroArmazens = false }: Props) {
   const router = useRouter();
   const [busca, setBusca] = useState("");
   const [armazemId, setArmazemId] = useState<string | null>(null);
@@ -27,6 +33,27 @@ export function ListaMercadorias({ produtos, armazens, podeEntrada }: Props) {
       });
   }, [produtos, busca, armazemId]);
 
+  const botaoEntrada = podeEntrada ? (
+    <Button fixo onClick={() => router.push("/mercadorias/entrada")}>
+      <Plus className="h-5 w-5" aria-hidden />
+      Entrada
+    </Button>
+  ) : null;
+
+  if (erroLista) {
+    return (
+      <section className="flex flex-col gap-4">
+        <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-vermelho p-4 text-carvao">
+          <p className="text-sm">Não foi possível consultar as mercadorias.</p>
+          <Button variante="secundario" type="button" onClick={() => router.refresh()}>
+            Tentar novamente
+          </Button>
+        </div>
+        {botaoEntrada}
+      </section>
+    );
+  }
+
   return (
     <section className="flex flex-col gap-4">
       <div className="relative">
@@ -40,22 +67,31 @@ export function ListaMercadorias({ produtos, armazens, podeEntrada }: Props) {
         />
       </div>
 
-      <div className="flex gap-2" role="group" aria-label="Armazém">
-        {[{ id: null as string | null, nome: "Todos" }, ...armazens].map((a) => (
-          <button
-            key={a.id ?? "todos"}
-            type="button"
-            aria-pressed={armazemId === a.id}
-            onClick={() => setArmazemId(a.id)}
-            className={cn(
-              "h-10 rounded-full border border-cinza px-4 text-sm text-carvao",
-              armazemId === a.id && "bg-cinza font-semibold",
-            )}
-          >
-            {a.nome}
-          </button>
-        ))}
-      </div>
+      {erroArmazens ? (
+        <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-vermelho p-4 text-carvao">
+          <p className="text-sm">Não foi possível consultar os armazéns.</p>
+          <Button variante="secundario" type="button" onClick={() => router.refresh()}>
+            Tentar novamente
+          </Button>
+        </div>
+      ) : (
+        <div className="flex gap-2" role="group" aria-label="Armazém">
+          {[{ id: null as string | null, nome: "Todos" }, ...armazens].map((a) => (
+            <button
+              key={a.id ?? "todos"}
+              type="button"
+              aria-pressed={armazemId === a.id}
+              onClick={() => setArmazemId(a.id)}
+              className={cn(
+                "h-10 rounded-full border border-cinza px-4 text-sm text-carvao",
+                armazemId === a.id && "bg-cinza font-semibold",
+              )}
+            >
+              {a.nome}
+            </button>
+          ))}
+        </div>
+      )}
 
       {linhas.length === 0 ? (
         <EmptyState icon="mercadorias" title="Sem mercadoria" text="Nada para mostrar neste armazém ou pesquisa." />
@@ -85,12 +121,7 @@ export function ListaMercadorias({ produtos, armazens, podeEntrada }: Props) {
         </ul>
       )}
 
-      {podeEntrada ? (
-        <Button fixo onClick={() => router.push("/mercadorias/entrada")}>
-          <Plus className="h-5 w-5" aria-hidden />
-          Entrada
-        </Button>
-      ) : null}
+      {botaoEntrada}
     </section>
   );
 }

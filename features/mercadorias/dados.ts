@@ -15,9 +15,9 @@ type Linha = {
 export async function listarMercadorias(
   lojaId: string,
   papel: Papel,
-): Promise<{ produtos: Produto[]; armazens: Armazem[] }> {
+): Promise<{ produtos: Produto[]; armazens: Armazem[]; erroLista: boolean; erroArmazens: boolean }> {
   const supabase = await createClient();
-  const { data: arm } = await supabase.from("armazens").select("id, nome").eq("loja_id", lojaId);
+  const { data: arm, error: erroArm } = await supabase.from("armazens").select("id, nome").eq("loja_id", lojaId);
 
   // O Caixa le a vista sem custo; Dono e Armazem leem pela funcao que valida o papel.
   const resposta =
@@ -50,5 +50,5 @@ export async function listarMercadorias(
     a.nome === "Loja" ? -1 : b.nome === "Loja" ? 1 : a.nome.localeCompare(b.nome),
   );
   const produtos = [...mapa.values()].sort((a, b) => a.nome.localeCompare(b.nome));
-  return { produtos, armazens };
+  return { produtos, armazens, erroLista: !!resposta.error, erroArmazens: !!erroArm };
 }

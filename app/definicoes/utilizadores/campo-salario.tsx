@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { lerCentimos } from "@/lib/valores";
 
 export type Periodo = "diario" | "semanal" | "mensal";
 
@@ -21,21 +22,39 @@ export function calcularPeriodos(valor: number, periodo: Periodo, dias: number):
 export type SalarioInicial = { valor: string; periodo: Periodo; usado: Periodo; dias: number };
 
 export function CampoSalario({ inicial }: { inicial?: SalarioInicial }) {
-  const [valor, setValor] = useState(inicial?.valor ?? "");
+  // O valor guardado vem com ponto decimal; no campo mostra-se com virgula, como se escreve.
+  const [valor, setValor] = useState(inicial?.valor.replace(".", ",") ?? "");
   const [periodo, setPeriodo] = useState<Periodo>(inicial?.periodo ?? "mensal");
   const [usado, setUsado] = useState<Periodo>(inicial?.usado ?? inicial?.periodo ?? "mensal");
   const [tocou, setTocou] = useState(Boolean(inicial));
   const [dias, setDias] = useState(inicial?.dias ?? 5);
-  const numero = Number(valor.replace(",", "."));
-  const valido = valor.trim() !== "" && Number.isFinite(numero) && numero >= 0;
-  const calculado = valido ? calcularPeriodos(numero, periodo, dias) : null;
+  const leitura = valor.trim() === "" ? null : lerCentimos(valor);
+  const numero = leitura && leitura.ok ? leitura.valor / 100 : null;
+  const erroValor = leitura && !leitura.ok ? leitura.erro : null;
+  const calculado = numero !== null ? calcularPeriodos(numero, periodo, dias) : null;
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <label htmlFor="salario" className="text-sm">
           Salário base (Kz)
         </label>
-        <input id="salario" name="salario" type="number" inputMode="decimal" min={0} step="0.01" value={valor} onChange={(e) => setValor(e.target.value)} className={CAMPO} />
+        <input
+          id="salario"
+          name="salario"
+          type="text"
+          inputMode="decimal"
+          autoComplete="off"
+          value={valor}
+          onChange={(e) => setValor(e.target.value)}
+          aria-invalid={erroValor !== null}
+          aria-describedby={erroValor !== null ? "salario-erro" : undefined}
+          className={CAMPO}
+        />
+        {erroValor !== null ? (
+          <p id="salario-erro" role="alert" className="text-sm text-vermelho">
+            {erroValor}
+          </p>
+        ) : null}
       </div>
       <div className="flex flex-col gap-1">
         <label htmlFor="periodo" className="text-sm">
