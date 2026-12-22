@@ -1,7 +1,7 @@
 # Sessao O - Login seguro e recuperacao de senha
 
-## Estado (2026-12-22, 00:05 WAT)
-Fase 1 (base de acesso, sem email) pronta para aprovacao de merge. PR #33 (rascunho), branch feat/o-fase1-acesso, ultimo commit a002b5f.
+## Estado (2026-12-22, 17:12 WAT)
+Fase 1 integrada (PR #33 e PR #36). Fase 2 de seguranca em curso: migracao 1100 aplicada em producao e integrada na main pelo PR #42. Revisao das funcoes SECURITY DEFINER ainda por concluir.
 
 ## Decisoes do Dono
 - Entrada so com email e senha. Servicos gratuitos: Supabase Auth, GitHub Actions, Vercel.
@@ -16,11 +16,31 @@ Fase 1 (base de acesso, sem email) pronta para aprovacao de merge. PR #33 (rascu
 - scripts/verificar-seguranca.mjs: falha se Next < 15.2.3 ou se houver NEXT_PUBLIC_ com nome de segredo. Passo novo em qualidade.yml.
 - Painel do Supabase (feito pelo Dono): minimo de senha 12 e lista de redirecionamentos so com producao e previews.
 
-## Evidencias das tres camadas (commit a002b5f)
+## Evidencias das tres camadas (Fase 1, commit a002b5f)
 - GitHub: qualidade, verificar, sql, e2e e Vercel Preview Comments com sucesso. e2e concluido a 2026-12-21 22:47 UTC.
 - Vercel: deployment dpl_Agsv2N7doKKLiN1ni1LCGhsauAjf READY (preview da branch).
 - Supabase: Fase sem migracao; 25 migracoes registadas, ultima 1003_equipa_contactos. Avisos de seguranca de 21/12: protecao contra senhas comprometidas desligada (so plano Pro, risco aceite) e 42 funcoes SECURITY DEFINER executaveis por authenticated (a rever na Fase 2).
 - Testes manuais no preview: o Dono confirmou que as configuracoes do painel e o fluxo funcionaram. Capturas a 390 e 1440 px: nao feitas (sem computador).
+
+## Fase 2 - Migracao 1100_troca_palavra_passe_segura (2026-12-22)
+Problema: concluir_troca_palavra_passe() limpava a marca trocar_palavra_passe sem prova de que a senha tinha mudado.
+
+Correccao:
+- Tabela privada public.funcionarios_senha_provisoria(user_id, hash, criado_em), RLS activo, sem acesso para anon e authenticated.
+- registar_funcionario guarda o hash da senha provisoria quando o funcionario tem acesso.
+- concluir_troca_palavra_passe() recusa (22023) se nao houver hash guardado ou se o hash actual for igual ao guardado; so limpa a marca de quem chama e apaga o hash quando a senha mudou.
+- Teste T11 de supabase/tests/1000_equipa_acesso.test.sql reescrito: o teste antigo esperava que a marca saisse sem mudar a senha.
+- Ressalva: se encrypted_password actual fosse nulo e existisse hash guardado, a funcao deixaria passar. Nao ocorre em contas normais.
+
+Evidencias:
+- GitHub: PR #42, commits bdffe06, 40b7905, 4f9a156 e 6427558; cinco checks verdes no ultimo (sql, e2e, qualidade, verificar, Vercel Preview Comments). Merge em squash na main, commit 25a0e93.
+- Supabase: migracao aplicada em producao a 2026-12-22 (projecto Gestao IA), com aprovacao explicita do Dono. Verificacao: RLS activo; authenticated e anon sem leitura da tabela; anon sem execute da funcao; 0 funcionarios com marca activa e 0 hashes no momento da migracao.
+- Teste em producao dentro de transaccao anulada: senha por mudar recusada (22023); tabela negada a authenticated (42501); marca mantida; marca limpa depois de mudar a senha; hash apagado. Depois do teste: 0 utilizadores @teste.local, 0 lojas de teste, 0 hashes.
+- Vercel: sem alteracao de interface nesta migracao.
+
+## Revisao SECURITY DEFINER (por concluir)
+- Inventario de 22/12: 57 funcoes SECURITY DEFINER em public, 43 executaveis por authenticated, nenhuma por anon. O inventario de 21/12 indicava 42; diferenca por explicar.
+- registar_entrada_stock nao valida quantidade no corpo, mas entradas_stock tem CHECK (quantidade > 0), custo >= 0 e preco_venda >= 0; sem correccao SQL necessaria.
 
 ## Pendente para as fases seguintes
 - Feedback de forca da senha na hora nos formularios.
