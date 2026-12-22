@@ -1,8 +1,9 @@
 # Sessão N — Gestão de funcionários
 
-## Estado (2026-12-22, 14:20 WAT)
-- Fase 2 (histórico de auditoria) no PR #32, branch `feat/n-funcionarios-fase2`, ainda em rascunho e sem merge. Commits: `17887ca` (migração `1004` e teste SQL), `709a860` (assert do teste corrigido de 4 para 5), `2307673` (histórico na ficha), `f2be071` (histórico em ecrã próprio com ícone de relógio na ficha) e `912a29d` (documentação).
-- Os quatro checks do commit `f2be071` passaram: `sql`, `qualidade`, `verificar` e `e2e` (o `e2e` terminou às 00:08 WAT de 22/12). O check do Vercel não correu por webhook: a Vercel recusou o deploy automático por limite diário do plano gratuito (402). Preview criado à mão em 22/12 às 10:08 WAT: `dpl_4t5MoiFERuQuM43hmnfoLoMr1U4i`, estado READY, commit `f2be071`, com o alias da branch atribuído.
+## Estado (2026-12-22, 14:40 WAT)
+- Fase 2 (histórico de auditoria) integrada na `main` pelo PR #32, com merge normal às 14:33 WAT de 22/12, no commit `34d2d3f` (HEAD do PR: `fc04f38`). O Dono aprovou o merge. Não foi aplicada nenhuma migração com o merge. O deploy de produção deste merge ainda não foi verificado.
+- Commits da fase: `17887ca` (migração `1004` e teste SQL), `709a860` (assert do teste corrigido de 4 para 5), `2307673` (histórico na ficha), `f2be071` (histórico em ecrã próprio com ícone de relógio na ficha), `912a29d` e `fc04f38` (documentação).
+- Os cinco checks do commit `fc04f38` passaram antes do merge: `qualidade`, `sql`, `verificar`, `e2e` (terminou às 14:20 WAT) e `Vercel Preview Comments`. Antes, os quatro checks do commit `f2be071` tinham passado e o check do Vercel não correu por webhook: a Vercel recusou o deploy automático por limite diário do plano gratuito (402). Preview criado à mão em 22/12 às 10:08 WAT: `dpl_4t5MoiFERuQuM43hmnfoLoMr1U4i`, estado READY, commit `f2be071`.
 - Migração `1004_equipa_auditoria` aplicada em produção em 21/12, depois de aprovação do Dono. Verificado na base: migração registada, tabela `funcionarios_auditoria` com RLS ativa e função `historico_funcionario` criada. A tabela tinha 0 linhas nesse momento.
 - Verificação posterior em produção: 1 evento, uma alteração salarial de Domingos Mabondo, às 23:53 WAT de 21/12, com autor identificado. Resultado de um teste manual; como a auditoria só se acrescenta, a linha não pode ser apagada.
 - Em 22/12 o Dono encontrou o ícone de relógio no preview e confirmou. O Dono executou ainda os testes manuais do plano (eventos de edição, salário, estado com motivo e papel; histórico vazio e «Ver mais»; permissões de Caixa e Armazém; isolamento entre lojas) e confirmou que passaram. A confirmação é do Dono; não há registo individual por item. Não há capturas a 390 e 1440 px.
@@ -32,12 +33,13 @@
 - `supabase/tests/1000_equipa_acesso.test.sql` (`300459c`): regressão reescrita, não é o ensaio original. T1–T10 cobrem perfis, salários, isolamento entre lojas, registo, proteção contra remoção, suspensão, reativação e regras do Dono. T11 verifica que `concluir_troca_palavra_passe` só limpa a marca de quem chama. Os erros esperados verificam os códigos `42501`, `22023` e `23514`.
 - `supabase/tests/1003_equipa_contactos.test.sql` (`2fa6ce0`): inclui casos para `equipa_contactos` e `dados_acesso_bloqueado`, com visibilidade dos contactos ativos, isolamento entre lojas e acesso ao próprio estado de bloqueio ou suspensão. Usa dados de teste numa transação com `ROLLBACK`, tal como o teste `1000`.
 - O check `sql` passou no commit `2fa6ce0`. Em 21/12, às 22:59 WAT, o Dono confirmou que o teste `1003` passou, verde e sem erros, no job `sql`. A confirmação é do Dono; o log não foi lido diretamente.
-- `supabase/tests/1004_equipa_auditoria.test.sql` (`17887ca`, corrigido em `709a860`): cobre os eventos, o autor, o limite, o isolamento entre lojas e a imutabilidade. O check `sql` passou nos commits `709a860` e `f2be071`.
+- `supabase/tests/1004_equipa_auditoria.test.sql` (`17887ca`, corrigido em `709a860`): cobre os eventos, o autor, o limite, o isolamento entre lojas e a imutabilidade. O check `sql` passou nos commits `709a860`, `f2be071` e `fc04f38`.
 
 ## Pendentes
-1. Verificar se há funcionários bloqueados antes da correção com o email ainda preso. Só libertar manualmente se for necessário reutilizar o email.
-2. Unificar `components/ui/toast.tsx` e `components/ui/aviso-topo.tsx` e avaliar a extensão a outros ecrãs.
-3. Registar as capturas a 390 e 1440 px, da Fase 1 e do histórico da Fase 2, e os testes manuais da Fase 1 por item.
-4. Rever os avisos de segurança e desempenho do Supabase.
-5. Preparar backup; não existia no último registo e o risco foi aceite pelo Dono.
-6. Fase 2: retirar o PR #32 de rascunho e obter a aprovação do Dono para o merge. Limitações conhecidas: só o salário base é auditado (alterar apenas o período não gera evento) e a migração `1001` ainda não foi revista para decidir se o período também deve ser auditado. Fase 3: turnos configuráveis. Fase 4: salários em Despesas e Lucro.
+1. Verificar o deploy de produção do merge `34d2d3f` na Vercel.
+2. Verificar se há funcionários bloqueados antes da correção com o email ainda preso. Só libertar manualmente se for necessário reutilizar o email.
+3. Unificar `components/ui/toast.tsx` e `components/ui/aviso-topo.tsx` e avaliar a extensão a outros ecrãs.
+4. Registar as capturas a 390 e 1440 px, da Fase 1 e do histórico da Fase 2, e os testes manuais da Fase 1 por item.
+5. Rever os avisos de segurança e desempenho do Supabase.
+6. Preparar backup; não existia no último registo e o risco foi aceite pelo Dono.
+7. Limitações conhecidas da Fase 2: só o salário base é auditado (alterar apenas o período não gera evento) e a migração `1001` ainda não foi revista para decidir se o período também deve ser auditado. Fase 3: turnos configuráveis. Fase 4: salários em Despesas e Lucro.
