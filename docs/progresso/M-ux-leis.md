@@ -9,6 +9,7 @@ Base de partida: `main` em `afc423f37fc7f60d555162e9c455e04973304454`.
 | Limiar de Doherty | Integrada (squash `9632f65`) | #18 | `feat/m-lei-doherty` |
 | Dados indisponíveis (auditoria, Fase 1) | Integrada (squash `601a3a8`) | #21 | `feat/m-dados-indisponiveis` |
 | Testes e2e alinhados com a Sessão K | Integrada (squash `9c80cef`) | #23 | `fix/m-e2e-sessao-k` |
+| Módulo partilhado de leitura de valores (Fase 1, decisão 1A) | Integrada (squash `60ab858`) | #39 | `feat/m-valores-modulo` |
 
 ## Limiar de Doherty
 
@@ -74,6 +75,26 @@ Base de partida: `main` em `afc423f37fc7f60d555162e9c455e04973304454`.
 **SHAs.** Base `8018211`; commits `134b71d` e `6bdf00e`; integração por squash em `9c80cef`. Checks do PR #23 todos com sucesso.
 
 **Reversão.** Reverter o merge do PR #23. Sem dados nem migrações.
+
+## Módulo partilhado de leitura de valores (Fase 1)
+
+**Resumo.** Decisão 1A do Dono (2026-12-22). Acrescenta `lib/valores.ts` com `lerCentimos` e `lerMilesimas`, e `lib/valores.test.ts` com 9 testes, ligado ao `npm test`. Os dois devolvem inteiros (cêntimos e milésimas).
+
+**Regras.**
+- Ponto só como milhares (grupos de 3); vírgula para os cêntimos.
+- Ponto decimal em Kz é recusado com mensagem clara.
+- `pcs` só aceita inteiros.
+- `kg` e `ltrs` aceitam ponto ou vírgula, até 3 casas.
+
+**Âmbito.** Sem uso nos ecrãs: o PR não altera comportamento, cálculos, permissões, dados, contrato nem migrações.
+
+**SHAs.** Cabeça do PR `8bfd5ab`; integração por squash em `60ab858`.
+
+**Testes.** GitHub Actions no PR #39: `verificar`, `qualidade`, `sql`, `e2e` e Vercel Preview Comments com sucesso. Os logs detalhados do `e2e` não foram lidos.
+
+**Próximos PRs, um por módulo.** Mercadorias e Gerir (cliente e servidor), Salário, Caixa, Fiados, Vendas. Este módulo vai resolver o ponto aberto do Postel sobre «5.000», «5 000» e «5000,50».
+
+**Reversão.** Reverter o merge do PR #39. Sem dados nem migrações.
 
 ## Auditoria dos 30 princípios (em curso)
 
