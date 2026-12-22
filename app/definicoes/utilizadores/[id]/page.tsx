@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Clock } from "lucide-react";
 import { exigirContexto } from "@/lib/sessao";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
@@ -44,7 +46,12 @@ export default async function Funcionario({ params }: { params: Promise<{ id: st
   const s = Array.isArray(f.funcionarios_salario) ? f.funcionarios_salario[0] : f.funcionarios_salario;
   return (
     <main className="mx-auto flex max-w-md flex-col gap-4 p-4">
-      <BotaoVoltar href="/definicoes/utilizadores" />
+      <div className="flex items-center gap-2">
+        <BotaoVoltar href="/definicoes/utilizadores" />
+        <Link href={`/definicoes/utilizadores/${f.id}/historico`} aria-label="Ver histórico de alterações" className="inline-flex h-11 w-11 items-center justify-center rounded-xl">
+          <Clock size={22} strokeWidth={1.8} aria-hidden />
+        </Link>
+      </div>
       <h1 className="text-xl font-semibold">{f.nome}</h1>
       {dono ? <Etiqueta tom="dono">Dono</Etiqueta> : <Etiqueta tom={tomEstado(f.estado)}>{ROTULO_ESTADO[f.estado] ?? f.estado}</Etiqueta>}
       {!dono && f.estado !== "ativo" && f.estado_motivo ? (
