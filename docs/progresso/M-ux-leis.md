@@ -10,6 +10,7 @@ Base de partida: `main` em `afc423f37fc7f60d555162e9c455e04973304454`.
 | Dados indisponíveis (auditoria, Fase 1) | Integrada (squash `601a3a8`) | #21 | `feat/m-dados-indisponiveis` |
 | Testes e2e alinhados com a Sessão K | Integrada (squash `9c80cef`) | #23 | `fix/m-e2e-sessao-k` |
 | Módulo partilhado de leitura de valores (Fase 1, decisão 1A) | Integrada (squash `60ab858`) | #39 | `feat/m-valores-modulo` |
+| Mercadorias e Gerir com leitura de valores (Fase 1, decisão 1A) | Integrada (squash `a7d4e4f`) | #44 | `feat/m-valores-mercadorias` |
 
 ## Limiar de Doherty
 
@@ -88,13 +89,33 @@ Base de partida: `main` em `afc423f37fc7f60d555162e9c455e04973304454`.
 
 **Âmbito.** Sem uso nos ecrãs: o PR não altera comportamento, cálculos, permissões, dados, contrato nem migrações.
 
-**SHAs.** Cabeça do PR `8bfd5ab`; integração por squash em `60ab858`.
+**SHAs.** Cabeça do PR `8bfd5ab`; integração por squash em `60ab858`. O registo deste PR em `docs/progresso/` foi integrado no PR #41 (squash `3c4054d`).
 
 **Testes.** GitHub Actions no PR #39: `verificar`, `qualidade`, `sql`, `e2e` e Vercel Preview Comments com sucesso. Os logs detalhados do `e2e` não foram lidos.
 
-**Próximos PRs, um por módulo.** Mercadorias e Gerir (cliente e servidor), Salário, Caixa, Fiados, Vendas. Este módulo vai resolver o ponto aberto do Postel sobre «5.000», «5 000» e «5000,50».
-
 **Reversão.** Reverter o merge do PR #39. Sem dados nem migrações.
+
+## Mercadorias e Gerir com leitura de valores (Fase 1)
+
+**Resumo.** Primeiro módulo a usar `lib/valores.ts` nos ecrãs (decisão 1A do Dono, 2026-12-22). Quantidade, custo e preço passam a ser lidos pelo módulo partilhado, com os formatos «5.000», «5 000» e «5000,50».
+
+**Ficheiros.**
+- `features/mercadorias/valores.ts` (novo): `lerQuantidadeMercadoria` e `lerPrecoMercadoria`. A quantidade tem de ser maior que zero e caber em `numeric(14,3)` (máximo de 14 algarismos contando as milésimas); `lerMilesimas` sozinho aceitava até 12 algarismos inteiros.
+- `features/mercadorias/entrada-form.tsx`: erro junto a cada campo; «Continuar» só ativa com os três valores válidos; preço pré-preenchido com vírgula decimal (antes vinha com ponto e seria recusado).
+- `app/mercadorias/gerir/page.tsx`: o preço de edição e a quantidade de transferência são validados no servidor. A unidade da transferência é lida da base de dados e não do formulário. O preço pré-preenchido usa vírgula. A regex antiga `NUM` foi removida.
+
+**Riscos.** Sem alterações a base de dados, migrações, permissões, `docs/CONTRATO.md` ou dependências. As mensagens de erro e permissões de Gerir mantêm-se. Quem escrevia o preço ou a quantidade com ponto decimal (por exemplo `1500.50` em Kz) passa a receber erro; em `kg` e `ltrs` o ponto decimal continua aceite.
+
+**SHAs.** Integração por squash em `a7d4e4f`.
+
+**Testes.**
+- GitHub Actions no PR #44: `verificar`, `qualidade`, `sql`, `e2e` e Vercel Preview Comments com sucesso (e2e concluído às 16:28 WAT). Os logs detalhados não foram lidos.
+- Não foram escritos testes novos para Entrada nem Gerir.
+- Validação no browser (móvel): não feita. Casos por validar: «5.000», «5 000», «5000,50», ponto decimal em Kz, `pcs` com decimais, `kg` com 4 casas e quantidade acima do limite.
+
+**Reversão.** Reverter o merge do PR #44. Sem dados nem migrações.
+
+**Próximos PRs, um por módulo.** Salário, Caixa, Fiados, Vendas.
 
 ## Auditoria dos 30 princípios (em curso)
 
@@ -103,5 +124,5 @@ Só leitura; nenhuma alteração aplicada. Vendas auditado pelo código (`featur
 **Achados em Vendas.**
 - Várias ações mostram `error.message` do servidor ao utilizador; deve passar a texto simples em português.
 - Fiado a vermelho no ecrã «Venda confirmada»: decisão do Dono (alerta legítimo ou não).
-- Postel: confirmar se o campo de valores aceita «5.000», «5 000» e «5000,50».
+- Postel: o campo de valores de Vendas ainda não usa o módulo partilhado; fica para o PR de Vendas. Em Mercadorias e Gerir foi tratado no PR #44.
 - Princípios de animação: sem animações encontradas no código lido; por auditar.
