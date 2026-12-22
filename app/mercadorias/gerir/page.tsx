@@ -4,13 +4,14 @@ import { AvisoOk } from '@/components/ui/aviso-ok';
 import { exigirContexto } from '@/lib/sessao';
 import { createClient } from '@/lib/supabase/server';
 import { listarMercadorias } from '@/features/mercadorias/dados';
+import type { Unidade } from '@/features/mercadorias/tipos';
+import { lerPrecoMercadoria, lerQuantidadeMercadoria } from '@/features/mercadorias/valores';
 import { formatarKz } from '@/lib/format';
 
 const campo = 'min-h-12 w-full rounded-xl border border-current bg-transparent px-3';
 const principal = 'min-h-12 w-full rounded-xl bg-verde px-4 font-semibold text-carvao';
 const UNIDADES = ['pcs', 'kg', 'ltrs'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const NUM = /^\d{1,12}([,.]\d{1,3})?$/;
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
 
 const mensagens: Record<string, string> = {
@@ -29,13 +30,15 @@ async function editar(form: FormData) {
   const unidade = String(form.get('unidade') ?? '');
   const preco = String(form.get('preco') ?? '').trim();
   const validade = String(form.get('validade') ?? '').trim();
-  if (!UUID.test(id) || !nome || nome.length > 120 || !UNIDADES.includes(unidade) || !NUM.test(preco) || (validade && !DATA.test(validade))) {
+  const leituraPreco = lerPrecoMercadoria(preco);
+  const centimos = leituraPreco.ok ? leituraPreco.valor : -1;
+  if (!UUID.test(id) || !nome || nome.length > 120 || !UNIDADES.includes(unidade) || centimos < 0 || (validade && !DATA.test(validade))) {
     redirect(`/mercadorias/gerir?produto=${UUID.test(id) ? id : ''}&erro=dados`);
   }
   const db = await createClient();
   const { data: dono } = await db.from('produtos').select('id').eq('id', id).eq('loja_id', lojaId).maybeSingle();
   if (!dono) redirect('/mercadorias/gerir?erro=dados');
-  const { error } = await db.rpc('editar_produto', { p_produto: id, p_nome: nome, p_unidade: unidade, p_preco_venda: Number(preco.replace(',', '.')), p_validade: validade || null });
+  const { error } = await db.rpc('editar_produto', { p_produto: id, p_nome: nome, p_unidade: unidade, p_preco_venda: centimos / 100, p_validade: validade || null });
   redirect(`/mercadorias/gerir?produto=${id}&${error ? (error.code === '42501' ? 'erro=permissao' : 'erro=gravar') : 'ok=editado'}`);
 }
 
@@ -46,14 +49,17 @@ async function transferir(form: FormData) {
   const origem = String(form.get('origem') ?? '');
   const destino = String(form.get('destino') ?? '');
   const qtd = String(form.get('quantidade') ?? '').trim();
-  if (!UUID.test(id) || !UUID.test(origem) || !UUID.test(destino) || !NUM.test(qtd) || Number(qtd.replace(',', '.')) <= 0) {
+  if (!UUID.test(id) || !UUID.test(origem) || !UUID.test(destino)) {
     redirect(`/mercadorias/gerir?produto=${UUID.test(id) ? id : ''}&erro=dados`);
   }
   if (origem === destino) redirect(`/mercadorias/gerir?produto=${id}&erro=armazens`);
   const db = await createClient();
-  const { data: dono } = await db.from('produtos').select('id').eq('id', id).eq('loja_id', lojaId).maybeSingle();
+  const { data: dono } = await db.from('produtos').select('id, unidade').eq('id', id).eq('loja_id', lojaId).maybeSingle();
   if (!dono) redirect('/mercadorias/gerir?erro=dados');
-  const { error } = await db.rpc('transferir_stock', { p_produto: id, p_origem: origem, p_destino: destino, p_quantidade: Number(qtd.replace(',', '.')) });
+  const leituraQtd = lerQuantidadeMercadoria(qtd, dono.unidade as Unidade);
+  const milesimas = leituraQtd.ok ? leituraQtd.valor : 0;
+  if (milesimas <= 0) redirect(`/mercadorias/gerir?produto=${id}&erro=dados`);
+  const { error } = await db.rpc('transferir_stock', { p_produto: id, p_origem: origem, p_destino: destino, p_quantidade: milesimas / 1000 });
   const erro = !error ? null : error.code === '42501' ? 'permissao' : error.message.includes('insuficiente') ? 'stock' : 'gravar';
   redirect(`/mercadorias/gerir?produto=${id}&${erro ? 'erro=' + erro : 'ok=transferido'}`);
 }
@@ -92,7 +98,7 @@ export default async function Gerir({ searchParams }: { searchParams: Promise<{ 
             <input type="hidden" name="produto" value={p.id} />
             <label className="block">Nome<input className={campo} name="nome" defaultValue={p.nome} maxLength={120} required /></label>
             <label className="block">Unidade<select className={campo} name="unidade" defaultValue={p.unidade}>{UNIDADES.map((u) => <option key={u} value={u}>{u}</option>)}</select></label>
-            <label className="block">Preço de venda (Kz)<input className={campo} name="preco" inputMode="decimal" defaultValue={String(p.preco_venda)} required /></label>
+            <label className="block">Preço de venda (Kz)<input className={campo} name="preco" inputMode="decimal" defaultValue={String(p.preco_venda).replace('.', ',')} required /></label>
             <label className="block">Validade<input className={campo} name="validade" type="date" defaultValue={p.validade ?? ''} /></label>
             <button className={principal}>Guardar</button>
           </form>
