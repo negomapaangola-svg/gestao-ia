@@ -132,3 +132,12 @@ Decisao do Dono em 2026-12-22. A migracao 1005 so se aplica em producao com apro
 - Atraso: a entrada conta como atraso quando a hora marcada passa do inicio do turno mais a tolerancia. O alerta de atraso e so para o Dono, com a palavra Atraso e icone (a cor nunca e o unico sinal).
 - Auditoria: as alteracoes aos turnos e a tolerancia ficam no historico de auditoria da Sessao N, com a mesma regra da Fase 2: so se acrescenta e so o Dono le.
 - Permissoes: o Caixa e o Armazem so marcam a propria entrada e nao veem alertas de atraso nem a configuracao de turnos.
+
+### Turnos que passam a meia-noite
+- Um turno passa a meia-noite quando a hora de fim e anterior a hora de inicio (por exemplo 22:00 a 06:00): termina no dia seguinte. Hora de fim igual a de inicio nao e permitida.
+- O dia do turno e o dia em que o turno comeca. Uma entrada entre as 00:00 e a hora de fim pertence ao turno iniciado na vespera (entrada as 01:00 conta para o dia anterior). Antes da hora de inicio, no mesmo dia, a entrada e do turno que comeca nesse dia e fica fora do turno.
+- A unicidade 'uma entrada por funcionario, dia e turno' usa o dia do turno: nao ha duas entradas do mesmo turno iniciado no mesmo dia, mesmo que passem a meia-noite.
+- O atraso conta em minutos desde o inicio do turno desse dia do turno, menos a tolerancia, calculado no servidor em Africa/Luanda. Fica guardado na entrada (atraso_min) com a tolerancia em vigor nesse momento: mudar a tolerancia depois nao altera entradas antigas. Dentro da tolerancia o atraso e 0.
+- Uma entrada antes do inicio ou depois do fim do turno (incluindo o fim do dia seguinte nos turnos de meia-noite) fica como fora do turno, sem atraso.
+- O alerta de atraso e o historico agrupam as entradas pelo dia do turno e nao pelo dia civil.
+- O turno do funcionario e a coluna funcionarios.turno_id. A coluna de texto funcionarios.turno (manha, tarde, dia_todo) fica como estava e nao e usada para turnos novos.
