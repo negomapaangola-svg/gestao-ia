@@ -1,4 +1,4 @@
-import { Bell, BarChart3, Home, LayoutGrid, Package, Settings, ShoppingCart, User, UserCog, Users, Wallet } from "lucide-react";
+import { Bell, BarChart3, Home, LayoutGrid, LogIn, Package, Settings, ShoppingCart, User, UserCog, Users, Wallet } from "lucide-react";
 import type { IconeNav } from "@/lib/modulos";
 
 export const ICONES_NAV = {
@@ -13,4 +13,5 @@ export const ICONES_NAV = {
   funcionarios: UserCog,
   definicoes: Settings,
   perfil: User,
+  entrada: LogIn,
 } satisfies Record<IconeNav, typeof Home>;

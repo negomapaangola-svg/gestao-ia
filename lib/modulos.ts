@@ -1,6 +1,6 @@
 export type Papel = "dono" | "caixa" | "armazem";
 
-export type IconeNav = "inicio" | "vendas" | "mercadorias" | "alertas" | "mais" | "caixa" | "relatorios" | "clientes" | "funcionarios" | "definicoes" | "perfil";
+export type IconeNav = "inicio" | "vendas" | "mercadorias" | "alertas" | "mais" | "caixa" | "relatorios" | "clientes" | "funcionarios" | "definicoes" | "perfil" | "entrada";
 
 export type ItemNav = { href: string; titulo: string; icone: IconeNav };
 export type GrupoMais = { titulo: string; itens: ItemNav[] };
@@ -17,6 +17,7 @@ export const PAPEIS_ROTA = {
   "/caixa": ["dono", "caixa"],
   "/clientes": ["dono", "caixa"],
   "/relatorios": ["dono"],
+  "/entrada": ["dono", "caixa", "armazem"],
   "/definicoes": ["dono"],
   "/definicoes/utilizadores": ["dono"],
 } as const satisfies Record<string, readonly Papel[]>;
@@ -33,6 +34,7 @@ const CAIXA: ItemNav = { href: "/caixa", titulo: "Caixa", icone: "caixa" };
 const RELATORIOS: ItemNav = { href: "/relatorios", titulo: "Relatórios", icone: "relatorios" };
 const CLIENTES: ItemNav = { href: "/clientes", titulo: "Clientes", icone: "clientes" };
 const FUNCIONARIOS: ItemNav = { href: "/definicoes/utilizadores", titulo: "Funcionários", icone: "funcionarios" };
+const ENTRADA: ItemNav = { href: "/entrada", titulo: "Entrada", icone: "entrada" };
 const DEFINICOES: ItemNav = { href: "/definicoes", titulo: "Definições", icone: "definicoes" };
 const PERFIL: ItemNav = { href: "/perfil", titulo: "O meu perfil", icone: "perfil" };
 
@@ -52,7 +54,7 @@ export function navegacaoDoPapel(papel: Papel): Navegacao {
     return {
       barra: [INICIO, VENDAS, MAIS],
       mais: [
-        { titulo: "Operação", itens: [CAIXA] },
+        { titulo: "Operação", itens: [CAIXA, ENTRADA] },
         { titulo: "Pessoas", itens: [CLIENTES] },
       ],
       canto: PERFIL_DISPONIVEL ? PERFIL : null,
@@ -61,7 +63,7 @@ export function navegacaoDoPapel(papel: Papel): Navegacao {
   }
   return {
     barra: [MERCADORIAS, ALERTAS, MAIS],
-    mais: [],
+    mais: [{ titulo: "Operação", itens: [ENTRADA] }],
     canto: PERFIL_DISPONIVEL ? PERFIL : null,
     entrada: "/mercadorias",
   };
@@ -72,7 +74,7 @@ export function todosOsItens(nav: Navegacao): ItemNav[] {
 }
 
 // Ordem dos quadrados do BottomSheet do Mais (so os modulos que o papel pode abrir).
-const ORDEM_FOLHA = ["/caixa", "/clientes", "/relatorios", "/definicoes/utilizadores"];
+const ORDEM_FOLHA = ["/caixa", "/clientes", "/relatorios", "/definicoes/utilizadores", "/entrada"];
 
 export function itensFolhaMais(nav: Navegacao): ItemNav[] {
   const itens = nav.mais.flatMap((g) => g.itens);
