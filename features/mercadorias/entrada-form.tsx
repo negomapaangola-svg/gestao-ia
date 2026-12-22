@@ -6,7 +6,8 @@ import { Button, Input } from "@/components/ui";
 import { formatarKz } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { registarEntrada } from "./acoes";
-import { formatarQuantidade, lerNumero, margem, quantidadeValida, rotuloArmazem } from "./util";
+import { formatarQuantidade, margem, rotuloArmazem } from "./util";
+import { lerPrecoMercadoria, lerQuantidadeMercadoria } from "./valores";
 import type { Armazem, Unidade } from "./tipos";
 
 type ProdutoOpcao = { id: string; nome: string; unidade: Unidade; preco_venda: number };
@@ -15,6 +16,10 @@ type Props = { produtos: ProdutoOpcao[]; armazens: Armazem[]; produtoInicial?: s
 const NOVO = "__novo__";
 const CAMPO =
   "h-12 w-full rounded-xl border border-cinza bg-bege px-4 text-base text-carvao outline-none focus:border-verde";
+
+function kzParaTexto(valor: number): string {
+  return String(valor).replace(".", ",");
+}
 
 export function EntradaForm({ produtos, armazens, produtoInicial }: Props) {
   const router = useRouter();
@@ -25,7 +30,7 @@ export function EntradaForm({ produtos, armazens, produtoInicial }: Props) {
   const [unidadeNovo, setUnidadeNovo] = useState<Unidade>("pcs");
   const [qtd, setQtd] = useState("");
   const [custo, setCusto] = useState("");
-  const [venda, setVenda] = useState(inicial ? String(inicial.preco_venda) : "");
+  const [venda, setVenda] = useState(inicial ? kzParaTexto(inicial.preco_venda) : "");
   const [validade, setValidade] = useState("");
   const [armazemId, setArmazemId] = useState(armazens[0]?.id ?? "");
   const [erro, setErro] = useState<string | null>(null);
@@ -34,30 +39,23 @@ export function EntradaForm({ produtos, armazens, produtoInicial }: Props) {
   const existente = produtos.find((p) => p.id === produtoId);
   const novo = produtoId === NOVO;
   const unidade: Unidade | null = novo ? unidadeNovo : (existente?.unidade ?? null);
-  const q = lerNumero(qtd);
-  const c = lerNumero(custo);
-  const v = lerNumero(venda);
+  const leituraQtd = unidade && qtd.trim() !== "" ? lerQuantidadeMercadoria(qtd, unidade) : null;
+  const leituraCusto = custo.trim() !== "" ? lerPrecoMercadoria(custo) : null;
+  const leituraVenda = venda.trim() !== "" ? lerPrecoMercadoria(venda) : null;
+  const q = leituraQtd?.ok ? leituraQtd.valor / 1000 : null;
+  const c = leituraCusto?.ok ? leituraCusto.valor / 100 : null;
+  const v = leituraVenda?.ok ? leituraVenda.valor / 100 : null;
   const m = margem(v, c);
-  const erroQtd =
-    unidade && qtd !== "" && !quantidadeValida(unidade, q)
-      ? unidade === "pcs"
-        ? "Pcs só aceita números inteiros."
-        : "Use até 3 casas decimais."
-      : undefined;
-  const passo1Ok =
-    !!unidade &&
-    (!novo || nome.trim().length > 0) &&
-    quantidadeValida(unidade, q) &&
-    c !== null &&
-    c >= 0 &&
-    v !== null &&
-    v >= 0;
+  const erroQtd = leituraQtd && !leituraQtd.ok ? leituraQtd.erro : undefined;
+  const erroCusto = leituraCusto && !leituraCusto.ok ? leituraCusto.erro : undefined;
+  const erroVenda = leituraVenda && !leituraVenda.ok ? leituraVenda.erro : undefined;
+  const passo1Ok = !!unidade && (!novo || nome.trim().length > 0) && q !== null && c !== null && v !== null;
   const nomeProduto = novo ? nome.trim() : (existente?.nome ?? "");
 
   function escolherProduto(id: string) {
     setProdutoId(id);
     const p = produtos.find((x) => x.id === id);
-    if (p && venda === "") setVenda(String(p.preco_venda));
+    if (p && venda === "") setVenda(kzParaTexto(p.preco_venda));
   }
 
   function confirmar() {
@@ -145,6 +143,7 @@ export function EntradaForm({ produtos, armazens, produtoInicial }: Props) {
           inputMode="decimal"
           value={custo}
           onChange={(e) => setCusto(e.target.value)}
+          erro={erroCusto}
         />
         <Input
           rotulo="Preço de venda (Kz)"
@@ -152,6 +151,7 @@ export function EntradaForm({ produtos, armazens, produtoInicial }: Props) {
           inputMode="decimal"
           value={venda}
           onChange={(e) => setVenda(e.target.value)}
+          erro={erroVenda}
         />
         {blocoMargem}
         <Input
