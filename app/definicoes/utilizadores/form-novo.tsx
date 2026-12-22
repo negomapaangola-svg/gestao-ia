@@ -7,10 +7,11 @@ import { useAviso } from "@/components/ui/aviso-topo";
 import { SENHA_MIN, SENHA_MAX } from "@/lib/seguranca/senha";
 import { adicionarUtilizador } from "./actions";
 import { CampoSalario } from "./campo-salario";
+import { CampoTurno, type TurnoOpcao } from "./campo-turno";
 
 const SELECT = "h-12 rounded-xl border border-cinza bg-bege px-4 text-base";
 
-export function FormNovo() {
+export function FormNovo({ turnos }: { turnos: TurnoOpcao[] }) {
   const router = useRouter();
   const aviso = useAviso();
   const [estado, acao] = useActionState(adicionarUtilizador, undefined);
@@ -41,16 +42,7 @@ export function FormNovo() {
           <Input rotulo="Função" name="funcao" type="text" />
           <Input rotulo="Início" name="inicio" type="date" />
           <CampoSalario />
-          <div className="flex flex-col gap-1">
-            <label htmlFor="turno" className="text-sm">
-              Turno
-            </label>
-            <select id="turno" name="turno" defaultValue="dia_todo" className={SELECT}>
-              <option value="manha">Manhã</option>
-              <option value="tarde">Tarde</option>
-              <option value="dia_todo">Dia todo</option>
-            </select>
-          </div>
+          <CampoTurno turnos={turnos} />
           <div className="flex flex-col gap-1">
             <label htmlFor="acesso" className="text-sm">
               Tem acesso ao sistema

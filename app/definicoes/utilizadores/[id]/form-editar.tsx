@@ -5,6 +5,7 @@ import { BotaoSubmit } from "@/components/ui/botao-submit";
 import { useAviso } from "@/components/ui/aviso-topo";
 import { editarFuncionario } from "../actions";
 import { CampoSalario, type SalarioInicial } from "../campo-salario";
+import { CampoTurno, type TurnoOpcao } from "../campo-turno";
 
 const SELECT = "h-12 rounded-xl border border-cinza bg-bege px-4 text-base";
 
@@ -15,12 +16,12 @@ export type Dados = {
   funcao: string;
   papel: string;
   inicio: string;
-  turno: string;
+  turnoId: string;
   email: string;
   salario: SalarioInicial;
 };
 
-export function FormEditar({ d }: { d: Dados }) {
+export function FormEditar({ d, turnos }: { d: Dados; turnos: TurnoOpcao[] }) {
   const aviso = useAviso();
   const [estado, acao] = useActionState(editarFuncionario.bind(null, d.id), undefined);
   const dono = d.papel === "dono";
@@ -53,16 +54,7 @@ export function FormEditar({ d }: { d: Dados }) {
               <Input rotulo="Função" name="funcao" type="text" defaultValue={d.funcao} />
               <Input rotulo="Início" name="inicio" type="date" defaultValue={d.inicio} />
               <CampoSalario inicial={d.salario} />
-              <div className="flex flex-col gap-1">
-                <label htmlFor="turno" className="text-sm">
-                  Turno
-                </label>
-                <select id="turno" name="turno" defaultValue={d.turno} className={SELECT}>
-                  <option value="manha">Manhã</option>
-                  <option value="tarde">Tarde</option>
-                  <option value="dia_todo">Dia todo</option>
-                </select>
-              </div>
+              <CampoTurno turnos={turnos} inicial={d.turnoId} />
             </div>
           </details>
         </>

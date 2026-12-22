@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Pencil, Plus, SlidersHorizontal } from "lucide-react";
+import { Clock, Pencil, Plus, SlidersHorizontal } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { BotaoVoltar } from "@/components/ui/botao-voltar";
 import { Etiqueta, ROTULO_ESTADO, tomEstado } from "@/components/ui/etiqueta";
@@ -61,10 +61,16 @@ export function Lista({ equipa }: { equipa: Funcionario[] }) {
     <main className="mx-auto flex max-w-md flex-col gap-4 p-4">
       <div className="flex items-center justify-between">
         <BotaoVoltar href="/definicoes" />
-        <button type="button" onClick={() => setAberto(true)} className="flex h-11 items-center gap-2 rounded-xl border border-cinza px-4 text-base">
-          <SlidersHorizontal size={20} strokeWidth={1.8} aria-hidden />
-          Filtrar{filtros > 0 ? ` (${filtros})` : ""}
-        </button>
+        <div className="flex items-center gap-2">
+          <Link href="/definicoes/turnos" className="flex h-11 items-center gap-2 rounded-xl border border-cinza px-4 text-base">
+            <Clock size={20} strokeWidth={1.8} aria-hidden />
+            Turnos
+          </Link>
+          <button type="button" onClick={() => setAberto(true)} className="flex h-11 items-center gap-2 rounded-xl border border-cinza px-4 text-base">
+            <SlidersHorizontal size={20} strokeWidth={1.8} aria-hidden />
+            Filtrar{filtros > 0 ? ` (${filtros})` : ""}
+          </button>
+        </div>
       </div>
       <h1 className="text-xl font-semibold">Utilizadores</h1>
       {equipa.length === 0 ? <Card>Ainda não há funcionários.</Card> : null}
