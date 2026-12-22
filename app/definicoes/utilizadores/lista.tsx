@@ -66,7 +66,7 @@ export function Lista({ equipa }: { equipa: Funcionario[] }) {
           Filtrar{filtros > 0 ? ` (${filtros})` : ""}
         </button>
       </div>
-      <h1 className="text-xl font-semibold">Utilizadores</h1>
+      <h1 className="text-xl font-semibold">Funcionários</h1>
       {equipa.length === 0 ? <Card>Ainda não há funcionários.</Card> : null}
       {equipa.length > 0 && visiveis.length === 0 ? <Card>Nenhum funcionário com este filtro.</Card> : null}
       {visiveis.map((f) => (

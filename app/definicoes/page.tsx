@@ -28,7 +28,7 @@ export default async function Definicoes() {
       <Link href="/definicoes/utilizadores">
         <Card className="flex items-center justify-between">
           <span className="flex items-center gap-3">
-            <Users size={22} strokeWidth={1.8} /> Utilizadores
+            <Users size={22} strokeWidth={1.8} /> Funcionários
           </span>
           <ChevronRight size={20} />
         </Card>

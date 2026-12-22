@@ -16,6 +16,7 @@ async function verMenu(page, visiveis, ausentes) {
   const m = menu(page);
   for (const n of visiveis) await expect(ligacao(m, n), `menu deve ter ${n}`).toHaveCount(1);
   for (const n of ausentes) await expect(ligacao(m, n), `menu nao deve ter ${n}`).toHaveCount(0);
+  await expect(m.getByRole('button', { name: /^Mais/ }), 'botao Mais so na barra do telemovel').toHaveCount(largo(page) ? 0 : 1);
 }
 
 async function bloqueada(page, rota, destino) {
@@ -48,7 +49,7 @@ test('preparar loja de teste com tres papeis', async ({}, info) => {
 test('Dono: menu, Mais agrupado e engrenagem de Definicoes', async ({ page }, info) => {
   await entrarNaUI(page, mailDono);
   await page.goto('/');
-  const visiveis = largo(page) ? ['Início', 'Vendas', 'Mercadorias', 'Caixa', 'Relatórios', 'Clientes', 'Funcionários'] : ['Início', 'Vendas', 'Mercadorias', 'Mais'];
+  const visiveis = largo(page) ? ['Início', 'Vendas', 'Mercadorias', 'Caixa', 'Relatórios', 'Clientes', 'Funcionários'] : ['Início', 'Vendas', 'Mercadorias'];
   const ausentes = largo(page) ? ['Mais', 'Alertas'] : ['Caixa', 'Relatórios', 'Clientes', 'Funcionários', 'Alertas'];
   await verMenu(page, visiveis, ausentes);
   const engrenagem = await page.getByRole('banner').getByRole('link', { name: 'Definições' }).count();
@@ -63,13 +64,40 @@ test('Dono: menu, Mais agrupado e engrenagem de Definicoes', async ({ page }, in
 
   await page.getByRole('banner').getByRole('link', { name: 'Definições' }).click();
   await page.waitForURL('**/definicoes');
-  evidencia(info, 'navegacao do dono', 'barra Inicio, Vendas, Mercadorias, Mais; Mais com Operacao e Pessoas; engrenagem abre Definicoes', JSON.stringify({ engrenagem, largo: largo(page) }));
+  await expect(page.getByRole('link', { name: /^Funcionários/ })).toHaveCount(1);
+  await expect(page.getByText('Utilizadores')).toHaveCount(0);
+  evidencia(info, 'navegacao do dono', 'barra Inicio, Vendas, Mercadorias, Mais; Mais com Operacao e Pessoas; engrenagem abre Definicoes com Funcionarios', JSON.stringify({ engrenagem, largo: largo(page) }));
+});
+
+test('Mais abre um BottomSheet, esconde a barra e desce com o botao', async ({ page }, info) => {
+  test.skip(largo(page), 'o BottomSheet existe so no telemovel');
+  await entrarNaUI(page, mailDono);
+  await page.goto('/');
+  const barra = menu(page);
+  await barra.getByRole('button', { name: /^Mais/ }).click();
+  const folha = page.getByRole('dialog', { name: 'Mais' });
+  await expect(folha).toBeVisible();
+  await expect(barra).toBeHidden();
+  for (const g of ['Operação', 'Pessoas']) await expect(folha.getByRole('heading', { name: g })).toBeVisible();
+  for (const n of ['Caixa', 'Relatórios', 'Clientes', 'Funcionários']) await expect(ligacao(folha, n)).toHaveCount(1);
+  await expect(folha.getByRole('button', { name: /Terminar sessão/ })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Fechar Mais', exact: true }).click();
+  await expect(folha).toBeHidden();
+  await expect(barra).toBeVisible();
+
+  await barra.getByRole('button', { name: /^Mais/ }).click();
+  await ligacao(folha, 'Caixa').click();
+  await page.waitForURL('**/caixa');
+  await expect(folha).toBeHidden();
+  await expect(barra).toBeVisible();
+  evidencia(info, 'bottomsheet do Mais', 'abre com grupos, esconde a barra, desce com o botao e fecha ao escolher um item', 'ok');
 });
 
 test('Caixa: barra curta, Mais sem Relatorios e sem engrenagem', async ({ page }, info) => {
   await entrarNaUI(page, mailCaixa);
   await page.goto('/');
-  const visiveis = largo(page) ? ['Início', 'Vendas', 'Caixa', 'Clientes'] : ['Início', 'Vendas', 'Mais'];
+  const visiveis = largo(page) ? ['Início', 'Vendas', 'Caixa', 'Clientes'] : ['Início', 'Vendas'];
   const ausentes = ['Mercadorias', 'Relatórios', 'Funcionários', 'Alertas', 'Definições'];
   await verMenu(page, visiveis, ausentes);
   const engrenagem = await page.getByRole('link', { name: 'Definições' }).count();
@@ -87,7 +115,7 @@ test('Armazem: entra em Mercadorias, tem Alertas e Mais so com Terminar sessao',
   await entrarNaUI(page, mailArm);
   await page.goto('/');
   expect(new URL(page.url()).pathname).toBe('/mercadorias');
-  await verMenu(page, ['Mercadorias', 'Alertas'].concat(largo(page) ? [] : ['Mais']), ['Início', 'Vendas', 'Caixa', 'Clientes', 'Relatórios', 'Funcionários', 'Definições']);
+  await verMenu(page, ['Mercadorias', 'Alertas'], ['Início', 'Vendas', 'Caixa', 'Clientes', 'Relatórios', 'Funcionários', 'Definições']);
   const engrenagem = await page.getByRole('link', { name: 'Definições' }).count();
   expect(engrenagem).toBe(0);
 
