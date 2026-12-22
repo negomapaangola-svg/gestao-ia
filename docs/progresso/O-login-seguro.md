@@ -1,7 +1,7 @@
 # Sessao O - Login seguro e recuperacao de senha
 
-## Estado (2026-12-22, 17:12 WAT)
-Fase 1 integrada (PR #33 e PR #36). Fase 2 de seguranca em curso: migracao 1100 aplicada em producao e integrada na main pelo PR #42. Revisao das funcoes SECURITY DEFINER ainda por concluir.
+## Estado (2026-12-22, 18:35 WAT)
+Fase 1 integrada (PR #33 e PR #36). Fase 2 de seguranca em curso: migracao 1100 aplicada em producao e integrada na main pelo PR #42; migracao 1101 integrada na main pelo PR #50 e aplicada em producao. Revisao das funcoes SECURITY DEFINER ainda por concluir.
 
 ## Decisoes do Dono
 - Entrada so com email e senha. Servicos gratuitos: Supabase Auth, GitHub Actions, Vercel.
@@ -38,9 +38,25 @@ Evidencias:
 - Teste em producao dentro de transaccao anulada: senha por mudar recusada (22023); tabela negada a authenticated (42501); marca mantida; marca limpa depois de mudar a senha; hash apagado. Depois do teste: 0 utilizadores @teste.local, 0 lojas de teste, 0 hashes.
 - Vercel: sem alteracao de interface nesta migracao.
 
+## Fase 2 - Migracao 1101_search_path_definer (2026-12-22)
+Problema: registar_entrada_stock e listar_mercadorias_gestao eram SECURITY DEFINER com search_path=public, contra a regra do contrato (search_path vazio). A funcao de trigger bloquear_apagar_cliente_com_divida tinha execute directo.
+
+Correccao:
+- registar_entrada_stock(uuid, numeric, numeric, numeric, date, uuid, text, text) e listar_mercadorias_gestao(uuid) passam a search_path vazio; os corpos ja qualificam tudo com public.
+- bloquear_apagar_cliente_com_divida(): revogado o execute a public, anon e authenticated. O trigger continua a funcionar.
+- Sem DROP de funcoes.
+
+Evidencias:
+- GitHub: PR #50, commit 0582334 (migracao e supabase/tests/1101_search_path_definer.test.sql); cinco checks verdes (sql, e2e, qualidade, verificar, Vercel Preview Comments). Merge em squash na main, commit 228a730.
+- Supabase: migracao aplicada em producao a 2026-12-22 (projecto Gestao IA), com aprovacao explicita do Dono. Verificacao no catalogo: as tres funcoes com search_path vazio; registar_entrada_stock e listar_mercadorias_gestao executaveis por authenticated e nao por anon; bloquear_apagar_cliente_com_divida sem execute para authenticated e anon.
+- Nao feito: teste em transaccao anulada em producao. O trigger de fiado e as chamadas reais as duas funcoes de stock foram cobertos so pelo teste SQL do CI.
+- Vercel: sem alteracao de interface nesta migracao.
+
 ## Revisao SECURITY DEFINER (por concluir)
-- Inventario de 22/12: 57 funcoes SECURITY DEFINER em public, 43 executaveis por authenticated, nenhuma por anon. O inventario de 21/12 indicava 42; diferenca por explicar.
+- Inventario de 22/12 (antes da 1101): 57 funcoes SECURITY DEFINER em public, 43 executaveis por authenticated, 14 sem execute para esse papel, nenhuma por anon. O inventario de 21/12 indicava 42; diferenca por explicar (hipotese da migracao 1004_equipa_auditoria nao verificada).
+- Corpos das funcoes ainda nao revistos na totalidade.
 - registar_entrada_stock nao valida quantidade no corpo, mas entradas_stock tem CHECK (quantidade > 0), custo >= 0 e preco_venda >= 0; sem correccao SQL necessaria.
+- A versao antiga de alterar_estado_funcionario com 3 argumentos continua existente; por tratar.
 
 ## Pendente para as fases seguintes
 - Feedback de forca da senha na hora nos formularios.
