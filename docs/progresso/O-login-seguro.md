@@ -22,8 +22,15 @@ Fase 1 (base de acesso, sem email) pronta para aprovacao de merge. PR #33 (rascu
 - Supabase: Fase sem migracao; 25 migracoes registadas, ultima 1003_equipa_contactos. Avisos de seguranca de 21/12: protecao contra senhas comprometidas desligada (so plano Pro, risco aceite) e 42 funcoes SECURITY DEFINER executaveis por authenticated (a rever na Fase 2).
 - Testes manuais no preview: o Dono confirmou que as configuracoes do painel e o fluxo funcionaram. Capturas a 390 e 1440 px: nao feitas (sem computador).
 
+## Feedback de palavra-passe (PR #49, 2026-12-22)
+- Branch feat/o-feedback-senha, PR #49 em rascunho. Commits: 25dda3b (componente InputPalavraPasse), 12cab75 (ligado a Trocar palavra-passe e Novo funcionario), d4ae8b7 (correcao).
+- Aviso em tempo real: indicacao fixa "Use de 12 a 128 caracteres." e mensagem que muda entre "Use pelo menos 12 caracteres." e "Comprimento valido.". Regra do servidor inalterada.
+- Falha encontrada pelo Dono no preview (captura de ecra): o erro antigo do servidor ficava visivel ao lado de "Comprimento valido." depois de a submissao limpar o formulario. Corrigida em d4ae8b7: o erro do servidor so aparece ate o utilizador voltar a editar e o aviso do campo limpa-se com o formulario.
+- Teste no preview de d4ae8b7 (Vercel: deployment concluido a 2026-12-22 17:12 UTC): o Dono testou e confirmou que funcionou. Confirmacao reportada, nao verificada de forma independente; formularios e cenarios exatos nao detalhados.
+- Limitacao: o componente nao usa minLength/maxLength nativos; a validacao continua no servidor (avaliarSenha), tambem no campo Repetir.
+- Nenhum funcionario real criado e nenhuma palavra-passe de producao alterada. Aguarda aprovacao do Dono para sair de rascunho e merge.
+
 ## Pendente para as fases seguintes
-- Feedback de forca da senha na hora nos formularios.
 - Fase 2: camada central de acesso, limite de tentativas, Zod e CSRF, MFA TOTP do Dono, suspensao imediata com revogacao de sessoes, auditoria so de acrescentar. Exige migracoes e backup.
 - Fase 3: senha temporaria com expiracao e auditoria; documento de recuperacao do Dono por codigos MFA.
 - Fase 4: testes e evidencias.
