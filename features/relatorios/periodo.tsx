@@ -24,7 +24,8 @@ function SemDados({ titulo }: { titulo: string }) {
 // Valores e series dos tres periodos chegam do servidor: a troca (visao e graficos) e instantanea, sem pedido nem Calcular.
 export function PeriodoVisao({ dia, semana, mes, series }: { dia: Valores | null; semana: Valores | null; mes: Valores; series: Series }) {
   const [modo, setModo] = useState<Modo>("mes");
-  const v = (modo === "dia" ? dia : modo === "semana" ? semana : mes) ?? mes;
+  // Sem valores do periodo escolhido nao se mostra outro periodo sob o mesmo titulo.
+  const v: Valores | null = modo === "dia" ? dia : modo === "semana" ? semana : mes;
   const serie = series[modo];
   const botao = (m: Modo, texto: string, desativado = false) => (
     <button
@@ -48,15 +49,21 @@ export function PeriodoVisao({ dia, semana, mes, series }: { dia: Valores | null
         {botao("mes", "Mês")}
       </div>
       <Card className="relative overflow-hidden">
-        <BarraLucro lucro={v.lucro} />
-        <h2 className="text-sm font-semibold text-carvao">{TITULO[modo]}</h2>
-        <dl className="mt-3 space-y-2 text-carvao">
-          <div className="flex justify-between"><dt>Vendas</dt><dd className="font-semibold tabular-nums">{formatarKz(v.vendas)}</dd></div>
-          <div className="flex justify-between"><dt>Lucro</dt><dd className="font-semibold tabular-nums">{formatarKz(v.lucro)}</dd></div>
-          <div className="flex justify-between"><dt>Despesas</dt><dd className="font-semibold tabular-nums">{formatarKz(v.despesas)}</dd></div>
-        </dl>
-        <SinalLucro lucro={v.lucro} className="mt-2" />
-        <p className="mt-1 text-xs text-carvao">Lucro = Venda - Custo - Despesas</p>
+        {v ? (
+          <>
+            <BarraLucro lucro={v.lucro} />
+            <h2 className="text-sm font-semibold text-carvao">{TITULO[modo]}</h2>
+            <dl className="mt-3 space-y-2 text-carvao">
+              <div className="flex justify-between"><dt>Vendas</dt><dd className="font-semibold tabular-nums">{formatarKz(v.vendas)}</dd></div>
+              <div className="flex justify-between"><dt>Lucro</dt><dd className="font-semibold tabular-nums">{formatarKz(v.lucro)}</dd></div>
+              <div className="flex justify-between"><dt>Despesas</dt><dd className="font-semibold tabular-nums">{formatarKz(v.despesas)}</dd></div>
+            </dl>
+            <SinalLucro lucro={v.lucro} className="mt-2" />
+            <p className="mt-1 text-xs text-carvao">Lucro = Venda - Custo - Despesas</p>
+          </>
+        ) : (
+          <SemDados titulo={TITULO[modo]} />
+        )}
       </Card>
       <Card>{serie ? <GraficoVendasLucro key={`vl-${modo}`} serie={serie} /> : <SemDados titulo="Vendas vs Lucro" />}</Card>
       <Card>{serie ? <GraficoDespesas key={`d-${modo}`} serie={serie} /> : <SemDados titulo="Despesas" />}</Card>

@@ -75,7 +75,7 @@ async function ConteudoRelatorios({ lojaId }: { lojaId: string }) {
         <Card>
           <h2 className="text-sm font-semibold text-carvao">Caixa e Clientes</h2>
           <dl className="mt-2 space-y-2 text-sm text-carvao">
-            <div className="flex justify-between"><dt>Pagamentos de Clientes</dt><dd className="tabular-nums">{formatarKz(extra.pagamentosClientesMes ?? extra.pagamentosClientesHoje)}</dd></div>
+            <div className="flex justify-between"><dt>{extra.pagamentosClientesMes === null ? "Pagamentos de Clientes hoje" : "Pagamentos de Clientes"}</dt><dd className="tabular-nums">{formatarKz(extra.pagamentosClientesMes ?? extra.pagamentosClientesHoje)}</dd></div>
             <div className="flex justify-between"><dt>Total a receber</dt><dd className="tabular-nums">{formatarKz(extra.totalAReceber)}</dd></div>
           </dl>
         </Card>
