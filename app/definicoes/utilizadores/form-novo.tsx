@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { InputPalavraPasse } from "@/components/ui/input-palavra-passe";
@@ -14,6 +14,7 @@ export function FormNovo() {
   const router = useRouter();
   const aviso = useAviso();
   const [estado, acao] = useActionState(adicionarUtilizador, undefined);
+  const [editado, setEditado] = useState(false);
   useEffect(() => {
     if (estado?.ok && estado.id) {
       aviso({ texto: "Funcionário adicionado", ver: `/definicoes/utilizadores/${estado.id}` });
@@ -21,7 +22,14 @@ export function FormNovo() {
     }
   }, [estado, aviso, router]);
   return (
-    <form action={acao} className="flex flex-col gap-4">
+    <form
+      action={(dados) => {
+        setEditado(false);
+        acao(dados);
+      }}
+      onInput={() => setEditado(true)}
+      className="flex flex-col gap-4"
+    >
       <Input rotulo="Nome" name="nome" type="text" required />
       <div className="flex flex-col gap-1">
         <label htmlFor="papel" className="text-sm">
@@ -62,7 +70,7 @@ export function FormNovo() {
           </div>
         </div>
       </details>
-      {estado?.erro ? <span className="text-sm text-vermelho">{estado.erro}</span> : null}
+      {estado?.erro && !editado ? <span className="text-sm text-vermelho">{estado.erro}</span> : null}
       <BotaoSubmit>Guardar</BotaoSubmit>
     </form>
   );
