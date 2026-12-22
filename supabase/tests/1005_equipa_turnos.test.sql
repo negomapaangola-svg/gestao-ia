@@ -1,5 +1,6 @@
 -- Teste de regressao da migracao 1005 (turnos, tolerancia, entradas e historico). Executar so numa base de testes.
 -- As horas dos turnos partem da hora atual de Luanda, por isso o teste nao depende da hora a que corre.
+-- Desde a 1006 o Dono nao marca entrada: o teste confirma que e recusado.
 begin;
 set local plpgsql.check_asserts = on;
 
@@ -96,11 +97,15 @@ begin
   reset role;
   select dia_turno into strict v_dia from public.funcionarios_entradas where funcionario_id = ficha;
 
-  -- Dono chega dentro da tolerancia (3 minutos): sem atraso.
+  -- Dono nao marca entrada (regra da 1006): recusado com a mensagem certa.
   perform set_config('request.jwt.claims', json_build_object('sub', dono, 'role', 'authenticated')::text, true);
   set local role authenticated;
-  r := public.marcar_entrada(loja);
-  assert r.atraso_min = 0 and not r.fora_do_turno, 'Dentro da tolerancia nao ha atraso';
+  begin
+    perform public.marcar_entrada(loja);
+    assert false, 'Dono nao marca entrada';
+  exception when others then
+    assert sqlerrm = 'O Dono nao marca entrada', 'Dono recusado com a mensagem certa';
+  end;
   reset role;
 
   -- Entrada antes do turno comeca: aceite e registada como fora do turno.
@@ -122,7 +127,7 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', dono, 'role', 'authenticated')::text, true);
   set local role authenticated;
   assert (select atraso_min from public.atrasos_funcionarios(loja, v_dia) where funcionario_id = ficha) = 5, 'Atraso do Caixa listado';
-  assert not exists (select 1 from public.atrasos_funcionarios(loja, v_dia) where funcionario_id = ficha_dono), 'Quem chegou dentro da tolerancia nao e listado';
+  assert not exists (select 1 from public.atrasos_funcionarios(loja, v_dia) where funcionario_id = ficha_dono), 'O Dono nao e listado nos atrasos';
 
   -- Renomear e desativar turnos.
   perform public.guardar_turno(loja, t1, 'Manha 2', ini1, fim1, true);
@@ -145,7 +150,7 @@ begin
   assert (select count(*) from public.historico_turnos(loja, 100)) = 7, 'Historico: 4 criacoes, renomear, desativar e tolerancia';
   assert not exists (select 1 from public.historico_turnos(loja, 100) where feito_por_nome is distinct from 'Dono teste'), 'Autor identificado';
   assert (select count(*) from public.historico_turnos(loja, 2)) = 2, 'Limite respeitado';
-  assert (select count(*) from public.funcionarios_entradas where loja_id = loja) = 4, 'Dono le as entradas da loja';
+  assert (select count(*) from public.funcionarios_entradas where loja_id = loja) = 3, 'Dono le as entradas da loja (Caixa e dois do Armazem)';
   reset role;
 
   perform set_config('request.jwt.claims', json_build_object('sub', outro, 'role', 'authenticated')::text, true);
