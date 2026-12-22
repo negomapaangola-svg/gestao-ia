@@ -1,10 +1,10 @@
 "use client";
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
+import { InputPalavraPasse } from "@/components/ui/input-palavra-passe";
 import { BotaoSubmit } from "@/components/ui/botao-submit";
 import { useAviso } from "@/components/ui/aviso-topo";
-import { SENHA_MIN, SENHA_MAX } from "@/lib/seguranca/senha";
 import { adicionarUtilizador } from "./actions";
 import { CampoSalario } from "./campo-salario";
 import { CampoTurno, type TurnoOpcao } from "./campo-turno";
@@ -15,6 +15,7 @@ export function FormNovo({ turnos }: { turnos: TurnoOpcao[] }) {
   const router = useRouter();
   const aviso = useAviso();
   const [estado, acao] = useActionState(adicionarUtilizador, undefined);
+  const [editado, setEditado] = useState(false);
   useEffect(() => {
     if (estado?.ok && estado.id) {
       aviso({ texto: "Funcionário adicionado", ver: `/definicoes/utilizadores/${estado.id}` });
@@ -22,7 +23,14 @@ export function FormNovo({ turnos }: { turnos: TurnoOpcao[] }) {
     }
   }, [estado, aviso, router]);
   return (
-    <form action={acao} className="flex flex-col gap-4">
+    <form
+      action={(dados) => {
+        setEditado(false);
+        acao(dados);
+      }}
+      onInput={() => setEditado(true)}
+      className="flex flex-col gap-4"
+    >
       <Input rotulo="Nome" name="nome" type="text" required />
       <div className="flex flex-col gap-1">
         <label htmlFor="papel" className="text-sm">
@@ -34,7 +42,7 @@ export function FormNovo({ turnos }: { turnos: TurnoOpcao[] }) {
         </select>
       </div>
       <Input rotulo="Email" name="email" type="email" />
-      <Input rotulo="Palavra-passe provisória" name="password" type="text" minLength={SENHA_MIN} maxLength={SENHA_MAX} />
+      <InputPalavraPasse rotulo="Palavra-passe provisória" name="password" type="text" />
       <details className="flex flex-col gap-4">
         <summary className="cursor-pointer py-2 text-sm">Ver mais</summary>
         <div className="flex flex-col gap-4">
@@ -54,7 +62,7 @@ export function FormNovo({ turnos }: { turnos: TurnoOpcao[] }) {
           </div>
         </div>
       </details>
-      {estado?.erro ? <span className="text-sm text-vermelho">{estado.erro}</span> : null}
+      {estado?.erro && !editado ? <span className="text-sm text-vermelho">{estado.erro}</span> : null}
       <BotaoSubmit>Guardar</BotaoSubmit>
     </form>
   );
