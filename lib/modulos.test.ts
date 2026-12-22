@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 // @ts-ignore extensao .ts so para o runner do Node
-import { navegacaoDoPapel, todosOsItens, PAPEIS_ROTA } from "./modulos.ts";
+import { navegacaoDoPapel, todosOsItens, itensFolhaMais, PAPEIS_ROTA } from "./modulos.ts";
 
 const titulos = (itens: { titulo: string }[]) => itens.map((i) => i.titulo);
 
@@ -30,6 +30,12 @@ test("Armazem: Mercadorias, Alertas e Mais vazio; entra em Mercadorias", () => {
   assert.equal(n.entrada, "/mercadorias");
   const todos = titulos(todosOsItens(n));
   for (const proibido of ["Definições", "Vendas", "Caixa", "Clientes", "Relatórios", "Funcionários", "Início"]) assert.ok(!todos.includes(proibido), proibido);
+});
+
+test("quadrados do Mais: ordem Caixa, Clientes, Relatorios, Funcionarios e so o que o papel pode abrir", () => {
+  assert.deepEqual(titulos(itensFolhaMais(navegacaoDoPapel("dono"))), ["Caixa", "Clientes", "Relatórios", "Funcionários"]);
+  assert.deepEqual(titulos(itensFolhaMais(navegacaoDoPapel("caixa"))), ["Caixa", "Clientes"]);
+  assert.deepEqual(itensFolhaMais(navegacaoDoPapel("armazem")), []);
 });
 
 test("o que esta na barra nao se repete no Mais", () => {

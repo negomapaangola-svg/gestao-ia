@@ -19,6 +19,15 @@ async function verMenu(page, visiveis, ausentes) {
   await expect(m.getByRole('button', { name: /^Mais/ }), 'botao Mais so na barra do telemovel').toHaveCount(largo(page) ? 0 : 1);
 }
 
+// Telemovel: abre o BottomSheet do Mais. Ecra largo: a barra lateral e a area do Mais.
+async function areaMais(page) {
+  if (largo(page)) return menu(page);
+  await menu(page).getByRole('button', { name: /^Mais/ }).click();
+  const folha = page.getByRole('dialog', { name: 'Mais' });
+  await expect(folha).toBeVisible();
+  return folha;
+}
+
 async function bloqueada(page, rota, destino) {
   await page.goto(rota);
   expect(new URL(page.url()).pathname, `${rota} deve ser bloqueada`).toBe(destino);
@@ -46,7 +55,7 @@ test('preparar loja de teste com tres papeis', async ({}, info) => {
   evidencia(info, 'preparacao da navegacao', 'loja de teste com Dono, Caixa e Armazem e um produto sem stock', JSON.stringify({ lojaId }));
 });
 
-test('Dono: menu, Mais agrupado e engrenagem de Definicoes', async ({ page }, info) => {
+test('Dono: menu, engrenagem e Mais em quadrados, sem Terminar sessao', async ({ page }, info) => {
   await entrarNaUI(page, mailDono);
   await page.goto('/');
   const visiveis = largo(page) ? ['Início', 'Vendas', 'Mercadorias', 'Caixa', 'Relatórios', 'Clientes', 'Funcionários'] : ['Início', 'Vendas', 'Mercadorias'];
@@ -54,19 +63,28 @@ test('Dono: menu, Mais agrupado e engrenagem de Definicoes', async ({ page }, in
   await verMenu(page, visiveis, ausentes);
   const engrenagem = await page.getByRole('banner').getByRole('link', { name: 'Definições' }).count();
   expect(engrenagem).toBe(1);
+  await expect(page.getByRole('button', { name: /Terminar sessão/ })).toHaveCount(0);
 
-  await page.goto('/mais');
-  const principal = page.getByRole('main');
-  await expect(principal.getByRole('heading', { name: 'Operação' })).toBeVisible();
-  await expect(principal.getByRole('heading', { name: 'Pessoas' })).toBeVisible();
-  for (const n of ['Caixa', 'Relatórios', 'Clientes', 'Funcionários']) await expect(ligacao(principal, n)).toHaveCount(1);
-  await expect(principal.getByRole('button', { name: /Terminar sessão/ })).toBeVisible();
-
-  await page.getByRole('banner').getByRole('link', { name: 'Definições' }).click();
-  await page.waitForURL('**/definicoes');
-  await expect(page.getByRole('link', { name: /^Funcionários/ })).toHaveCount(1);
-  await expect(page.getByText('Utilizadores')).toHaveCount(0);
-  evidencia(info, 'navegacao do dono', 'barra Inicio, Vendas, Mercadorias, Mais; Mais com Operacao e Pessoas; engrenagem abre Definicoes com Funcionarios', JSON.stringify({ engrenagem, largo: largo(page) }));
+  const area = await areaMais(page);
+  if (largo(page)) {
+    for (const g of ['Operação', 'Pessoas']) await expect(area.getByRole('heading', { name: g })).toBeVisible();
+  } else {
+    const nomes = (await area.getByRole('link').allInnerTexts()).map((t) => t.trim());
+    expect(nomes).toEqual(['Caixa', 'Clientes', 'Relatórios', 'Funcionários']);
+    const quadrados = await area.getByRole('link').evaluateAll((els) =>
+      els.map((e) => {
+        const r = e.getBoundingClientRect();
+        return { topo: Math.round(r.top), largura: Math.round(r.width), altura: Math.round(r.height) };
+      }),
+    );
+    expect(new Set(quadrados.slice(0, 3).map((q) => q.topo)).size).toBe(1);
+    expect(quadrados[3].topo).toBeGreaterThan(quadrados[0].topo);
+    for (const q of quadrados) expect(Math.abs(q.largura - q.altura)).toBeLessThanOrEqual(2);
+    await expect(area.getByRole('heading', { name: 'Operação' })).toHaveCount(0);
+    await expect(area.getByRole('button', { name: 'Fechar Mais', exact: true })).toBeVisible();
+  }
+  await expect(area.getByRole('button', { name: /Terminar sessão/ })).toHaveCount(0);
+  evidencia(info, 'navegacao do dono', 'barra Inicio, Vendas, Mercadorias, Mais; quadrados Caixa, Clientes, Relatorios, Funcionarios em fila de tres; engrenagem; sem Terminar sessao fora de Definicoes', JSON.stringify({ engrenagem, largo: largo(page) }));
 });
 
 test('Mais abre um BottomSheet, esconde a barra e desce com o botao', async ({ page }, info) => {
@@ -78,9 +96,6 @@ test('Mais abre um BottomSheet, esconde a barra e desce com o botao', async ({ p
   const folha = page.getByRole('dialog', { name: 'Mais' });
   await expect(folha).toBeVisible();
   await expect(barra).toBeHidden();
-  for (const g of ['Operação', 'Pessoas']) await expect(folha.getByRole('heading', { name: g })).toBeVisible();
-  for (const n of ['Caixa', 'Relatórios', 'Clientes', 'Funcionários']) await expect(ligacao(folha, n)).toHaveCount(1);
-  await expect(folha.getByRole('button', { name: /Terminar sessão/ })).toBeVisible();
 
   await page.getByRole('button', { name: 'Fechar Mais', exact: true }).click();
   await expect(folha).toBeHidden();
@@ -91,10 +106,32 @@ test('Mais abre um BottomSheet, esconde a barra e desce com o botao', async ({ p
   await page.waitForURL('**/caixa');
   await expect(folha).toBeHidden();
   await expect(barra).toBeVisible();
-  evidencia(info, 'bottomsheet do Mais', 'abre com grupos, esconde a barra, desce com o botao e fecha ao escolher um item', 'ok');
+  evidencia(info, 'bottomsheet do Mais', 'abre, esconde a barra, desce com o botao e fecha ao escolher um item', 'ok');
 });
 
-test('Caixa: barra curta, Mais sem Relatorios e sem engrenagem', async ({ page }, info) => {
+test('Terminar sessao so em Definicoes: botao vermelho com confirmacao e sem Funcionarios', async ({ page }, info) => {
+  await entrarNaUI(page, mailDono);
+  await page.goto('/definicoes');
+  const principal = page.getByRole('main');
+  await expect(principal.getByRole('link', { name: /^Funcionários/ })).toHaveCount(0);
+  await expect(page.getByText('Utilizadores')).toHaveCount(0);
+  const botao = principal.getByRole('button', { name: /Terminar sessão/ });
+  await expect(botao).toHaveClass(/bg-vermelho/);
+
+  await botao.click();
+  const modal = page.getByRole('alertdialog', { name: 'Terminar sessão?' });
+  await expect(modal).toBeVisible();
+  await modal.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(modal).toBeHidden();
+  expect(new URL(page.url()).pathname).toBe('/definicoes');
+
+  await botao.click();
+  await modal.getByRole('button', { name: 'Terminar sessão' }).click();
+  await page.waitForURL((u) => u.pathname === '/login');
+  evidencia(info, 'terminar sessao', 'botao vermelho em Definicoes; modal de confirmacao; cancelar mantem a sessao; confirmar sai', 'ok');
+});
+
+test('Caixa: barra curta, Mais com Caixa e Clientes e sem engrenagem', async ({ page }, info) => {
   await entrarNaUI(page, mailCaixa);
   await page.goto('/');
   const visiveis = largo(page) ? ['Início', 'Vendas', 'Caixa', 'Clientes'] : ['Início', 'Vendas'];
@@ -103,12 +140,19 @@ test('Caixa: barra curta, Mais sem Relatorios e sem engrenagem', async ({ page }
   const engrenagem = await page.getByRole('link', { name: 'Definições' }).count();
   expect(engrenagem).toBe(0);
 
-  await page.goto('/mais');
-  const principal = page.getByRole('main');
-  for (const n of ['Caixa', 'Clientes']) await expect(ligacao(principal, n)).toHaveCount(1);
-  for (const n of ['Relatórios', 'Mercadorias', 'Funcionários', 'Definições']) await expect(ligacao(principal, n)).toHaveCount(0);
-  await expect(principal.getByRole('button', { name: /Terminar sessão/ })).toBeVisible();
-  evidencia(info, 'navegacao do caixa', 'barra Inicio, Vendas, Mais; Mais com Caixa e Clientes; sem engrenagem', JSON.stringify({ engrenagem }));
+  const area = await areaMais(page);
+  if (!largo(page)) {
+    const nomes = (await area.getByRole('link').allInnerTexts()).map((t) => t.trim());
+    expect(nomes).toEqual(['Caixa', 'Clientes']);
+  }
+  for (const n of ['Caixa', 'Clientes']) await expect(ligacao(area, n)).toHaveCount(1);
+  for (const n of ['Relatórios', 'Mercadorias', 'Funcionários', 'Definições']) await expect(ligacao(area, n)).toHaveCount(0);
+  const sair = area.getByRole('button', { name: /Terminar sessão/ });
+  await expect(sair).toBeVisible();
+  await expect(sair).toHaveClass(/bg-vermelho/);
+  await sair.click();
+  await expect(page.getByRole('alertdialog', { name: 'Terminar sessão?' })).toBeVisible();
+  evidencia(info, 'navegacao do caixa', 'barra Inicio, Vendas, Mais; quadrados Caixa e Clientes; sem engrenagem; Terminar sessao vermelho com confirmacao', JSON.stringify({ engrenagem }));
 });
 
 test('Armazem: entra em Mercadorias, tem Alertas e Mais so com Terminar sessao', async ({ page }, info) => {
@@ -119,10 +163,9 @@ test('Armazem: entra em Mercadorias, tem Alertas e Mais so com Terminar sessao',
   const engrenagem = await page.getByRole('link', { name: 'Definições' }).count();
   expect(engrenagem).toBe(0);
 
-  await page.goto('/mais');
-  const principal = page.getByRole('main');
-  await expect(principal.getByRole('link')).toHaveCount(0);
-  await expect(principal.getByRole('button', { name: /Terminar sessão/ })).toBeVisible();
+  const area = await areaMais(page);
+  if (!largo(page)) await expect(area.getByRole('link')).toHaveCount(0);
+  await expect(area.getByRole('button', { name: /Terminar sessão/ })).toBeVisible();
 
   await page.goto('/alertas');
   await expect(page.getByRole('heading', { name: 'Alertas' })).toBeVisible();

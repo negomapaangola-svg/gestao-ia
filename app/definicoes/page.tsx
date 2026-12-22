@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { ChevronRight, Store, Users } from "lucide-react";
+import { ChevronRight, Store } from "lucide-react";
 import { exigirContexto } from "@/lib/sessao";
 import { PAPEIS_ROTA } from "@/lib/modulos";
+import { sair } from "@/app/(auth)/actions";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { BotaoTerminarSessao } from "@/components/ui/botao-terminar-sessao";
 
 export default async function Definicoes() {
   const ctx = await exigirContexto([...PAPEIS_ROTA["/definicoes"]]);
@@ -25,14 +27,7 @@ export default async function Definicoes() {
           <ChevronRight size={20} />
         </Card>
       </Link>
-      <Link href="/definicoes/utilizadores">
-        <Card className="flex items-center justify-between">
-          <span className="flex items-center gap-3">
-            <Users size={22} strokeWidth={1.8} /> Funcionários
-          </span>
-          <ChevronRight size={20} />
-        </Card>
-      </Link>
+      <BotaoTerminarSessao acao={sair} />
     </main>
   );
 }

@@ -1,14 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Sora } from "next/font/google";
-import { LogOut } from "lucide-react";
 import "./globals.css";
 import { RegistarSW } from "@/components/registar-sw";
 import { BarraNavegacao } from "@/components/ui/barra-navegacao";
-import { BotaoSubmit } from "@/components/ui/botao-submit";
+import { BotaoTerminarSessao } from "@/components/ui/botao-terminar-sessao";
 import { CabecalhoMarca } from "@/components/ui/cabecalho-marca";
 import { sair } from "@/app/(auth)/actions";
 import { getContexto, type Contexto } from "@/lib/sessao";
-import { navegacaoDoPapel } from "@/lib/modulos";
+import { itensFolhaMais, navegacaoDoPapel } from "@/lib/modulos";
 import { lerAlertas } from "@/features/relatorios/dados";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -56,14 +55,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <BarraNavegacao
             barra={nav.barra}
             mais={nav.mais}
+            folha={itensFolhaMais(nav)}
             pontos={pontos}
-            rodape={
-              <form action={sair}>
-                <BotaoSubmit variante="secundario">
-                  <LogOut size={20} aria-hidden /> Terminar sessão
-                </BotaoSubmit>
-              </form>
-            }
+            // O Dono termina a sessao em Definicoes. Caixa e Armazem nao tem Definicoes: ate existir "O meu perfil" mantem-no aqui.
+            rodape={ctx.papel === "dono" ? null : <BotaoTerminarSessao acao={sair} />}
           />
         ) : null}
         <RegistarSW />

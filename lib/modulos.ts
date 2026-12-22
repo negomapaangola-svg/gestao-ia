@@ -7,6 +7,7 @@ export type GrupoMais = { titulo: string; itens: ItemNav[] };
 export type Navegacao = { barra: ItemNav[]; mais: GrupoMais[]; canto: ItemNav | null; entrada: string };
 
 // Fonte unica das rotas por papel. O menu e os guardas das paginas usam esta tabela.
+// "/mais" nao e uma pagina: o item abre o BottomSheet na barra do telemovel.
 export const PAPEIS_ROTA = {
   "/": ["dono", "caixa", "armazem"],
   "/mais": ["dono", "caixa", "armazem"],
@@ -68,6 +69,14 @@ export function navegacaoDoPapel(papel: Papel): Navegacao {
 
 export function todosOsItens(nav: Navegacao): ItemNav[] {
   return [...nav.barra, ...nav.mais.flatMap((g) => g.itens), ...(nav.canto ? [nav.canto] : [])];
+}
+
+// Ordem dos quadrados do BottomSheet do Mais (so os modulos que o papel pode abrir).
+const ORDEM_FOLHA = ["/caixa", "/clientes", "/relatorios", "/definicoes/utilizadores"];
+
+export function itensFolhaMais(nav: Navegacao): ItemNav[] {
+  const itens = nav.mais.flatMap((g) => g.itens);
+  return ORDEM_FOLHA.map((h) => itens.find((i) => i.href === h)).filter((i): i is ItemNav => Boolean(i));
 }
 
 export const VE_LUCRO: Papel[] = ["dono"];

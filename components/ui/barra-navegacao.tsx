@@ -2,13 +2,12 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { GrupoMais, ItemNav } from "@/lib/modulos";
 import { BottomSheet } from "./bottom-sheet";
 import { ICONES_NAV } from "./icones-nav";
 
-type Props = { barra: ItemNav[]; mais: GrupoMais[]; pontos: string[]; rodape: ReactNode };
+type Props = { barra: ItemNav[]; mais: GrupoMais[]; folha: ItemNav[]; pontos: string[]; rodape: ReactNode };
 
 function Ponto({ visivel }: { visivel: boolean }) {
   if (!visivel) return null;
@@ -20,7 +19,7 @@ function Ponto({ visivel }: { visivel: boolean }) {
   );
 }
 
-export function BarraNavegacao({ barra, mais, pontos, rodape }: Props) {
+export function BarraNavegacao({ barra, mais, folha, pontos, rodape }: Props) {
   const caminho = usePathname();
   const [maisAberto, setMaisAberto] = useState(false);
   const fechar = useCallback(() => setMaisAberto(false), []);
@@ -30,7 +29,7 @@ export function BarraNavegacao({ barra, mais, pontos, rodape }: Props) {
 
   const hrefsMais = mais.flatMap((g) => g.itens.map((i) => i.href));
   const noItem = (h: string) => (h === "/" ? caminho === "/" : caminho === h || caminho.startsWith(h + "/"));
-  const ativoBarra = (i: ItemNav) => (i.href === "/mais" ? maisAberto || caminho === "/mais" || hrefsMais.some(noItem) : noItem(i.href));
+  const ativoBarra = (i: ItemNav) => (i.href === "/mais" ? maisAberto || hrefsMais.some(noItem) : noItem(i.href));
   const itemBarra = (ativo: boolean) => cn("relative flex h-full w-full min-w-16 flex-col items-center justify-center gap-1 text-xs", ativo ? "font-semibold text-verde" : "text-carvao");
 
   const linha = "relative flex min-h-12 items-center gap-3 rounded-[var(--radius-md)] px-3 text-sm";
@@ -73,23 +72,21 @@ export function BarraNavegacao({ barra, mais, pontos, rodape }: Props) {
       </nav>
 
       <BottomSheet aberto={maisAberto} aoFechar={fechar} titulo="Mais">
-        {mais.map((g) => (
-          <section key={g.titulo} aria-labelledby={`folha-${g.titulo}`} className="flex flex-col gap-2">
-            <h3 id={`folha-${g.titulo}`} className="text-sm font-semibold text-carvao">{g.titulo}</h3>
-            {g.itens.map((i) => {
+        {folha.length > 0 ? (
+          <ul className="grid grid-cols-3 gap-3">
+            {folha.map((i) => {
               const Icone = ICONES_NAV[i.icone];
               return (
-                <Link key={i.href} href={i.href} onClick={fechar} className="flex min-h-12 items-center justify-between rounded-[var(--radius-md)] border border-cinza px-3 text-carvao">
-                  <span className="flex items-center gap-3">
-                    <Icone size={22} strokeWidth={1.8} aria-hidden />
+                <li key={i.href}>
+                  <Link href={i.href} onClick={fechar} className="flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-[var(--radius-md)] border border-cinza bg-bege p-2 text-center text-sm leading-tight text-carvao">
+                    <Icone size={28} strokeWidth={1.8} aria-hidden />
                     {i.titulo}
-                  </span>
-                  <ChevronRight size={20} aria-hidden />
-                </Link>
+                  </Link>
+                </li>
               );
             })}
-          </section>
-        ))}
+          </ul>
+        ) : null}
         {rodape}
       </BottomSheet>
 
