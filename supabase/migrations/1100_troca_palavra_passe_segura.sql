@@ -67,15 +67,21 @@ create or replace function public.concluir_troca_palavra_passe()
 as $function$
 declare
   v_uid uuid := (select auth.uid());
+  v_pendente boolean;
   v_guardado text;
   v_atual text;
 begin
   if v_uid is null then
     raise exception 'Sem sessao' using errcode = '42501';
   end if;
+  select coalesce(bool_or(f.trocar_palavra_passe), false) into v_pendente
+    from public.funcionarios f where f.user_id = v_uid;
+  if not v_pendente then
+    return;
+  end if;
   select hash into v_guardado from public.funcionarios_senha_provisoria where user_id = v_uid;
   select encrypted_password into v_atual from auth.users where id = v_uid;
-  if v_guardado is not null and v_atual is not distinct from v_guardado then
+  if v_guardado is null or v_atual is not distinct from v_guardado then
     raise exception 'Palavra-passe ainda nao foi alterada' using errcode = '22023';
   end if;
   update public.funcionarios set trocar_palavra_passe = false where user_id = v_uid;
