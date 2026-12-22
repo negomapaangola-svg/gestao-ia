@@ -53,7 +53,7 @@ begin
   assert (select count(*) from public.funcionarios_auditoria where loja_id = loja and acao = 'turno' and funcionario_id is null and antes is null) = 4, 'Criacao de turnos auditada sem funcionario';
   assert exists (select 1 from public.funcionarios_auditoria where loja_id = loja and acao = 'tolerancia' and antes->>'tolerancia_min' = '0' and depois->>'tolerancia_min' = '5' and feito_por = dono), 'Tolerancia auditada com o autor';
   assert (select count(*) from public.funcionarios_auditoria where loja_id = loja and acao = 'tolerancia') = 1, 'Repetir a mesma tolerancia nao regista';
-  assert (select turno_id from public.funcionarios where id = ficha) = t1 and (select turno from public.funcionarios where id = ficha) = 'Manha', 'Turno atribuido ao funcionario';
+  assert (select turno_id from public.funcionarios where id = ficha) = t1 and (select turno from public.funcionarios where id = ficha) = 'dia_todo', 'Turno atribuido; o texto antigo fica intacto';
 
   -- Caixa marca a propria entrada: 10 minutos depois do inicio, com 5 de tolerancia.
   perform set_config('request.jwt.claims', json_build_object('sub', caixa, 'role', 'authenticated')::text, true);
@@ -128,7 +128,7 @@ begin
   perform public.guardar_turno(loja, t1, 'Manha 2', ini1, fim1, true);
   perform public.guardar_turno(loja, t3, 'Futuro', ini3, fim3, false);
   reset role;
-  assert (select turno from public.funcionarios where id = ficha) = 'Manha 2', 'Nome novo propaga-se a ficha';
+  assert (select t.nome from public.turnos t join public.funcionarios f on f.turno_id = t.id where f.id = ficha) = 'Manha 2', 'Nome novo aparece na ficha via turno_id';
 
   perform set_config('request.jwt.claims', json_build_object('sub', u3, 'role', 'authenticated')::text, true);
   set local role authenticated;
