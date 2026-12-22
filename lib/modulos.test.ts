@@ -15,27 +15,27 @@ test("Dono: barra, Mais agrupado e engrenagem", () => {
   assert.equal(n.canto?.href, "/definicoes");
 });
 
-test("Caixa: barra curta, sem engrenagem nem Mercadorias, Relatorios ou Funcionarios", () => {
+test("Caixa: barra curta, Entrada no Mais, sem engrenagem nem Mercadorias, Relatorios ou Funcionarios", () => {
   const n = navegacaoDoPapel("caixa");
   assert.deepEqual(titulos(n.barra), ["Início", "Vendas", "Mais"]);
-  assert.deepEqual(titulos(n.mais.flatMap((g: { itens: { titulo: string }[] }) => g.itens)), ["Caixa", "Clientes"]);
+  assert.deepEqual(titulos(n.mais.flatMap((g: { itens: { titulo: string }[] }) => g.itens)), ["Caixa", "Entrada", "Clientes"]);
   const todos = titulos(todosOsItens(n));
   for (const proibido of ["Definições", "Mercadorias", "Relatórios", "Funcionários", "Alertas"]) assert.ok(!todos.includes(proibido), proibido);
 });
 
-test("Armazem: Mercadorias, Alertas e Mais vazio; entra em Mercadorias", () => {
+test("Armazem: Mercadorias, Alertas e Mais so com Entrada; entra em Mercadorias", () => {
   const n = navegacaoDoPapel("armazem");
   assert.deepEqual(titulos(n.barra), ["Mercadorias", "Alertas", "Mais"]);
-  assert.equal(n.mais.length, 0);
+  assert.deepEqual(titulos(n.mais.flatMap((g: { itens: { titulo: string }[] }) => g.itens)), ["Entrada"]);
   assert.equal(n.entrada, "/mercadorias");
   const todos = titulos(todosOsItens(n));
   for (const proibido of ["Definições", "Vendas", "Caixa", "Clientes", "Relatórios", "Funcionários", "Início"]) assert.ok(!todos.includes(proibido), proibido);
 });
 
-test("quadrados do Mais: ordem Caixa, Clientes, Relatorios, Funcionarios e so o que o papel pode abrir", () => {
+test("quadrados do Mais: ordem Caixa, Clientes, Relatorios, Funcionarios, Entrada e so o que o papel pode abrir", () => {
   assert.deepEqual(titulos(itensFolhaMais(navegacaoDoPapel("dono"))), ["Caixa", "Clientes", "Relatórios", "Funcionários"]);
-  assert.deepEqual(titulos(itensFolhaMais(navegacaoDoPapel("caixa"))), ["Caixa", "Clientes"]);
-  assert.deepEqual(itensFolhaMais(navegacaoDoPapel("armazem")), []);
+  assert.deepEqual(titulos(itensFolhaMais(navegacaoDoPapel("caixa"))), ["Caixa", "Clientes", "Entrada"]);
+  assert.deepEqual(titulos(itensFolhaMais(navegacaoDoPapel("armazem"))), ["Entrada"]);
 });
 
 test("o que esta na barra nao se repete no Mais", () => {
