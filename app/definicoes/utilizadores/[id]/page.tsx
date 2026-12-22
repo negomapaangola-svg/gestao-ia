@@ -115,7 +115,7 @@ export default async function Funcionario({ params, searchParams }: Props) {
                 ))}
               </select>
             </div>
-            {turnos.length === 0 ? <p className="text-sm">Ainda não há turnos. Cria um em Definições > Turnos.</p> : null}
+            {turnos.length === 0 ? <p className="text-sm">Ainda não há turnos. Cria um em Turnos, nas Definições.</p> : null}
             <BotaoSubmit variante="secundario">Guardar turno</BotaoSubmit>
           </form>
         </Card>
