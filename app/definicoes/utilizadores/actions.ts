@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getContexto } from "@/lib/sessao";
 import { chamarRpc, type EstadoCriar } from "@/lib/funcionarios-rpc";
 import { avaliarSenha } from "@/lib/seguranca/senha";
+import { lerCentimos } from "@/lib/valores";
 import type { Estado } from "@/app/(auth)/actions";
 
 const TURNOS = ["manha", "tarde", "dia_todo"];
@@ -20,20 +21,23 @@ function ler(fd: FormData, campo: string): string {
   return String(fd.get(campo) ?? "").trim();
 }
 
+// Salario em Kz lido pelo modulo partilhado: "5.000", "5 000" e "5000,50" sao aceites; ponto decimal e recusado.
 function lerSalario(fd: FormData) {
-  const texto = ler(fd, "salario").replace(",", ".");
+  const texto = ler(fd, "salario");
   const periodo = ler(fd, "periodo") || "mensal";
   const usado = ler(fd, "usado") || periodo;
   const dias = Number(ler(fd, "dias") || "5");
-  const valor = texto === "" ? null : Number(texto);
+  const leitura = texto === "" ? null : lerCentimos(texto);
+  const valor = leitura && leitura.ok ? leitura.valor / 100 : null;
+  const erroValor = leitura && !leitura.ok ? leitura.erro : null;
   const valido =
-    (valor === null || (Number.isFinite(valor) && valor >= 0)) &&
+    erroValor === null &&
     PERIODOS.includes(periodo) &&
     PERIODOS.includes(usado) &&
     Number.isInteger(dias) &&
     dias >= 1 &&
     dias <= 7;
-  return { valor, periodo, usado, dias, valido };
+  return { valor, periodo, usado, dias, valido, erro: erroValor ?? "Salário inválido." };
 }
 
 export async function adicionarUtilizador(_prev: EstadoCriar, fd: FormData): Promise<EstadoCriar> {
@@ -50,7 +54,7 @@ export async function adicionarUtilizador(_prev: EstadoCriar, fd: FormData): Pro
   if (nome.length < 1 || nome.length > 120) return { erro: "Escreve o nome." };
   if (papel !== "caixa" && papel !== "armazem") return { erro: "Escolhe o papel." };
   if (!TURNOS.includes(turno)) return { erro: "Turno inválido." };
-  if (!sal.valido) return { erro: "Salário inválido." };
+  if (!sal.valido) return { erro: sal.erro };
   if (inicio && !/^\d{4}-\d{2}-\d{2}$/.test(inicio)) return { erro: "Data de início inválida." };
 
   const admin = createAdminClient();
@@ -146,7 +150,7 @@ export async function editarFuncionario(id: string, _prev: Estado, fd: FormData)
   const sal = lerSalario(fd);
   if (nome.length < 1 || nome.length > 120) return { erro: "Escreve o nome." };
   if (turno && !TURNOS.includes(turno)) return { erro: "Turno inválido." };
-  if (!sal.valido) return { erro: "Salário inválido." };
+  if (!sal.valido) return { erro: sal.erro };
   const supabase = await createClient();
   const { error } = await chamarRpc(supabase, "editar_funcionario", {
     p_loja: ctx.lojaId,
