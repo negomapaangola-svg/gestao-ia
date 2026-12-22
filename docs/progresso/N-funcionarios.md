@@ -1,11 +1,11 @@
 # Sessão N — Gestão de funcionários
 
-## Estado (2026-12-22, 14:15 WAT)
-- Fase 2 (histórico de auditoria) no PR #32, branch `feat/n-funcionarios-fase2`, ainda em rascunho e sem merge. Commits: `17887ca` (migração `1004` e teste SQL), `709a860` (assert do teste corrigido de 4 para 5), `2307673` (histórico na ficha) e `f2be071` (histórico em ecrã próprio com ícone de relógio na ficha).
+## Estado (2026-12-22, 14:20 WAT)
+- Fase 2 (histórico de auditoria) no PR #32, branch `feat/n-funcionarios-fase2`, ainda em rascunho e sem merge. Commits: `17887ca` (migração `1004` e teste SQL), `709a860` (assert do teste corrigido de 4 para 5), `2307673` (histórico na ficha), `f2be071` (histórico em ecrã próprio com ícone de relógio na ficha) e `912a29d` (documentação).
 - Os quatro checks do commit `f2be071` passaram: `sql`, `qualidade`, `verificar` e `e2e` (o `e2e` terminou às 00:08 WAT de 22/12). O check do Vercel não correu por webhook: a Vercel recusou o deploy automático por limite diário do plano gratuito (402). Preview criado à mão em 22/12 às 10:08 WAT: `dpl_4t5MoiFERuQuM43hmnfoLoMr1U4i`, estado READY, commit `f2be071`, com o alias da branch atribuído.
 - Migração `1004_equipa_auditoria` aplicada em produção em 21/12, depois de aprovação do Dono. Verificado na base: migração registada, tabela `funcionarios_auditoria` com RLS ativa e função `historico_funcionario` criada. A tabela tinha 0 linhas nesse momento.
 - Verificação posterior em produção: 1 evento, uma alteração salarial de Domingos Mabondo, às 23:53 WAT de 21/12, com autor identificado. Resultado de um teste manual; como a auditoria só se acrescenta, a linha não pode ser apagada.
-- Em 22/12 o Dono encontrou o ícone de relógio no preview e confirmou. Não há registo individual dos restantes testes manuais (eventos de edição, estado e papel, permissões de Caixa e Armazém, isolamento entre lojas no ecrã) nem capturas a 390 e 1440 px.
+- Em 22/12 o Dono encontrou o ícone de relógio no preview e confirmou. O Dono executou ainda os testes manuais do plano (eventos de edição, salário, estado com motivo e papel; histórico vazio e «Ver mais»; permissões de Caixa e Armazém; isolamento entre lojas) e confirmou que passaram. A confirmação é do Dono; não há registo individual por item. Não há capturas a 390 e 1440 px.
 - Fase 1 integrada na `main` pelo PR #27 (`31df550`, branch `93e4617`). O Dono confirmou os testes na `main` e o ecrã Equipa e contactos. Não há registo individual dos testes manuais de modais, toasts ou reutilização do email, nem capturas a 390 e 1440 px.
 - PR #29 integrado na `main` às 22:18 WAT, no commit `10a5d0d`. Antes do merge, os cinco checks do commit `2fa6ce0` passaram: `qualidade`, `verificar`, `sql`, `e2e` e `Vercel Preview Comments`. O `e2e` terminou às 22:07:36 WAT.
 - O PR #29 integrou a documentação, a definição de `concluir_troca_palavra_passe` na migração reconstruída e os dois ficheiros de testes SQL. Não foi reaplicada nenhuma migração em produção.
@@ -37,7 +37,7 @@
 ## Pendentes
 1. Verificar se há funcionários bloqueados antes da correção com o email ainda preso. Só libertar manualmente se for necessário reutilizar o email.
 2. Unificar `components/ui/toast.tsx` e `components/ui/aviso-topo.tsx` e avaliar a extensão a outros ecrãs.
-3. Registar os testes manuais por item e as capturas a 390 e 1440 px, da Fase 1 e do histórico da Fase 2.
+3. Registar as capturas a 390 e 1440 px, da Fase 1 e do histórico da Fase 2, e os testes manuais da Fase 1 por item.
 4. Rever os avisos de segurança e desempenho do Supabase.
 5. Preparar backup; não existia no último registo e o risco foi aceite pelo Dono.
 6. Fase 2: retirar o PR #32 de rascunho e obter a aprovação do Dono para o merge. Limitações conhecidas: só o salário base é auditado (alterar apenas o período não gera evento) e a migração `1001` ainda não foi revista para decidir se o período também deve ser auditado. Fase 3: turnos configuráveis. Fase 4: salários em Despesas e Lucro.
