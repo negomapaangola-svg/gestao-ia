@@ -28,12 +28,6 @@ function evidencia(info, passo, esperado, observado) {
   fs.appendFileSync('evidencias/evidencias.jsonl', JSON.stringify(linha) + String.fromCharCode(10));
 }
 
-async function utilizadorId(mail) {
-  const { data, error } = await admin.auth.admin.listUsers({ perPage: 1000 });
-  if (error) throw error;
-  return data.users.find((u) => u.email === mail)?.id;
-}
-
 async function stockPorArmazem(loja) {
   const { data: st, error: e1 } = await admin.from('stock_armazem').select('quantidade, armazem_id').eq('loja_id', loja);
   if (e1) throw e1;
@@ -58,19 +52,24 @@ async function entrarNaUI(page, mail) {
   await page.waitForURL((u) => u.pathname !== '/login');
 }
 
-test('registo cria a conta e abre a criacao da loja', async ({ page }, info) => {
-  email = `e2e-${info.project.name}-${Date.now()}@teste.local`;
+test('registo publico fechado', async ({ page }, info) => {
+  await page.context().clearCookies();
   await page.goto('/registo');
-  await page.locator('input[name=email]').fill(email);
-  await page.locator('input[name=password]').fill(SENHA);
-  await page.getByRole('button', { name: 'Criar conta' }).click();
+  await page.waitForURL('**/login');
+  const criar = await page.getByText('Criar conta').count();
+  evidencia(info, 'registo fechado', '/registo redireciona para /login e nao ha Criar conta', `url=${new URL(page.url()).pathname}; criar conta visivel: ${criar}`);
+  expect(criar).toBe(0);
+});
+
+test('conta criada pelo administrador entra e abre a criacao da loja', async ({ page }, info) => {
+  email = `e2e-${info.project.name}-${Date.now()}@teste.local`;
+  const { data, error } = await admin.auth.admin.createUser({ email, password: SENHA, email_confirm: true });
+  expect(error).toBeNull();
+  uidDono = data.user.id;
+  await entrarNaUI(page, email);
   await page.waitForURL('**/loja/nova');
-  uidDono = await utilizadorId(email);
+  evidencia(info, 'conta do administrador', 'entra e e redirecionada para /loja/nova', 'redirecionada');
   expect(uidDono).toBeTruthy();
-  const { data } = await admin.auth.admin.getUserById(uidDono);
-  const confirmada = Boolean(data.user.email_confirmed_at);
-  evidencia(info, 'registo', 'conta criada e redirecionada para /loja/nova', `redirecionada; conta ja confirmada sem e-mail: ${confirmada}`);
-  expect(confirmada).toBe(true);
 });
 
 test('criar loja cria os dois armazens por defeito', async ({ page }, info) => {

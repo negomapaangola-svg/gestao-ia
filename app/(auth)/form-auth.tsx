@@ -1,12 +1,11 @@
 "use client";
 import { useActionState } from "react";
-import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { BotaoSubmit } from "@/components/ui/botao-submit";
-import { entrar, registar } from "./actions";
+import { entrar } from "./actions";
 
-export function FormAuth({ modo }: { modo: "entrar" | "registar" }) {
-  const [estado, acao] = useActionState(modo === "entrar" ? entrar : registar, undefined);
+export function FormAuth(_props: { modo?: "entrar" }) {
+  const [estado, acao] = useActionState(entrar, undefined);
   return (
     <form action={acao} className="flex flex-col gap-4">
       <Input rotulo="Email" name="email" type="email" autoComplete="email" required />
@@ -14,8 +13,7 @@ export function FormAuth({ modo }: { modo: "entrar" | "registar" }) {
         rotulo="Palavra-passe"
         name="password"
         type="password"
-        autoComplete={modo === "entrar" ? "current-password" : "new-password"}
-        minLength={modo === "registar" ? 8 : undefined}
+        autoComplete="current-password"
         required
         aria-invalid={estado?.erro ? true : undefined}
         aria-describedby={estado?.erro ? "auth-erro" : undefined}
@@ -23,10 +21,7 @@ export function FormAuth({ modo }: { modo: "entrar" | "registar" }) {
       <div role="alert" id="auth-erro" className={estado?.erro ? "text-sm text-vermelho" : "sr-only"}>
         {estado?.erro}
       </div>
-      <BotaoSubmit>{modo === "entrar" ? "Entrar" : "Criar conta"}</BotaoSubmit>
-      <Link href={modo === "entrar" ? "/registo" : "/login"} className="text-center text-sm text-carvao underline">
-        {modo === "entrar" ? "Criar conta" : "Já tenho conta"}
-      </Link>
+      <BotaoSubmit>Entrar</BotaoSubmit>
     </form>
   );
 }
