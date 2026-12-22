@@ -131,10 +131,10 @@ test('Terminar sessao so em Definicoes: botao vermelho com confirmacao e sem Fun
   evidencia(info, 'terminar sessao', 'botao vermelho em Definicoes; modal de confirmacao; cancelar mantem a sessao; confirmar sai', 'ok');
 });
 
-test('Caixa: barra curta, Mais com Caixa e Clientes e sem engrenagem', async ({ page }, info) => {
+test('Caixa: barra curta, Mais com Caixa, Clientes e Entrada e sem engrenagem', async ({ page }, info) => {
   await entrarNaUI(page, mailCaixa);
   await page.goto('/');
-  const visiveis = largo(page) ? ['Início', 'Vendas', 'Caixa', 'Clientes'] : ['Início', 'Vendas'];
+  const visiveis = largo(page) ? ['Início', 'Vendas', 'Caixa', 'Clientes', 'Entrada'] : ['Início', 'Vendas'];
   const ausentes = ['Mercadorias', 'Relatórios', 'Funcionários', 'Alertas', 'Definições'];
   await verMenu(page, visiveis, ausentes);
   const engrenagem = await page.getByRole('link', { name: 'Definições' }).count();
@@ -143,19 +143,19 @@ test('Caixa: barra curta, Mais com Caixa e Clientes e sem engrenagem', async ({ 
   const area = await areaMais(page);
   if (!largo(page)) {
     const nomes = (await area.getByRole('link').allInnerTexts()).map((t) => t.trim());
-    expect(nomes).toEqual(['Caixa', 'Clientes']);
+    expect(nomes).toEqual(['Caixa', 'Clientes', 'Entrada']);
   }
-  for (const n of ['Caixa', 'Clientes']) await expect(ligacao(area, n)).toHaveCount(1);
+  for (const n of ['Caixa', 'Clientes', 'Entrada']) await expect(ligacao(area, n)).toHaveCount(1);
   for (const n of ['Relatórios', 'Mercadorias', 'Funcionários', 'Definições']) await expect(ligacao(area, n)).toHaveCount(0);
   const sair = area.getByRole('button', { name: /Terminar sessão/ });
   await expect(sair).toBeVisible();
   await expect(sair).toHaveClass(/bg-vermelho/);
   await sair.click();
   await expect(page.getByRole('alertdialog', { name: 'Terminar sessão?' })).toBeVisible();
-  evidencia(info, 'navegacao do caixa', 'barra Inicio, Vendas, Mais; quadrados Caixa e Clientes; sem engrenagem; Terminar sessao vermelho com confirmacao', JSON.stringify({ engrenagem }));
+  evidencia(info, 'navegacao do caixa', 'barra Inicio, Vendas, Mais; quadrados Caixa, Clientes e Entrada; sem engrenagem; Terminar sessao vermelho com confirmacao', JSON.stringify({ engrenagem }));
 });
 
-test('Armazem: entra em Mercadorias, tem Alertas e Mais so com Terminar sessao', async ({ page }, info) => {
+test('Armazem: entra em Mercadorias, tem Alertas e Mais com Entrada e Terminar sessao', async ({ page }, info) => {
   await entrarNaUI(page, mailArm);
   await page.goto('/');
   expect(new URL(page.url()).pathname).toBe('/mercadorias');
@@ -164,7 +164,8 @@ test('Armazem: entra em Mercadorias, tem Alertas e Mais so com Terminar sessao',
   expect(engrenagem).toBe(0);
 
   const area = await areaMais(page);
-  if (!largo(page)) await expect(area.getByRole('link')).toHaveCount(0);
+  if (!largo(page)) await expect(area.getByRole('link')).toHaveCount(1);
+  await expect(ligacao(area, 'Entrada')).toHaveCount(1);
   await expect(area.getByRole('button', { name: /Terminar sessão/ })).toBeVisible();
 
   await page.goto('/alertas');
@@ -172,7 +173,7 @@ test('Armazem: entra em Mercadorias, tem Alertas e Mais so com Terminar sessao',
   await expect(page.getByRole('main').getByText('Produto Alerta')).toBeVisible();
   const texto = await page.getByRole('main').innerText();
   expect(/Kz|Lucro|Venda|Cliente/i.test(texto)).toBe(false);
-  evidencia(info, 'navegacao do armazem', 'entra em Mercadorias; barra Mercadorias, Alertas, Mais; Alertas sem Kz, lucro, venda nem cliente', JSON.stringify({ engrenagem, semDinheiro: !/Kz|Lucro|Venda|Cliente/i.test(texto) }));
+  evidencia(info, 'navegacao do armazem', 'entra em Mercadorias; barra Mercadorias, Alertas, Mais; Mais com Entrada; Alertas sem Kz, lucro, venda nem cliente', JSON.stringify({ engrenagem, semDinheiro: !/Kz|Lucro|Venda|Cliente/i.test(texto) }));
 });
 
 test('Caixa abre enderecos escritos a mao: todos bloqueados', async ({ page }, info) => {
