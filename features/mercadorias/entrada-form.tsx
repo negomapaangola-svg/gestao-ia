@@ -11,7 +11,13 @@ import { lerPrecoMercadoria, lerQuantidadeMercadoria } from "./valores";
 import type { Armazem, Unidade } from "./tipos";
 
 type ProdutoOpcao = { id: string; nome: string; unidade: Unidade; preco_venda: number };
-type Props = { produtos: ProdutoOpcao[]; armazens: Armazem[]; produtoInicial?: string };
+type Props = {
+  produtos: ProdutoOpcao[];
+  armazens: Armazem[];
+  produtoInicial?: string;
+  erroLista?: boolean;
+  erroArmazens?: boolean;
+};
 
 const NOVO = "__novo__";
 const CAMPO =
@@ -21,7 +27,12 @@ function kzParaTexto(valor: number): string {
   return String(valor).replace(".", ",");
 }
 
-export function EntradaForm({ produtos, armazens, produtoInicial }: Props) {
+function dataPortuguesa(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : iso;
+}
+
+export function EntradaForm({ produtos, armazens, produtoInicial, erroLista = false, erroArmazens = false }: Props) {
   const router = useRouter();
   const inicial = produtos.find((p) => p.id === produtoInicial);
   const [passo, setPasso] = useState<1 | 2>(1);
@@ -89,6 +100,21 @@ export function EntradaForm({ produtos, armazens, produtoInicial }: Props) {
       </span>
     </div>
   );
+
+  if (erroLista || erroArmazens) {
+    return (
+      <section className="flex flex-col gap-4">
+        <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-vermelho p-4 text-carvao">
+          <p className="text-sm">
+            {erroLista ? "Não foi possível consultar as mercadorias." : "Não foi possível consultar os armazéns."}
+          </p>
+          <Button variante="secundario" type="button" onClick={() => router.refresh()}>
+            Tentar novamente
+          </Button>
+        </div>
+      </section>
+    );
+  }
 
   if (passo === 1) {
     return (
@@ -178,14 +204,17 @@ export function EntradaForm({ produtos, armazens, produtoInicial }: Props) {
         </p>
         <p className="border-b border-cinza py-3 text-base text-carvao">Custo {formatarKz(c ?? 0)}</p>
         {blocoMargem}
-        {validade ? <p className="border-b border-cinza py-3 text-base text-carvao">Validade {validade}</p> : null}
+        {validade ? (
+          <p className="border-b border-cinza py-3 text-base text-carvao">Validade {dataPortuguesa(validade)}</p>
+        ) : null}
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex gap-2" role="group" aria-label="Armazém">
         {armazens.map((a, i) => (
           <button
             key={a.id}
             type="button"
+            aria-pressed={armazemId === a.id}
             onClick={() => setArmazemId(a.id)}
             className={cn(
               "h-12 flex-1 rounded-xl border border-cinza px-3 text-sm text-carvao",
@@ -198,12 +227,12 @@ export function EntradaForm({ produtos, armazens, produtoInicial }: Props) {
       </div>
 
       {erro ? <p className="text-sm text-vermelho">{erro}</p> : null}
-      <button type="button" onClick={() => setPasso(1)} className="text-sm text-carvao underline">
+      <button type="button" onClick={() => setPasso(1)} className="h-12 text-sm text-carvao underline">
         Voltar
       </button>
       <div className="h-32" />
       <Button fixo disabled={pendente || !armazemId} onClick={confirmar}>
-        Confirmar
+        {pendente ? "A confirmar" : "Confirmar"}
       </Button>
     </section>
   );
