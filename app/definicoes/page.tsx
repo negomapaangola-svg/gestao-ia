@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, LogOut, Phone, Store, Users } from "lucide-react";
+import { ChevronRight, Clock, LogOut, Phone, Store, Users } from "lucide-react";
 import { exigirContexto } from "@/lib/sessao";
 import { sair } from "@/app/(auth)/actions";
 import { Card } from "@/components/ui/card";
@@ -47,6 +47,16 @@ export default async function Definicoes() {
           </Card>
         </Link>
       )}
+      {ctx.papel === "dono" ? (
+        <Link href="/definicoes/turnos">
+          <Card className="flex items-center justify-between">
+            <span className="flex items-center gap-3">
+              <Clock size={22} strokeWidth={1.8} /> Turnos
+            </span>
+            <ChevronRight size={20} />
+          </Card>
+        </Link>
+      ) : null}
       <form action={sair}>
         <BotaoSubmit variante="secundario">
           <LogOut size={20} /> Terminar sessão
