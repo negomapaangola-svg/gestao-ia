@@ -115,7 +115,7 @@ test('Armazem so atua em Mercadorias: transfere e edita pela interface', async (
   await page.goto('/');
   expect(new URL(page.url()).pathname).toBe('/mercadorias');
   await page.goto('/alertas');
-  await expect(page.getByRole('heading', { name: 'Alertas' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Alertas', exact: true })).toBeVisible();
   const semVendas = await page.getByText('Vendas de Hoje').count();
   expect(semVendas).toBe(0);
 
