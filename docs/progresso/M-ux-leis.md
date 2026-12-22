@@ -71,7 +71,7 @@ Base de partida: `main` em `afc423f37fc7f60d555162e9c455e04973304454`.
 
 **Decisão.** Só testes: `#CA8A04` acrescentado às cores permitidas e seletor trocado por `getByRole('button', { name: 'Ver mais' })`. Sem alterações à aplicação, a `docs/CONTRATO.md` ou migrações.
 
-**Nota.** O contrato (Sessão K, opção B) diz que não há amarelo fora da paleta. Manter o `#CA8A04` em `fundoLucro` contraria essa regra; o teste de cores deixa de o apanhar. Fica para decisão do Dono.
+**Nota (atualizada em 2026-12-22).** Na altura do PR #23, manter o `#CA8A04` em `fundoLucro` contrariava o contrato (Sessão K, opção B: sem amarelo fora da paleta). Na `main` atual já não há amarelo: `fundoLucro` devolve texto vazio e só a barra lateral do cartão de lucro leva cor. O teste `04-contrato-visual.spec.mjs` permite só `F8FAFC`, `0B3F43`, `0F766E`, `B4534B` e `E2E8E6` e descreve-se como «sem amarelo». O `e2e` do PR #45 passou com esse teste. A decisão pendente sobre manter ou remover o amarelo deixa de ter objeto. A pesquisa de código do GitHub não foi fiável (zero resultados, marcada como incompleta); a conclusão assenta na leitura direta do teste e de `apresentacao.ts`. Pastas fora das que o teste percorre (`docs/`, `design/`, `supabase/`, `scripts/`) não foram pesquisadas.
 
 **SHAs.** Base `8018211`; commits `134b71d` e `6bdf00e`; integração por squash em `9c80cef`. Checks do PR #23 todos com sucesso.
 
@@ -106,7 +106,7 @@ Base de partida: `main` em `afc423f37fc7f60d555162e9c455e04973304454`.
 
 **Riscos.** Sem alterações a base de dados, migrações, permissões, `docs/CONTRATO.md` ou dependências. As mensagens de erro e permissões de Gerir mantêm-se. Quem escrevia o preço ou a quantidade com ponto decimal (por exemplo `1500.50` em Kz) passa a receber erro; em `kg` e `ltrs` o ponto decimal continua aceite.
 
-**SHAs.** Integração por squash em `a7d4e4f`.
+**SHAs.** Integração por squash em `a7d4e4f`. O registo deste PR em `docs/progresso/` foi integrado no PR #45 (squash `766df5f`).
 
 **Testes.**
 - GitHub Actions no PR #44: `verificar`, `qualidade`, `sql`, `e2e` e Vercel Preview Comments com sucesso (e2e concluído às 16:28 WAT). Os logs detalhados não foram lidos.
@@ -119,10 +119,44 @@ Base de partida: `main` em `afc423f37fc7f60d555162e9c455e04973304454`.
 
 ## Auditoria dos 30 princípios (em curso)
 
-Só leitura; nenhuma alteração aplicada. Vendas auditado pelo código (`features/vendas/vendas-cliente.tsx`), sem validação no browser. Fiados, Caixa, Dashboard, Relatórios, Mercadorias e Definições por auditar.
+Só leitura; nenhuma alteração aplicada. Vendas, Dashboard e Relatórios auditados pelo código, sem validação no browser. Fiados e Caixa foram auditados pelo código na sessão, mas os achados ainda não estão registados aqui. Mercadorias e Definições por auditar; animações (`Toast`, `BottomSheet`) por auditar.
 
 **Achados em Vendas.**
 - Várias ações mostram `error.message` do servidor ao utilizador; deve passar a texto simples em português.
 - Fiado a vermelho no ecrã «Venda confirmada»: decisão do Dono (alerta legítimo ou não).
 - Postel: o campo de valores de Vendas ainda não usa o módulo partilhado; fica para o PR de Vendas. Em Mercadorias e Gerir foi tratado no PR #44.
 - Princípios de animação: sem animações encontradas no código lido; por auditar.
+
+## Auditoria: Dashboard e Relatórios (2026-12-22)
+
+**Lido.** `app/page.tsx`, `app/relatorios/page.tsx` e, em `features/relatorios/`, `dados.ts`, `apresentacao.ts`, `cartao-lucro.tsx`, `periodo.tsx`, `graficos.tsx`, `alertas-lista.tsx`, `top-produtos.tsx`, `atualizar-auto.tsx`. **Não lido:** `app/error.tsx`, `components/ui` (`Card`, `Badge`, `VerMais`, `BotaoNovaVenda`, `estados`), as funções SQL e `config.ts`. Sem browser: nada abaixo foi validado visualmente nem em móvel.
+
+**Cumprido pelo código.**
+- Hick e Miller: o Dashboard do Dono mostra 3 números (Lucro de Hoje, Vendas de Hoje, Caixa) e uma ação (Nova Venda); o resto fica em «Ver mais».
+- Doherty: esqueletos com `aria-busy`; atualização automática a cada 15 s e ao voltar ao ecrã, sem botão; a troca Dia/Semana/Mês é instantânea.
+- Fitts: botões Dia/Semana/Mês e linhas de alerta com `min-h-12`.
+- A cor não é o único sinal: o lucro tem palavra e ícone; Vendas tracejada e Lucro cheia no gráfico; valores em Kz na cor do texto.
+- Dados indisponíveis: `lerResumo`, `lerMes` e `lerExtra` lançam erro em vez de devolver 0; dia, semanas e série devolvem `null` e o ecrã diz «Dados deste período ainda não disponíveis».
+- Papéis: o Armazém só vê Alertas; Relatórios exige Dono; o Caixa não recebe lucro.
+
+**Risco médio.**
+- `periodo.tsx` usa `(dia | semana | mes) ?? mes`. `lerDia` e `lerSemanas` engolem qualquer erro e devolvem `null`, e o ecrã atualiza a cada 15 s mantendo o modo escolhido. Se uma consulta falhar numa atualização com o Dia selecionado, aparecem os números do mês sob o título «Visão do Dia». Não reproduzido.
+- Relatórios mostra `pagamentosClientesMes ?? pagamentosClientesHoje` com o mesmo rótulo: sem o valor do mês, mostra o de hoje num relatório mensal, sem aviso.
+- `lerResumo` devolve `vendasSemCusto`, mas o Dashboard não o usa; só os Relatórios avisam de vendas sem custo. O Lucro de Hoje pode estar subestimado sem sinal.
+- O Dono não vê todos os alertas: o Dashboard mostra 2 e os Relatórios 3, sem «Ver todos». No Dashboard ficam dentro de «Ver mais».
+- Um `Promise.all` com leituras que lançam erro faz falhar a página inteira (Dashboard e Relatórios, 10 consultas), incluindo os números que funcionavam. O comportamento de `app/error.tsx` não foi lido.
+
+**Risco baixo.**
+- Botões Dia e Semana desativados só com `opacity-50`, sem explicação.
+- Gráficos: detalhe só ao tocar; `role="img"` com legenda genérica, sem os valores para leitor de ecrã. Segundo o contrato, a série do dia tem 8 pontos e a da semana 7, o que dá colunas de toque de cerca de 38 e 43 unidades de largura (de 340), abaixo de 48 px.
+- O Relatórios aberto repete 10 consultas a cada 15 s por dispositivo.
+- Uma série vazia devolve `null` e o ecrã diz «ainda não disponíveis» em vez de «sem movimento».
+- `graficos.tsx` escreve `#0B3F43` e `#fff` no código em vez de usar os tokens do tema; `#0B3F43` está na lista do teste, `#fff` tem 3 dígitos e o teste não o lê.
+
+**Comparação com `docs/CONTRATO.md` (sem alterações ao contrato).**
+- Paleta: o código coincide com o contrato (identidade da Sessão J). A descrição do projeto usa a paleta anterior (`#F5F0E8`, `#1E1E1E`, `#0E9A6B`, `#D64545`, `#E8E2D6`), que o contrato só mantém como histórico.
+- Cor do lucro (Sessão K, opção B): `estadoLucro`, `barraLucro`, `rotuloLucro`, `BarraLucro` e `SinalLucro` existem como descrito; sem amarelo. O alerta vermelho no Dashboard e nos Relatórios só aparece em prejuízo, falta de stock e validade, como o contrato permite.
+- Semanas: `Math.min(Math.ceil(hoje / 7), 4)` coincide com Sem4 do dia 22 ao fim do mês. Séries nulas e a frase «Dados deste período ainda não disponíveis» coincidem com o contrato.
+- Ligações dos alertas: só Dono e Armazém, nunca o Caixa, como no contrato.
+- Contrato desatualizado (a decidir pelo Dono): a secção da Sessão F diz que Caixa fechado, Pagamentos de Clientes e Total a receber não aparecem na interface, mas já aparecem em «Ver mais»; diz que `alertas_loja` recebe `p_dias_parado` e `p_dias_validade` com valores em `config.ts`, mas o código chama-a sem esses parâmetros e `dados.ts` indica que usa as definições da loja (0700); o contrato fala de barras de Despesas em cinzento neutro e o código usa `#0B3F43` com opacidade 0,4; o aviso de vendas sem custo tem texto diferente («Aviso: existem vendas sem custo, fora do lucro»).
+- Em aberto no contrato: Caixa com entradas a verde e saídas a vermelho. O contrato não inclui saídas na lista de usos permitidos do vermelho; decisão do Dono.
