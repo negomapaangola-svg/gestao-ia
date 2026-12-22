@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, Clock, LogOut, Phone, Store, Users } from "lucide-react";
+import { ChevronRight, Clock, LogIn, LogOut, Phone, Store, Users } from "lucide-react";
 import { exigirContexto } from "@/lib/sessao";
 import { sair } from "@/app/(auth)/actions";
 import { Card } from "@/components/ui/card";
@@ -18,6 +18,14 @@ export default async function Definicoes() {
         </div>
         <Badge>{ctx.papel}</Badge>
       </Card>
+      <Link href="/entrada">
+        <Card className="flex items-center justify-between">
+          <span className="flex items-center gap-3">
+            <LogIn size={22} strokeWidth={1.8} /> Entrada
+          </span>
+          <ChevronRight size={20} />
+        </Card>
+      </Link>
       {ctx.papel === "dono" ? (
         <Link href="/definicoes/loja">
           <Card className="flex items-center justify-between">
