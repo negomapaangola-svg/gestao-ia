@@ -121,16 +121,41 @@ begin
     if sqlstate <> '23514' then raise exception 'FALHA: T10 sqlstate % em vez de 23514', sqlstate; end if;
   end;
 
-  -- T11 concluir_troca_palavra_passe limpa so a marca de quem chama
+  -- T11 concluir_troca_palavra_passe limpa so a marca de quem chama, e so se a senha mudou
+  update auth.users set encrypted_password = 'provisoria' where id in (uc, ud);
   update public.funcionarios set trocar_palavra_passe = true where id in (fc, fd);
+  insert into public.funcionarios_senha_provisoria (user_id, hash) values (uc, 'provisoria'), (ud, 'provisoria')
+    on conflict (user_id) do update set hash = excluded.hash;
+  perform set_config('request.jwt.claims', json_build_object('sub', uc, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  begin
+    perform public.concluir_troca_palavra_passe();
+    raise exception 'FALHA: T11 senha por mudar deve ser recusada';
+  exception when others then
+    if sqlerrm like 'FALHA%' then raise; end if;
+    if sqlstate <> '22023' then raise exception 'FALHA: T11 sqlstate % em vez de 22023', sqlstate; end if;
+  end;
+  begin
+    perform count(*) from public.funcionarios_senha_provisoria;
+    raise exception 'FALHA: T11 authenticated nao le a tabela do hash';
+  exception when others then
+    if sqlerrm like 'FALHA%' then raise; end if;
+    if sqlstate <> '42501' then raise exception 'FALHA: T11 sqlstate % em vez de 42501', sqlstate; end if;
+  end;
+  reset role;
+  select trocar_palavra_passe into v_flag from public.funcionarios where id = fc;
+  assert v_flag = true, 'T11: a marca do Caixa mantem-se sem mudar a senha';
+  update auth.users set encrypted_password = 'nova' where id = uc;
   perform set_config('request.jwt.claims', json_build_object('sub', uc, 'role', 'authenticated')::text, true);
   set local role authenticated;
   perform public.concluir_troca_palavra_passe();
   reset role;
   select trocar_palavra_passe into v_flag from public.funcionarios where id = fc;
-  assert v_flag = false, 'T11: a marca do Caixa foi limpa';
+  assert v_flag = false, 'T11: a marca do Caixa foi limpa depois de mudar a senha';
   select trocar_palavra_passe into v_flag from public.funcionarios where id = fd;
   assert v_flag = true, 'T11: a marca do Dono nao mudou';
+  select count(*) into n from public.funcionarios_senha_provisoria where user_id = uc;
+  assert n = 0, 'T11: o hash do Caixa foi apagado';
 
   -- T8 suspensao imediata e reativacao
   perform set_config('request.jwt.claims', json_build_object('sub', ud, 'role', 'authenticated')::text, true);
