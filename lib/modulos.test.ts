@@ -23,13 +23,13 @@ test("Caixa: barra curta, Entrada no Mais, sem engrenagem nem Mercadorias, Relat
   for (const proibido of ["Definições", "Mercadorias", "Relatórios", "Funcionários", "Alertas"]) assert.ok(!todos.includes(proibido), proibido);
 });
 
-test("Armazem: Mercadorias, Alertas e Mais so com Entrada; entra em Mercadorias", () => {
+test("Armazem: Inicio, Mercadorias, Alertas e Mais so com Entrada; entra em Inicio", () => {
   const n = navegacaoDoPapel("armazem");
-  assert.deepEqual(titulos(n.barra), ["Mercadorias", "Alertas", "Mais"]);
+  assert.deepEqual(titulos(n.barra), ["Início", "Mercadorias", "Alertas", "Mais"]);
   assert.deepEqual(titulos(n.mais.flatMap((g: { itens: { titulo: string }[] }) => g.itens)), ["Entrada"]);
-  assert.equal(n.entrada, "/mercadorias");
+  assert.equal(n.entrada, "/");
   const todos = titulos(todosOsItens(n));
-  for (const proibido of ["Definições", "Vendas", "Caixa", "Clientes", "Relatórios", "Funcionários", "Início"]) assert.ok(!todos.includes(proibido), proibido);
+  for (const proibido of ["Definições", "Vendas", "Caixa", "Clientes", "Relatórios", "Funcionários"]) assert.ok(!todos.includes(proibido), proibido);
 });
 
 test("quadrados do Mais: ordem Caixa, Clientes, Relatorios, Funcionarios, Entrada e so o que o papel pode abrir", () => {
