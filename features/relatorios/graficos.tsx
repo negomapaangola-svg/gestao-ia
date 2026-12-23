@@ -55,18 +55,47 @@ function Cartao({ x, topo, linhas }: { x: number; topo: number; linhas: string[]
   );
 }
 
+// Uma unica area de toque cobre o grafico todo: o toque escolhe o ponto com dados mais proximo na horizontal.
+// Usa click (toque curto) para nao selecionar ao fazer scroll.
 function Colunas({ n, ativos, onSel }: { n: number; ativos: boolean[]; onSel: (i: number) => void }) {
-  const larg = (XR - XL) / n;
+  function aoTocar(e: React.MouseEvent<SVGRectElement>) {
+    const r = e.currentTarget.getBoundingClientRect();
+    if (r.width === 0 || n === 0) return;
+    const bruto = Math.floor(((e.clientX - r.left) / r.width) * n);
+    const i = Math.min(n - 1, Math.max(0, bruto));
+    let melhor = -1;
+    for (let j = 0; j < n; j++) {
+      if (ativos[j] && (melhor === -1 || Math.abs(j - i) < Math.abs(melhor - i))) melhor = j;
+    }
+    if (melhor !== -1) onSel(melhor);
+  }
+  return <rect x={XL} y={0} width={XR - XL} height={YB + 10} fill="transparent" onClick={aoTocar} style={{ cursor: "pointer" }} />;
+}
+
+// Os valores do grafico em texto, so para leitores de ecra.
+function TabelaValores({ legenda, colunas, linhas }: { legenda: string; colunas: string[]; linhas: string[][] }) {
   return (
-    <>
-      {ativos.map((ok, i) =>
-        ok ? (
-          <rect key={i} x={cx(i, n) - larg / 2} y={0} width={larg} height={YB + 10} fill="transparent" onClick={() => onSel(i)} onPointerDown={() => onSel(i)} style={{ cursor: "pointer" }} />
-        ) : null,
-      )}
-    </>
+    <table className="sr-only">
+      <caption>{legenda}</caption>
+      <thead>
+        <tr>
+          {colunas.map((c) => (
+            <th key={c} scope="col">{c}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {linhas.map((l, i) => (
+          <tr key={i}>
+            {l.map((v, k) => (k === 0 ? <th key={k} scope="row">{v}</th> : <td key={k}>{v}</td>))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
+
+const kz = (v: number | null) => (v === null ? "Sem dados" : formatarKz(v));
 
 // Lucro: linha cheia teal. Vendas: linha tracejada na cor do texto, com ponto vazado. Legenda abaixo.
 export function GraficoVendasLucro({ serie }: { serie: Ponto[] }) {
@@ -79,14 +108,14 @@ export function GraficoVendasLucro({ serie }: { serie: Ponto[] }) {
   return (
     <div>
       <h2 className="mb-2 text-sm font-semibold text-carvao">Vendas vs Lucro</h2>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Vendas (linha tracejada) e Lucro (linha cheia) no periodo" className="h-auto w-full touch-manipulation">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Vendas (linha tracejada) e Lucro (linha cheia) no periodo. Os valores estão na tabela a seguir." className="h-auto w-full touch-manipulation">
         <Base rotulos={serie.map((p) => p.rotulo)} y0={d.y(0)}>
           <polyline points={linha((p) => p.vendas as number)} fill="none" className="stroke-carvao" strokeWidth={2} strokeDasharray="6 4" strokeLinejoin="round" />
           <polyline points={linha((p) => p.lucro as number)} fill="none" className="stroke-verde" strokeWidth={2} strokeLinejoin="round" />
           {pts.map(({ p, i }) => (
             <g key={i}>
               <circle cx={cx(i, n)} cy={d.y(p.vendas as number)} r={3} className="fill-branco stroke-carvao" strokeWidth={1.5} />
-              <circle cx={cx(i, n)} cy={d.y(p.lucro as number)} r={3} className="fill-verde" stroke="#fff" strokeWidth={1} />
+              <circle cx={cx(i, n)} cy={d.y(p.lucro as number)} r={3} className="fill-verde stroke-branco" strokeWidth={1} />
             </g>
           ))}
           <Colunas n={n} ativos={serie.map((p) => p.vendas !== null && p.lucro !== null)} onSel={setSel} />
@@ -95,6 +124,7 @@ export function GraficoVendasLucro({ serie }: { serie: Ponto[] }) {
           )}
         </Base>
       </svg>
+      <TabelaValores legenda="Vendas e Lucro por período" colunas={["Período", "Vendas", "Lucro"]} linhas={serie.map((p) => [p.titulo, kz(p.vendas), kz(p.lucro)])} />
       <ul className="mt-2 flex items-center justify-center gap-6 text-xs text-carvao">
         <li className="flex items-center gap-2"><Amostra tipo="vendas" />Vendas (tracejada)</li>
         <li className="flex items-center gap-2"><Amostra tipo="lucro" />Lucro (cheia)</li>
@@ -109,7 +139,7 @@ function barra(x: number, base: number, topo: number, w: number, r: number) {
   return `M${x},${base} V${topo + rr} a${rr},${rr} 0 0 1 ${rr},${-rr} h${w - 2 * rr} a${rr},${rr} 0 0 1 ${rr},${rr} V${base} Z`;
 }
 
-// Despesas: barras em cinzento neutro (despesa nao e prejuizo, por isso sem vermelho).
+// Despesas: barras em carvao a 40% (despesa nao e prejuizo, por isso sem vermelho).
 export function GraficoDespesas({ serie }: { serie: Ponto[] }) {
   const [sel, setSel] = useState<number | null>(null);
   const n = serie.length;
@@ -119,13 +149,14 @@ export function GraficoDespesas({ serie }: { serie: Ponto[] }) {
   return (
     <div>
       <h2 className="mb-2 text-sm font-semibold text-carvao">Despesas</h2>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Despesas no periodo" className="h-auto w-full touch-manipulation">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Despesas no período. Os valores estão na tabela a seguir." className="h-auto w-full touch-manipulation">
         <Base rotulos={serie.map((p) => p.rotulo)} y0={d.y(0)}>
-          {serie.map((p, i) => (p.despesas !== null && p.despesas > 0 ? <path key={i} d={barra(cx(i, n) - larg / 2, d.y(0), d.y(p.despesas), larg, 6)} fill="#0B3F43" fillOpacity={0.4} /> : null))}
+          {serie.map((p, i) => (p.despesas !== null && p.despesas > 0 ? <path key={i} d={barra(cx(i, n) - larg / 2, d.y(0), d.y(p.despesas), larg, 6)} className="fill-carvao" fillOpacity={0.4} /> : null))}
           <Colunas n={n} ativos={serie.map((p) => p.despesas !== null)} onSel={setSel} />
           {s && sel !== null && s.despesas !== null && <Cartao x={cx(sel, n)} topo={d.y(s.despesas)} linhas={[s.titulo, `Despesas: ${formatarKz(s.despesas)}`]} />}
         </Base>
       </svg>
+      <TabelaValores legenda="Despesas por período" colunas={["Período", "Despesas"]} linhas={serie.map((p) => [p.titulo, kz(p.despesas)])} />
     </div>
   );
 }
