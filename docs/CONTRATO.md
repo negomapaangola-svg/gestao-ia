@@ -122,6 +122,15 @@ Todas aplicadas em producao com aprovacao explicita do Dono e so de leitura (nen
 
 Interface: Dashboard e Relatorios usam Ver mais. Os Relatorios tem Dia, Semana e Mes; a Visao e os dois graficos (Vendas vs Lucro e Despesas) acompanham o periodo escolhido, trocados no cliente sem pedido nem botao Calcular. Se uma serie nao existir, o grafico mostra 'Dados deste periodo ainda nao disponiveis' e nunca inventa valores. Alertas ligam a acao (Sem stock a Entrada; validade e parado a Gerir Mercadorias), so para Dono e Armazem; nunca ao Caixa.
 
+### Filtro de periodos dos Relatorios (Sessao M)
+
+Decisao do Dono em 2026-12-23. Proposta aprovada, ainda nao aplicada em producao (docs/propostas/M-relatorio_filtro.sql e docs/propostas/M-relatorio_filtro.md). As migracoes ficam na faixa 1200 em diante, depois da 1100-1199 da Sessao H, e so se aplicam em producao com aprovacao explicita do Dono.
+
+- Interface: os Relatorios passam a ter dois seletores lado a lado, unidade (Dia, Mes, Ano) e periodos (um ou varios). Sem Semana. Selecao inicial: o mes corrente. A Visao e os dois graficos mostram so a selecao, sem botao Calcular.
+- relatorio_filtro(p_loja, p_unidade, p_datas, p_agora) returns (ordem, rotulo, inicio, vendas, lucro, despesas): so dono, so leitura, mesmas regras de lucro de relatorio_mes. Varios periodos: um ponto por periodo. Um so: dia em 8 blocos de 3 horas, mes em Sem1 a Sem4, ano em 12 meses. Periodos futuros devolvem nulo, nunca zero. Limites por pedido: 31 dias, 24 meses ou 10 anos.
+- relatorio_inicio(p_loja) returns date: primeira data com atividade da loja, so dono; serve o segundo seletor.
+- Ate a interface mudar, os botoes Dia, Semana e Mes e as funcoes k_0900 a k_0903 continuam em vigor.
+
 ## Fase 3 - Sessao N (Funcionarios: turnos, tolerancia e entradas), migracao 1005
 
 Decisao do Dono em 2026-12-22. A migracao 1005 so se aplica em producao com aprovacao explicita do Dono. Nao altera tabelas de A a K; usa funcionarios e funcionarios_auditoria da Sessao N (1000-1004).
