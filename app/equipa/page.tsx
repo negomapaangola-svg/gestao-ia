@@ -12,11 +12,10 @@ type Contacto = {
   email: string | null;
   papel: string;
   funcao: string | null;
-  turno: string;
+  turno: string | null;
 };
 
 const PAPEL: Record<string, string> = { dono: "Dono", caixa: "Caixa", armazem: "Armazém" };
-const TURNO: Record<string, string> = { manha: "Manhã", tarde: "Tarde", dia_todo: "Dia todo" };
 
 export default async function Equipa() {
   const ctx = await exigirContexto();
@@ -44,7 +43,7 @@ export default async function Equipa() {
             <Etiqueta tom={c.papel === "dono" ? "dono" : "neutro"}>{PAPEL[c.papel] ?? c.papel}</Etiqueta>
           </span>
           {c.funcao ? <span className="text-sm">Função: {c.funcao}</span> : null}
-          <span className="text-sm">Horário: {TURNO[c.turno] ?? c.turno}</span>
+          {c.turno ? <span className="text-sm">Turno: {c.turno}</span> : null}
           {c.telefone ? <a href={`tel:${c.telefone}`}>{c.telefone}</a> : null}
           {c.email ? <a href={`mailto:${c.email}`}>{c.email}</a> : null}
         </Card>
