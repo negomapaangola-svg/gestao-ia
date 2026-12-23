@@ -1,4 +1,5 @@
 -- Teste SQL da Sessao N (equipa e acesso), casos T1 a T10 e T11. Reescrito em 2026-12-21: NAO e o ensaio original da producao.
+-- Actualizado em 2026-12-23 (migracao 1106): T8 exige que o suspenso ja nao leia a propria ficha nem o salario; o estado e o motivo vem de dados_acesso_bloqueado().
 -- Corre numa transacao e termina em ROLLBACK. Usar so em base de testes ou branch Supabase.
 begin;
 
@@ -6,7 +7,7 @@ do $$
 declare
   ud uuid := gen_random_uuid(); uc uuid := gen_random_uuid(); ux uuid := gen_random_uuid(); u2 uuid := gen_random_uuid();
   l1 uuid := gen_random_uuid(); l2 uuid := gen_random_uuid();
-  fd uuid; fc uuid; fn uuid; n integer; v_estado text; v_flag boolean; v_papel text; v_membro boolean;
+  fd uuid; fc uuid; fn uuid; n integer; v_estado text; v_motivo text; v_flag boolean; v_papel text; v_membro boolean;
 begin
   insert into auth.users (id, email) values (ud, ud||'@teste.local'), (uc, uc||'@teste.local'), (ux, ux||'@teste.local'), (u2, u2||'@teste.local');
   insert into public.lojas (id, nome, dono_id) values (l1, 'Teste N1', ud), (l2, 'Teste N2', ux);
@@ -170,8 +171,13 @@ begin
   assert v_membro = false, 'T8: suspenso nao e membro';
   select count(*) into n from public.membros where loja_id = l1;
   assert n = 0, 'T8: suspenso nao ve membros';
-  select estado into v_estado from public.funcionarios where id = fc;
-  assert v_estado = 'suspenso', 'T8: suspenso ve o proprio estado';
+  select count(*) into n from public.funcionarios where id = fc;
+  assert n = 0, 'T8: suspenso ja nao le a propria ficha (1106)';
+  select count(*) into n from public.funcionarios_salario where funcionario_id = fc;
+  assert n = 0, 'T8: suspenso ja nao le o proprio salario (1106)';
+  select estado, motivo into v_estado, v_motivo from public.dados_acesso_bloqueado();
+  assert v_estado = 'suspenso', 'T8: suspenso ve o estado por dados_acesso_bloqueado';
+  assert v_motivo = 'Teste de suspensao', 'T8: suspenso ve o motivo completo por dados_acesso_bloqueado';
   reset role;
   perform set_config('request.jwt.claims', json_build_object('sub', ud, 'role', 'authenticated')::text, true);
   set local role authenticated;
@@ -181,6 +187,8 @@ begin
   set local role authenticated;
   assert public.papel_na_loja(l1) = 'caixa', 'T8: reativado volta a ser Caixa';
   assert public.e_membro(l1), 'T8: reativado volta a ser membro';
+  select count(*) into n from public.funcionarios where id = fc;
+  assert n = 1, 'T8: reativado volta a ler a propria ficha';
   reset role;
 
   -- T9 desligado nao volta
