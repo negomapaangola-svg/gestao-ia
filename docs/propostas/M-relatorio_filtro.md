@@ -1,6 +1,6 @@
 # Proposta M: filtro de periodos dos Relatorios
 
-Estado: proposta, a aguardar decisao do Dono. Nada foi aplicado em producao. `docs/CONTRATO.md` nao foi alterado.
+Estado: proposta com decisoes do Dono registadas em 2026-12-23. Nada foi aplicado em producao. `docs/CONTRATO.md` ainda nao foi alterado (PR proprio autorizado).
 
 ## Objetivo
 
@@ -27,12 +27,12 @@ Todas: so o Dono, SECURITY DEFINER, `search_path` vazio, execute revogado a anon
 
 Os totais da Visao somam os pontos. Periodos futuros devolvem NULL e aparecem como Sem dados, nunca como zero. Limites por pedido: 31 dias, 24 meses ou 10 anos.
 
-## Decisoes do Dono
+## Decisoes do Dono (2026-12-23)
 
-1. **Numero da migracao.** Intervalos usados: 0001-0700, 0800-0804, k_0900-k_0903, 1000-1005; 1100-1199 reservado a Sessao H (proposta). Falta atribuir um numero a esta.
-2. **Contrato.** Atualizar a secao da Sessao K (Dia, Semana e Mes passam a filtro de unidade e periodos) so com a sua autorizacao.
-3. **Semana.** O filtro nao tem Semana. As funcoes `relatorio_semanas`, `relatorio_dia` e `relatorio_serie` ficam em uso ate a interface mudar; depois podem ser retiradas noutra proposta.
-4. **Selecao inicial.** Proposta: Mes, com o mes corrente selecionado.
+1. **Migracao: opcao A.** Faixa 1200 em diante, a seguir a 1100-1199 reservada a Sessao H. Intervalos ja usados: 0001-0700, 0800-0804, k_0900-k_0903, 1000-1005. O numero exato confirma-se contra `supabase/migrations` antes de aplicar.
+2. **Contrato: opcao A.** Atualizar ja a secao da Sessao K (Dia, Semana e Mes passam a filtro de unidade e periodos), num PR proprio, sem merge sem ordem do Dono.
+3. **Semana: opcao A.** O filtro nao tem Semana: unidades Dia, Mes e Ano. As funcoes `relatorio_semanas`, `relatorio_dia` e `relatorio_serie` ficam em uso ate a interface mudar; depois podem ser retiradas noutra proposta.
+4. **Selecao inicial: opcao A.** Mes, com o mes corrente selecionado.
 
 ## Validacao antes de qualquer aplicacao
 
