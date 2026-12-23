@@ -11,6 +11,11 @@ function inteiro(v: FormDataEntryValue | null): number {
   return /^\d{1,3}$/.test(s) ? Number(s) : NaN;
 }
 
+function decimal(v: FormDataEntryValue | null): number {
+  const s = String(v ?? "").trim().replace(",", ".");
+  return /^\d{1,9}(\.\d{1,3})?$/.test(s) ? Number(s) : NaN;
+}
+
 function falhar(texto: string): never {
   redirect("/definicoes/loja?erro=" + encodeURIComponent(texto));
 }
@@ -25,6 +30,9 @@ export async function guardarLoja(formData: FormData) {
   if (!(parado >= 1 && parado <= 365) || !(validade >= 1 && validade <= 365)) {
     falhar("Dias: valor inteiro entre 1 e 365");
   }
+  const temStock = formData.has("stock_minimo");
+  const stockMinimo = temStock ? decimal(formData.get("stock_minimo")) : 0;
+  if (temStock && !(stockMinimo >= 0)) falhar("Stock mínimo: número igual ou superior a 0");
   const { error: e1 } = await supabase.from("lojas").update({ nome }).eq("id", ctx.lojaId);
   if (e1) falhar("Não foi possível guardar o nome da loja.");
   const ids = formData.getAll("armazem_id").map(String);
@@ -35,6 +43,10 @@ export async function guardarLoja(formData: FormData) {
   }
   const { error: e3 } = await supabase.rpc("guardar_definicoes_loja", { p_loja: ctx.lojaId, p_dias_parado: parado, p_dias_validade: validade });
   if (e3) falhar("Não foi possível guardar os dias." + PARCIAL);
+  if (temStock) {
+    const { error: e4 } = await supabase.rpc("guardar_stock_minimo", { p_loja: ctx.lojaId, p_stock_minimo: stockMinimo });
+    if (e4) falhar("Não foi possível guardar o stock mínimo." + PARCIAL);
+  }
   revalidatePath("/", "layout");
   redirect("/definicoes/loja?ok=1");
 }
