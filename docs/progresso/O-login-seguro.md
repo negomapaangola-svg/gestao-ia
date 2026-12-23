@@ -1,7 +1,7 @@
 # Sessao O - Login seguro e recuperacao de senha
 
-## Estado (2026-12-22, 23:00 WAT)
-Fase 1 integrada (PR #33 e PR #36). Fase 2 de seguranca em curso: migracao 1100 aplicada em producao e integrada na main pelo PR #42; migracao 1101 integrada na main pelo PR #50 e aplicada em producao; migracao 1102 integrada na main pelo PR #58 e aplicada em producao. Corpos das funcoes SECURITY DEFINER lidos na totalidade; decisoes de privacidade por tomar.
+## Estado (2026-12-23, 10:15 WAT)
+Fase 1 integrada (PR #33 e PR #36). Fase 2 de seguranca em curso: migracao 1100 aplicada em producao e integrada na main pelo PR #42; migracao 1101 integrada na main pelo PR #50 e aplicada em producao; migracao 1102 integrada na main pelo PR #58 e aplicada em producao; migracao 1103 aplicada em producao a 2026-12-23 e aprovada pelo Dono (ver abaixo). Revisao das funcoes SECURITY DEFINER concluida (ver secao Revisao); decisoes de privacidade e correccoes por aprovar.
 
 ## Decisoes do Dono
 - Entrada so com email e senha. Servicos gratuitos: Supabase Auth, GitHub Actions, Vercel.
@@ -67,17 +67,41 @@ Evidencias:
 - Nao feito: chamada real da funcao em producao nem teste em transaccao anulada. O comportamento foi coberto so pelo teste SQL do CI.
 - Vercel: sem alteracao de interface nesta migracao.
 
-## Revisao SECURITY DEFINER (corpos lidos; decisoes por tomar)
-- Inventario mais recente (22/12, depois da 1101): 64 funcoes SECURITY DEFINER em public, 49 executaveis por authenticated, 15 sem execute para esse papel, nenhuma por anon. O inventario anterior do mesmo dia indicava 57, 43 e 14; o de 21/12 indicava 42. Diferenca por explicar, nao atribuida a nenhuma migracao.
-- Leitura: os corpos das 49 funcoes executaveis por authenticated e das 15 sem execute foram lidos. Nao se identificou falha de permissao nem fuga de dados entre lojas, excepto o ponto de registar_funcionario corrigido na 1102. Nenhuma funcao de negocio foi executada e nenhum dado ou permissao foi alterado durante a revisao.
-- As 15 sem execute: triggers (bloquear_apagar_cliente_com_divida, bloquear_dia_fechado, funcionarios_guarda, membros_guarda, membros_apos, lojas_apos_inserir, lojas_definicoes_inicial, funcionarios_auditar, funcionarios_auditar_registo, funcionarios_salario_auditar), quatro f_ler_* (filtram sempre por p_loja) e a versao antiga de tres argumentos de alterar_estado_funcionario.
-- Trigger membros_guarda: impede apagar membros, mudar loja ou conta, ter dois Donos e mudar o papel do Dono.
-- Unidades pcs: o trigger validar_quantidade_unidade esta ligado a entradas_stock e stock_armazem e recusa quantidades nao inteiras em pcs (23514); cobre registar_entrada_stock e transferir_stock. A mensagem de erro e a do trigger.
-- registar_entrada_stock nao valida quantidade no corpo, mas entradas_stock tem CHECK (quantidade > 0), custo >= 0 e preco_venda >= 0; sem correccao SQL necessaria.
-- funcionarios_salario.salario_base tem CHECK (salario_base >= 0), RLS activo, escrita directa vedada a authenticated e auditoria por trigger. Sem teto nem validacao de formato. Nao verificado se loja_id coincide com a loja do funcionario.
-- A versao antiga de alterar_estado_funcionario com 3 argumentos continua existente, sem execute para authenticated e anon; remover e decisao do Dono.
-- Privacidade por decidir (Dono): Caixa e Armazem veem contactos em equipa_contactos; Caixa ve emails de quem fechou ou reabriu em historico_fechos; Armazem ve preco_custo em lista_compras.
-- Suspender um funcionario corta o acesso aos dados via papel_na_loja; a revogacao imediata da sessao no Supabase Auth continua pendente.
+## Fase 2 - Migracao 1103_privacidade_integridade (2026-12-23)
+Conteudo (lido do historico de migracoes do Supabase):
+- historico_fechos(uuid, integer, integer): o Dono continua a ver o email de quem fechou e reabriu; Caixa passa a ver so o nome do funcionario.
+- DROP FUNCTION public.alterar_estado_funcionario(uuid, uuid, text): remove a versao antiga de tres argumentos. Fica so a de quatro (p_loja, p_id, p_estado, p_motivo).
+- funcionarios: nova restricao unica funcionarios_id_loja_unico (id, loja_id).
+- funcionarios_salario: nova chave estrangeira funcionarios_salario_funcionario_loja_fkey (funcionario_id, loja_id) para funcionarios (id, loja_id), para o salario nunca apontar a um funcionario de outra loja.
+
+Estado e evidencias:
+- Supabase: versao 20261223082058 registada em producao a 2026-12-23 08:20 UTC (09:20 em Luanda), durante a revisao SECURITY DEFINER. A sessao que a aplicou nao ficou identificada nesta revisao; a revisao so fez leituras.
+- Aprovacao: o Dono confirmou a 2026-12-23 que a migracao esta aprovada (confirmacao dada depois da aplicacao). Nao ficou registado se existia backup antes de aplicar.
+- Nao foi verificado: ficheiro de migracao e PR no GitHub correspondentes, nem teste em transaccao anulada.
+- Efeito nas contagens: a versao de tres argumentos deixou de existir; ver inventario abaixo.
+
+## Revisao SECURITY DEFINER (concluida a 2026-12-23; correccoes por aprovar)
+Metodo: so consultas de leitura ao catalogo do projecto Gestao IA, autorizadas pelo Dono. Nenhuma funcao de negocio foi executada e nenhum dado, permissao ou migracao foi alterado pela revisao. Os corpos das 49 funcoes executaveis por authenticated foram lidos em cinco lotes de ate 10, ordenados por nome. Os lotes 1 a 3 foram lidos antes da migracao 1103; so historico_fechos mudou entre a leitura e hoje.
+
+Inventario (catalogo de 2026-12-23, depois da 1103): 68 funcoes em public; 63 SECURITY DEFINER, das quais 49 executaveis por authenticated e 14 sem execute (10 triggers e 4 f_ler_*); 5 triggers sem SECURITY DEFINER. Nenhuma por anon. As 49 sao as mesmas dos 42 do inventario de 21/12 mais as 7 da migracao 1005_equipa_turnos (guardar_turno, guardar_tolerancia, atribuir_turno, marcar_entrada, meu_turno, atrasos_funcionarios, historico_turnos). O inventario de 22/12 (64 total com 15 sem execute, incluindo a versao antiga de alterar_estado_funcionario) bate com 63 + 1 antes da 1103. O valor intermedio de 57 e 43 de 22/12 nao ficou explicado e nao afecta o resultado.
+
+Resultado: nenhuma das 49 funcoes permite agir noutra loja ou fora do papel; todas validam a sessao e o papel na loja indicada e filtram por loja_id. O unico ponto real de permissao ja estava corrigido na 1102.
+
+Confirmado por camada:
+- Funcoes: todas as de lucro so para o Dono; Caixa recebe o lucro vazio em dashboard_resumo e resumo_extra. confirmar_venda le preco e custo da base de dados, valida cliente, produto e armazem da loja e bloqueia o stock.
+- Triggers: bloquear_dia_fechado corre antes de INSERT em vendas e caixa_movimentos, por isso registar_saida e confirmar_venda ficam travadas em dia fechado. fecho_imutavel impede apagar ou alterar fechos (so reabrir). funcionarios_guarda e membros_guarda impedem apagar, ter dois Donos e mudar o Dono. As 4 f_ler_* nao tem verificacao propria e so sao seguras sem execute para authenticated (confirmado).
+- Constraints: entradas_stock exige quantidade > 0, custo >= 0 e preco_venda >= 0; stock_armazem quantidade >= 0; produtos precos >= 0.
+- RLS: as 21 tabelas de public tem RLS activo. funcionarios_senha_provisoria nao tem politicas. A maioria das tabelas so tem politica de SELECT; a escrita passa pelas funcoes. Divergencia entre funcionarios.papel e membros.papel nos dados: 0.
+- Privilegios de coluna: authenticated nao tem SELECT em produtos.preco_custo nem em itens_venda.custo_unitario, por isso o Caixa nao calcula lucro por leitura directa. anon sem acesso a essas tabelas.
+
+Pontos abertos (nenhuma migracao aplicada por isto):
+1. editar_funcionario so actualiza funcionarios.papel, mas papel_na_loja le membros.papel. O trigger membros_apos sincroniza no sentido membros -> funcionarios, nao no inverso. Sem divergencia hoje; depende do caminho usado pela interface (nao verificado no codigo). Correccao proposta: editar_funcionario tambem actualiza membros.papel quando ha conta.
+2. armazens_delete: o Dono pode apagar um armazem directamente. stock_armazem e entradas_stock fazem CASCADE e desaparecem sem registo; fica bloqueado se o armazem tiver itens_venda. Proposta: remover a politica ou usar funcao que recuse armazem com stock.
+3. lojas_delete: politica permite o Dono apagar a loja; na pratica bloqueado por membros_guarda, fecho_imutavel e FKs NO ACTION (concluido pela leitura, nao testado). Proposta: remover a politica.
+4. Privacidade por decidir (Dono): equipa_contactos mostra nome, telefone, email, papel e turno de todos os activos a qualquer membro; lista_compras e listar_mercadorias_gestao mostram preco_custo ao Armazem. A parte de historico_fechos (Caixa via emails) ficou resolvida pela 1103.
+5. Suspender um funcionario corta o acesso aos dados via papel_na_loja; a revogacao imediata da sessao no Supabase Auth continua pendente.
+6. Higiene: armazens_so_nome, fecho_imutavel e validar_quantidade_unidade (triggers sem SECURITY DEFINER) tem execute para anon e authenticated, sem efeito pratico por devolverem trigger; validar_quantidade_unidade usa search_path public. lista_compras nao filtra produtos inactivos e lucro_vendas nao limita linhas.
+- Resolvidos pela 1103: versao antiga de alterar_estado_funcionario removida; loja do salario ligada ao funcionario.
 
 ## Feedback de palavra-passe (2026-12-22)
 - PR #49 (feat/o-feedback-senha) fechado sem merge por conflito com a main neste ficheiro. Substituido pelo PR #57 (branch feat/o-feedback-senha-2, criada a partir da main 5e16710), integrado em squash na main (commit f3d9417) a 2026-12-22, com aprovacao explicita do Dono. O codigo e o mesmo do commit d4ae8b7 do PR #49.
