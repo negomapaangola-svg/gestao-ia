@@ -2,6 +2,7 @@ import { exigirContexto } from "@/lib/sessao";
 import { createClient } from "@/lib/supabase/server";
 import VendasCliente, { type ClienteOpcao, type ProdutoLinha } from "@/features/vendas/vendas-cliente";
 import { paraCentimos, type Unidade } from "@/features/vendas/calculo";
+import { CustosProvider, type CustosMapa } from "@/features/vendas/fluxo/custos";
 
 export const dynamic = "force-dynamic";
 
@@ -29,5 +30,22 @@ export default async function PaginaVendas() {
       stockMil: Math.max(0, Math.round(Number(p.quantidade ?? 0) * 1000)),
     }));
   const clientes = (cli.data ?? []) as ClienteOpcao[];
-  return <VendasCliente lojaId={ctx.lojaId} produtos={produtos} clientes={clientes} />;
+
+  // Custos só para o Dono; o Caixa nunca os recebe. Se a chamada falhar, o carrinho funciona sem margem.
+  let custos: CustosMapa = {};
+  if (ctx.papel === "dono") {
+    const { data, error } = await supabase.rpc("custos_produtos", { p_loja: ctx.lojaId });
+    if (!error) {
+      custos = Object.fromEntries(
+        ((data ?? []) as { produto_id: string; preco_custo: number | null }[])
+          .filter((c) => c.preco_custo !== null)
+          .map((c) => [c.produto_id, paraCentimos(Number(c.preco_custo))]),
+      );
+    }
+  }
+  return (
+    <CustosProvider custos={custos}>
+      <VendasCliente lojaId={ctx.lojaId} produtos={produtos} clientes={clientes} />
+    </CustosProvider>
+  );
 }
