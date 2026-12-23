@@ -1,7 +1,7 @@
 # Sessao O - Login seguro e recuperacao de senha
 
-## Estado (2026-12-22, 18:35 WAT)
-Fase 1 integrada (PR #33 e PR #36). Fase 2 de seguranca em curso: migracao 1100 aplicada em producao e integrada na main pelo PR #42; migracao 1101 integrada na main pelo PR #50 e aplicada em producao. Revisao das funcoes SECURITY DEFINER ainda por concluir.
+## Estado (2026-12-22, 23:00 WAT)
+Fase 1 integrada (PR #33 e PR #36). Fase 2 de seguranca em curso: migracao 1100 aplicada em producao e integrada na main pelo PR #42; migracao 1101 integrada na main pelo PR #50 e aplicada em producao; migracao 1102 integrada na main pelo PR #58 e aplicada em producao. Corpos das funcoes SECURITY DEFINER lidos na totalidade; decisoes de privacidade por tomar.
 
 ## Decisoes do Dono
 - Entrada so com email e senha. Servicos gratuitos: Supabase Auth, GitHub Actions, Vercel.
@@ -52,17 +52,39 @@ Evidencias:
 - Nao feito: teste em transaccao anulada em producao. O trigger de fiado e as chamadas reais as duas funcoes de stock foram cobertos so pelo teste SQL do CI.
 - Vercel: sem alteracao de interface nesta migracao.
 
-## Revisao SECURITY DEFINER (por concluir)
-- Inventario de 22/12 (antes da 1101): 57 funcoes SECURITY DEFINER em public, 43 executaveis por authenticated, 14 sem execute para esse papel, nenhuma por anon. O inventario de 21/12 indicava 42; diferenca por explicar (hipotese da migracao 1004_equipa_auditoria nao verificada).
-- Corpos das funcoes ainda nao revistos na totalidade.
+## Fase 2 - Migracao 1102_registar_funcionario_conta_nova (2026-12-22)
+Problema: registar_funcionario aceitava o user_id de uma conta que ja pertence a outra loja. O trigger membros_apos criava a ficha na loja do Dono e a funcao marcava trocar_palavra_passe e guardava o hash provisorio dessa conta; concluir_troca_palavra_passe le a marca em todas as lojas do utilizador. Um Dono que conhecesse o UUID podia forcar a troca de palavra-passe numa conta alheia e substituir o hash provisorio dela. Nao ha fuga de dados nem elevacao de privilegios do Dono; a conta alheia ganhava tambem acesso (Caixa ou Armazem) a loja do Dono. Nao foi verificado como a interface trata a marca trocar_palavra_passe nem como a aplicacao cria as contas dos funcionarios.
+
+Correccao:
+- registar_funcionario(uuid, uuid, text, text, text, text, date, numeric, text, boolean) recusa (22023, 'Conta ja associada a uma loja') qualquer p_user que ja exista em membros ou funcionarios.
+- Assinatura, SECURITY DEFINER, search_path vazio, permissoes e restante corpo inalterados. O caminho sem conta (tem_acesso false) nao muda.
+- Uma conta acabada de criar nao tem linhas em membros nem em funcionarios e nao ha triggers em auth.users, por isso o fluxo normal passa.
+- Teste: supabase/tests/1102_registar_funcionario_conta_nova.test.sql (T1 a T9): conta nova aceite; conta de outra loja, o proprio Dono, conta repetida e papel invalido recusados (22023); funcionario sem conta continua a funcionar; conta alheia fica sem membro, sem troca forcada e sem hash; Caixa recusado (42501).
+
+Evidencias:
+- GitHub: PR #58, commit a02dbe4; cinco checks verdes (sql, e2e, qualidade, verificar, Vercel Preview Comments). Merge em squash na main, commit 6228684. A execucao do ficheiro de teste 1102 nos registos do job sql nao foi verificada; so o estado verde do job.
+- Supabase: migracao 1102_registar_funcionario_conta_nova aplicada em producao a 2026-12-22 (projecto Gestao IA), com aprovacao explicita do Dono. Verificacao no catalogo: uma unica registar_funcionario com a assinatura acima, SECURITY DEFINER, search_path vazio, executavel por authenticated e nao por anon, e corpo com a verificacao nova.
+- Nao feito: chamada real da funcao em producao nem teste em transaccao anulada. O comportamento foi coberto so pelo teste SQL do CI.
+- Vercel: sem alteracao de interface nesta migracao.
+
+## Revisao SECURITY DEFINER (corpos lidos; decisoes por tomar)
+- Inventario mais recente (22/12, depois da 1101): 64 funcoes SECURITY DEFINER em public, 49 executaveis por authenticated, 15 sem execute para esse papel, nenhuma por anon. O inventario anterior do mesmo dia indicava 57, 43 e 14; o de 21/12 indicava 42. Diferenca por explicar, nao atribuida a nenhuma migracao.
+- Leitura: os corpos das 49 funcoes executaveis por authenticated e das 15 sem execute foram lidos. Nao se identificou falha de permissao nem fuga de dados entre lojas, excepto o ponto de registar_funcionario corrigido na 1102. Nenhuma funcao de negocio foi executada e nenhum dado ou permissao foi alterado durante a revisao.
+- As 15 sem execute: triggers (bloquear_apagar_cliente_com_divida, bloquear_dia_fechado, funcionarios_guarda, membros_guarda, membros_apos, lojas_apos_inserir, lojas_definicoes_inicial, funcionarios_auditar, funcionarios_auditar_registo, funcionarios_salario_auditar), quatro f_ler_* (filtram sempre por p_loja) e a versao antiga de tres argumentos de alterar_estado_funcionario.
+- Trigger membros_guarda: impede apagar membros, mudar loja ou conta, ter dois Donos e mudar o papel do Dono.
+- Unidades pcs: o trigger validar_quantidade_unidade esta ligado a entradas_stock e stock_armazem e recusa quantidades nao inteiras em pcs (23514); cobre registar_entrada_stock e transferir_stock. A mensagem de erro e a do trigger.
 - registar_entrada_stock nao valida quantidade no corpo, mas entradas_stock tem CHECK (quantidade > 0), custo >= 0 e preco_venda >= 0; sem correccao SQL necessaria.
-- A versao antiga de alterar_estado_funcionario com 3 argumentos continua existente; por tratar.
+- funcionarios_salario.salario_base tem CHECK (salario_base >= 0), RLS activo, escrita directa vedada a authenticated e auditoria por trigger. Sem teto nem validacao de formato. Nao verificado se loja_id coincide com a loja do funcionario.
+- A versao antiga de alterar_estado_funcionario com 3 argumentos continua existente, sem execute para authenticated e anon; remover e decisao do Dono.
+- Privacidade por decidir (Dono): Caixa e Armazem veem contactos em equipa_contactos; Caixa ve emails de quem fechou ou reabriu em historico_fechos; Armazem ve preco_custo em lista_compras.
+- Suspender um funcionario corta o acesso aos dados via papel_na_loja; a revogacao imediata da sessao no Supabase Auth continua pendente.
 
 ## Feedback de palavra-passe (2026-12-22)
-- Branch feat/o-feedback-senha-2, criada a partir da main (5e16710) para substituir o PR #49, que ficou em conflito com a main neste ficheiro. O codigo e o mesmo do commit d4ae8b7 do PR #49.
+- PR #49 (feat/o-feedback-senha) fechado sem merge por conflito com a main neste ficheiro. Substituido pelo PR #57 (branch feat/o-feedback-senha-2, criada a partir da main 5e16710), integrado em squash na main (commit f3d9417) a 2026-12-22, com aprovacao explicita do Dono. O codigo e o mesmo do commit d4ae8b7 do PR #49.
 - Componente InputPalavraPasse nos formularios Trocar palavra-passe e Novo funcionario. Indicacao fixa "Use de 12 a 128 caracteres." e mensagem que muda entre "Use pelo menos 12 caracteres." e "Comprimento valido.". Regra do servidor inalterada.
 - Falha encontrada pelo Dono no preview do PR #49 (captura de ecra): o erro antigo do servidor ficava visivel ao lado de "Comprimento valido." depois de a submissao limpar o formulario. Corrigida: o erro do servidor so aparece ate o utilizador voltar a editar e o aviso do campo limpa-se com o formulario.
-- Teste no preview do PR #49 (commit d4ae8b7, Vercel concluido a 2026-12-22 17:12 UTC): o Dono testou e confirmou que funcionou. Confirmacao reportada, nao verificada de forma independente; formularios e cenarios exatos nao detalhados. Por fazer: repetir no preview da branch nova.
+- Teste no preview do PR #49 (commit d4ae8b7, Vercel concluido a 2026-12-22 17:12 UTC): o Dono testou e confirmou que funcionou. Confirmacao reportada, nao verificada de forma independente; formularios e cenarios exatos nao detalhados.
+- PR #57: verificar, qualidade, sql e e2e com sucesso. Vercel: o deploy do commit 887a474 falhou por limite de deploys (retry in 24 hours); nao houve preview da branch nova e o teste nele nao foi feito. O Dono aceitou o teste anterior do PR #49 e aprovou o merge. Por fazer: testar Trocar palavra-passe e Novo funcionario em producao quando a Vercel voltar a publicar a main.
 - Limitacao: o componente nao usa minLength/maxLength nativos; a validacao continua no servidor (avaliarSenha), tambem no campo Repetir.
 - Nenhum funcionario real criado e nenhuma palavra-passe de producao alterada. Sem migracoes.
 
