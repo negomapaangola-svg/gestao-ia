@@ -1,12 +1,15 @@
 begin;
 do $$
+declare
+  v text := case when current_setting('server_version_num')::int >= 170000
+    then 'TRUNCATE, TRIGGER, REFERENCES, MAINTAIN' else 'TRUNCATE, TRIGGER, REFERENCES' end;
 begin
   assert not exists (select 1 from pg_policies where schemaname = 'public' and tablename in ('lojas', 'armazens') and cmd in ('ALL', 'DELETE')), 'Politica de apagamento ainda existe';
   assert not exists (
     select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
     where n.nspname = 'public' and c.relkind in ('r', 'p')
-      and (has_table_privilege('authenticated', c.oid, 'TRUNCATE, TRIGGER, REFERENCES, MAINTAIN')
-        or has_table_privilege('anon', c.oid, 'TRUNCATE, TRIGGER, REFERENCES, MAINTAIN'))
+      and (has_table_privilege('authenticated', c.oid, v)
+        or has_table_privilege('anon', c.oid, v))
   ), 'authenticated ou anon ainda tem privilegios nao operacionais em public';
   assert not exists (
     select 1 from pg_default_acl d
