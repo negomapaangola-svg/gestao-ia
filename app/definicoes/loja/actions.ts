@@ -21,20 +21,23 @@ function falhar(texto: string): never {
 }
 
 export async function guardarLoja(formData: FormData) {
-  const ctx = await exigirContexto(["dono"]);
+  const ctx = await exigirContexto(["dono", "armazem"]);
+  const ehDono = ctx.papel === "dono";
   const supabase = await createClient();
   const nome = String(formData.get("nome") ?? "").trim();
-  if (nome.length < 1 || nome.length > 120) falhar("Nome da loja: 1 a 120 caracteres");
+  if (ehDono && (nome.length < 1 || nome.length > 120)) falhar("Nome da loja: 1 a 120 caracteres");
   const parado = inteiro(formData.get("dias_parado"));
   const validade = inteiro(formData.get("dias_validade"));
   if (!(parado >= 1 && parado <= 365) || !(validade >= 1 && validade <= 365)) {
     falhar("Dias: valor inteiro entre 1 e 365");
   }
-  const temStock = formData.has("stock_minimo");
+  const temStock = ehDono && formData.has("stock_minimo");
   const stockMinimo = temStock ? decimal(formData.get("stock_minimo")) : 0;
   if (temStock && !(stockMinimo >= 0)) falhar("Stock mínimo: número igual ou superior a 0");
-  const { error: e1 } = await supabase.from("lojas").update({ nome }).eq("id", ctx.lojaId);
-  if (e1) falhar("Não foi possível guardar o nome da loja.");
+  if (ehDono) {
+    const { error: e1 } = await supabase.from("lojas").update({ nome }).eq("id", ctx.lojaId);
+    if (e1) falhar("Não foi possível guardar o nome da loja.");
+  }
   const ids = formData.getAll("armazem_id").map(String);
   const nomes = formData.getAll("armazem_nome").map(String);
   for (let i = 0; i < ids.length; i++) {
