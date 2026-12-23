@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import { Info } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, Info } from "lucide-react";
 import { Badge, Card } from "@/components/ui";
 import { Esqueleto } from "@/components/ui/esqueleto";
 import { VerMais } from "@/components/ui/ver-mais";
@@ -112,6 +113,12 @@ async function ConteudoRelatorios({ lojaId }: { lojaId: string }) {
           <div className="mt-2">
             {alertas ? <AlertasLista alertas={maisUrgentes(alertas, 3)} compacto ligar /> : <ErroConsulta />}
           </div>
+          {alertas && alertas.length > 3 && (
+            <Link href="/alertas" className="flex min-h-12 items-center justify-between gap-3 border-t border-cinza py-2 text-sm font-semibold text-carvao">
+              <span>Ver todos ({alertas.length})</span>
+              <ChevronRight size={18} strokeWidth={1.8} aria-hidden />
+            </Link>
+          )}
         </Card>
       </VerMais>
     </div>
