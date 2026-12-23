@@ -1,5 +1,12 @@
 # Sessão N — Gestão de funcionários
 
+## Estado (2026-12-23, 13:40 WAT)
+- PR #81 (`feat/n-entrada-turnos-v3`) integrado na `main` com merge normal no commit `232fea4` (HEAD do PR: `15868f4`). O Dono aprovou o merge. Substitui os PRs #60 e #71, fechados sem merge por conflitos com a `main`.
+- Os cinco checks do commit `15868f4` passaram antes do merge: `verificar`, `sql`, `e2e`, `qualidade` e `Vercel Preview Comments`. O GitHub indicava `clean` (sem conflitos).
+- Migração `1006_entrada_dono_contactos_turno` aplicada em produção em 23/12 às 13:37 WAT, depois de aprovação do Dono, no projeto Supabase «Gestao IA». Recria `marcar_entrada` (recusa o Dono), `meu_turno` (não devolve linhas ao Dono) e `equipa_contactos` (mostra o turno real). Só funções; sem alterações a tabelas nem a dados.
+- Comportamento novo: o Caixa com turno ativo e sem entrada abre em `/entrada` ao abrir `/`; «Agora não» adia 2 horas neste dispositivo; o Armazém continua a ir para Mercadorias; o Dono é redirecionado para o início. Formulários de funcionário usam `turno_id`; Turnos fica no botão da lista de Funcionários, sem cartão em Definições.
+- Testes SQL: `1005` ajustado (Dono recusado, 3 entradas) e `1006` novo. O Dono confirmou ter validado no browser em 23/12; não há registo individual por item nem capturas a 390 e 1440 px.
+
 ## Estado (2026-12-22, 18:50 WAT)
 - Fase 3 (turnos, tolerância e entrada) integrada na `main` pelo PR #46, com merge normal no commit `339dc48` (HEAD do PR: `9fdde6b`), depois das 18:35 WAT de 22/12. O Dono aprovou o merge. O PR saiu de rascunho imediatamente antes do merge.
 - Os cinco checks do commit `9fdde6b` passaram antes do merge: `verificar`, `qualidade`, `sql`, `e2e` (terminou às 17:34 UTC, 18:34 WAT) e `Vercel Preview Comments`. No commit anterior, `fcca687`, `verificar` e `qualidade` falharam com o erro `TS1382` em `app/definicoes/utilizadores/[id]/page.tsx` (linha 118): um `>` solto no texto da ficha. Corrigido em `9fdde6b` com a frase «Cria um em Turnos, nas Definições».
@@ -42,13 +49,14 @@
 - `supabase/tests/1003_equipa_contactos.test.sql` (`2fa6ce0`): inclui casos para `equipa_contactos` e `dados_acesso_bloqueado`, com visibilidade dos contactos ativos, isolamento entre lojas e acesso ao próprio estado de bloqueio ou suspensão. Usa dados de teste numa transação com `ROLLBACK`, tal como o teste `1000`.
 - O check `sql` passou no commit `2fa6ce0`. Em 21/12, às 22:59 WAT, o Dono confirmou que o teste `1003` passou, verde e sem erros, no job `sql`. A confirmação é do Dono; o log não foi lido diretamente.
 - `supabase/tests/1004_equipa_auditoria.test.sql` (`17887ca`, corrigido em `709a860`): cobre os eventos, o autor, o limite, o isolamento entre lojas e a imutabilidade. O check `sql` passou nos commits `709a860`, `f2be071` e `fc04f38`.
-- `supabase/tests/1005_equipa_turnos.test.sql`: o check `sql` falhou primeiro por `funcionarios_turno_check` e passou depois da correção `e14189e`; passou também em `bd76dc2`, `10b2c63` e `9fdde6b`.
+- `supabase/tests/1005_equipa_turnos.test.sql`: o check `sql` falhou primeiro por `funcionarios_turno_check` e passou depois da correção `e14189e`; passou também em `bd76dc2`, `10b2c63` e `9fdde6b`. Ajustado no PR #81 (Dono recusado, 3 entradas); o `sql` passou em `15868f4`.
+- `supabase/tests/1006_entrada_dono_contactos.test.sql` (PR #81): o Dono não marca entrada nem tem turno de entrada; o funcionário marca a entrada; os contactos mostram o nome e o horário do turno. O check `sql` passou em `15868f4`.
 
 ## Pendentes
-1. Verificar o deploy de produção dos merges `34d2d3f` e `339dc48` na Vercel.
-2. Fase 3: alerta de atraso para o Dono (a função `atrasos_funcionarios` já existe, falta o ecrã) e teste e2e dos ecrãs de Turnos, `/entrada` e do cartão da ficha.
+1. Verificar o deploy de produção dos merges `34d2d3f`, `339dc48` e `232fea4` na Vercel.
+2. Fase 3: alerta de atraso para o Dono (a função `atrasos_funcionarios` já existe, falta o ecrã) e teste e2e dos ecrãs de Turnos, `/entrada` e do cartão da ficha. O Dono validou `/entrada` e Turnos no browser em 23/12, sem registo por item.
 3. Fase 3: testar em produção com dados reais (criar um turno, atribuí-lo, marcar entrada) e registar capturas a 390 e 1440 px.
-4. Decidir se há turnos de 24 horas (hoje fim igual ao início é rejeitado) e se o campo antigo «Turno» (manhã, tarde, dia todo) sai do formulário; hoje não regista entradas.
+4. Decidir se há turnos de 24 horas (hoje fim igual ao início é rejeitado). Remover a coluna `funcionarios.turno` e o ficheiro `[id]/atribuir-turno.ts`, sem uso desde o PR #81, e apagar os dados de teste.
 5. O contrato exige o acordo das 3 sessões; não ficou esclarecido se a aprovação do Dono basta para a regra de meia-noite.
 6. Verificar se há funcionários bloqueados antes da correção com o email ainda preso. Só libertar manualmente se for necessário reutilizar o email.
 7. Unificar `components/ui/toast.tsx` e `components/ui/aviso-topo.tsx` e avaliar a extensão a outros ecrãs.
@@ -56,3 +64,4 @@
 9. Rever os avisos de segurança e desempenho do Supabase.
 10. Preparar backup; não existia no último registo e o risco foi aceite pelo Dono.
 11. Limitações conhecidas da Fase 2: só o salário base é auditado (alterar apenas o período não gera evento) e a migração `1001` ainda não foi revista para decidir se o período também deve ser auditado. Fase 4: salários em Despesas e Lucro.
+12. Entrada: a verificação só corre ao abrir `/`, não em rotas diretas como `/vendas`. A rota `/definicoes/turnos` não passou para `/definicoes/utilizadores/turnos` e `/equipa` não tem ligação no menu.
