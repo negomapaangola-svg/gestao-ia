@@ -14,7 +14,7 @@ export default async function DefinicoesLoja({ searchParams }: Props) {
   const supabase = await createClient();
   const { data: armazens, error: erroArmazens } = await supabase.from("armazens").select("id, nome").eq("loja_id", ctx.lojaId).order("nome");
   const { data: def, error: erroDef } = await supabase.from("definicoes_loja").select("dias_parado, dias_validade").eq("loja_id", ctx.lojaId).maybeSingle();
-  // Leitura separada (1107): sem a coluna, a pagina continua a funcionar e o campo nao aparece.
+  // Leitura separada (1111): sem a coluna, a pagina continua a funcionar e o campo nao aparece.
   const { data: stock, error: erroStock } = await supabase.from("definicoes_loja").select("stock_minimo").eq("loja_id", ctx.lojaId).maybeSingle();
   const stockMinimo = (stock as { stock_minimo: number | string | null } | null)?.stock_minimo;
 
