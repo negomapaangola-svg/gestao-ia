@@ -13,10 +13,10 @@ const semComentarios = (sql: string): string =>
     .join("\n");
 
 const MIGRACOES = [
-  "supabase/migrations/1104_estado_mercadorias.sql",
-  "supabase/migrations/1105_custos_para_dono.sql",
-  "supabase/migrations/1106_ultimo_pagamento_fiado.sql",
-  "supabase/migrations/1107_stock_minimo.sql",
+  "supabase/migrations/1108_estado_mercadorias.sql",
+  "supabase/migrations/1109_custos_para_dono.sql",
+  "supabase/migrations/1110_ultimo_pagamento_fiado.sql",
+  "supabase/migrations/1111_stock_minimo.sql",
 ];
 
 for (const ficheiro of MIGRACOES) {
@@ -29,7 +29,7 @@ for (const ficheiro of MIGRACOES) {
   });
 }
 
-test("1105 e 1107: so o Dono", () => {
+test("1109 e 1111: so o Dono", () => {
   for (const f of [MIGRACOES[1], MIGRACOES[3]]) {
     const sql = semComentarios(ler(f));
     assert.match(sql, /papel_na_loja\(p_loja\)\s+is distinct from 'dono'/i, f);
@@ -37,25 +37,25 @@ test("1105 e 1107: so o Dono", () => {
   }
 });
 
-test("1106: so Dono e Caixa, nunca Armazem", () => {
+test("1110: so Dono e Caixa, nunca Armazem", () => {
   const sql = semComentarios(ler(MIGRACOES[2]));
   assert.match(sql, /not in \('dono', ?'caixa'\)/i);
   assert.doesNotMatch(sql, /armazem/i);
 });
 
-test("1104 a 1106 so leem: sem insert, update, delete nem alteracoes de tabelas", () => {
+test("1108 a 1110 so leem: sem insert, update, delete nem alteracoes de tabelas", () => {
   for (const f of MIGRACOES.slice(0, 3)) {
     const sql = semComentarios(ler(f));
     assert.doesNotMatch(sql, /\b(insert\s+into|update\s+public|delete\s+from|truncate|alter\s+table|create\s+table|drop\s+table)\b/i, f);
   }
 });
 
-test("1105 devolve so produto_id e preco_custo", () => {
+test("1109 devolve so produto_id e preco_custo", () => {
   const sql = semComentarios(ler(MIGRACOES[1]));
   assert.match(sql, /returns table \(produto_id uuid, preco_custo numeric\)/i);
 });
 
-test("1106 nao expoe custo", () => {
+test("1110 nao expoe custo", () => {
   assert.doesNotMatch(semComentarios(ler(MIGRACOES[2])), /custo/i);
 });
 
