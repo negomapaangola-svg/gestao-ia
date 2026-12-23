@@ -18,7 +18,7 @@ export const PAPEIS_ROTA = {
   "/clientes": ["dono", "caixa"],
   "/relatorios": ["dono"],
   "/entrada": ["dono", "caixa", "armazem"],
-  "/definicoes": ["dono"],
+  "/definicoes": ["dono", "armazem"],
   "/definicoes/utilizadores": ["dono"],
 } as const satisfies Record<string, readonly Papel[]>;
 
@@ -64,7 +64,7 @@ export function navegacaoDoPapel(papel: Papel): Navegacao {
   return {
     barra: [MERCADORIAS, ALERTAS, MAIS],
     mais: [{ titulo: "Operação", itens: [ENTRADA] }],
-    canto: PERFIL_DISPONIVEL ? PERFIL : null,
+    canto: DEFINICOES,
     entrada: "/mercadorias",
   };
 }
