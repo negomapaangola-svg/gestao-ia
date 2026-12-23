@@ -1,4 +1,4 @@
--- 1105_dashboard_armazem. NAO aplicada em producao (aguarda backup e aplicacao).
+-- 1105_dashboard_armazem. JA APLICADA em producao a 2026-12-23 (backup confirmado). Este ficheiro regista o que ja la esta; nao reaplicar.
 -- O Armazem passa a ler o Dashboard como o Caixa: vendas de hoje, caixa em dinheiro, caixa fechado,
 -- pagamentos de clientes de hoje e total a receber. Lucro continua so para o Dono (lucro_hoje fica nulo).
 -- dashboard_resumo parte do corpo que esta em PRODUCAO (lido a 2026-12-23): inclui o desconto das despesas

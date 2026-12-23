@@ -1,6 +1,6 @@
 # S - Inicio do Armazem igual ao do Caixa
 
-Estado: PR em rascunho. Migracao 1105 por aplicar em producao (aprovada pelo utilizador; falta backup e aplicacao).
+Estado: PR aberto. Migracao 1105 ja aplicada em producao (23/12/2026, com backup).
 
 ## O que muda
 - O Armazem volta a ter Inicio: barra Inicio, Mercadorias, Alertas, Mais. Entrada em /.
@@ -12,7 +12,7 @@ Estado: PR em rascunho. Migracao 1105 por aplicar em producao (aprovada pelo uti
 - e2e 03 e 05 ajustados: o Armazem entra em / e os enderecos bloqueados redirecionam para /.
 
 ## Pendente
-- Aplicar a 1105 em producao com aprovacao e backup, depois do merge.
-- A 1105 copia o corpo das funcoes da 0600 e da 0802 do repositorio; confirmar que a producao nao diverge.
+- Testar em producao os tres papeis: Dono ve lucro, Caixa nao ve e Armazem ve o Inicio sem lucro.
+- Registar a divergencia preexistente de dashboard_resumo em producao (desconta despesas e nao constava do repositorio).
 - Capturas de evidencia a 390 e 1440 px com o Armazem.
 - Decisao registada: o Armazem ve dinheiro (vendas, caixa em dinheiro, total a receber), por pedido do utilizador.
