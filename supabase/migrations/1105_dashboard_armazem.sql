@@ -1,7 +1,9 @@
 -- 1105_dashboard_armazem. NAO aplicada em producao (aguarda backup e aplicacao).
 -- O Armazem passa a ler o Dashboard como o Caixa: vendas de hoje, caixa em dinheiro, caixa fechado,
 -- pagamentos de clientes de hoje e total a receber. Lucro continua so para o Dono (lucro_hoje fica nulo).
--- Corpo igual ao da 0600 (dashboard_resumo) e da 0802 (resumo_extra); so muda a verificacao do papel.
+-- dashboard_resumo parte do corpo que esta em PRODUCAO (lido a 2026-12-23): inclui o desconto das despesas
+-- no lucro do Dono, que a 0600 do repositorio nao tem. So muda a verificacao do papel.
+-- resumo_extra: corpo igual ao da 0802 (e ao de producao); so muda a verificacao do papel.
 -- O Armazem NAO ganha acesso a Clientes: total_a_receber e fiado_clientes continuam so Dono e Caixa.
 
 create or replace function public.dashboard_resumo(p_loja uuid, p_agora timestamptz default now())
@@ -14,7 +16,7 @@ declare
   v_vendas numeric; v_lucro numeric; v_sem numeric; v_caixa numeric;
 begin
   if (select auth.uid()) is null or v_papel is null or v_papel not in ('dono','caixa','armazem') then
-    raise exception 'Sem permissao para ver o Dashboard' using errcode = '42501';
+    raise exception 'Sem permissao para ver o Dashboard financeiro' using errcode = '42501';
   end if;
   select coalesce(sum(v.total), 0) into v_vendas from public.vendas v
     where v.loja_id = p_loja and v.criado_em >= v_de and v.criado_em < v_ate;
@@ -27,6 +29,7 @@ begin
       into v_lucro, v_sem
       from public.itens_venda i join public.vendas v on v.id = i.venda_id
       where v.loja_id = p_loja and v.criado_em >= v_de and v.criado_em < v_ate;
+    v_lucro := v_lucro - public.f_ler_despesas(p_loja, v_de, v_ate);
   end if;
   return query select v_vendas, v_lucro, v_caixa, v_sem;
 end $$;
@@ -72,4 +75,4 @@ returns numeric language sql stable security definer set search_path = '' as $$
 $$;
 
 -- create or replace preserva os grants (authenticated; sem public nem anon; f_ler_* sem execute).
--- Reversao: recriar dashboard_resumo e resumo_extra a partir da 0600 e da 0802 (papeis 'dono','caixa') e f_ler_total_a_receber a partir da 0601.
+-- Reversao: recriar dashboard_resumo (so 'dono','caixa') e resumo_extra (so 'dono','caixa') e f_ler_total_a_receber (select public.total_a_receber(p_loja)::numeric).
