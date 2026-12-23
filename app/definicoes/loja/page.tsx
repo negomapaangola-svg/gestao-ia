@@ -9,7 +9,8 @@ import { guardarLoja } from "./actions";
 type Props = { searchParams: Promise<{ ok?: string; erro?: string }> };
 
 export default async function DefinicoesLoja({ searchParams }: Props) {
-  const ctx = await exigirContexto(["dono"]);
+  const ctx = await exigirContexto(["dono", "armazem"]);
+  const ehDono = ctx.papel === "dono";
   const sp = await searchParams;
   const supabase = await createClient();
   const { data: armazens, error: erroArmazens } = await supabase.from("armazens").select("id, nome").eq("loja_id", ctx.lojaId).order("nome");
@@ -37,7 +38,14 @@ export default async function DefinicoesLoja({ searchParams }: Props) {
       <h1 className="text-xl font-semibold">Loja</h1>
       <form action={guardarLoja} className="flex flex-col gap-4">
         <Card className="flex flex-col gap-4">
-          <Input rotulo="Nome da loja" name="nome" defaultValue={ctx.lojaNome} maxLength={120} required />
+          {ehDono ? (
+            <Input rotulo="Nome da loja" name="nome" defaultValue={ctx.lojaNome} maxLength={120} required />
+          ) : (
+            <div className="flex items-center justify-between">
+              <span className="text-sm">Nome da loja</span>
+              <span className="font-semibold">{ctx.lojaNome}</span>
+            </div>
+          )}
           <div className="flex items-center justify-between">
             <span className="text-sm">Moeda</span>
             <span className="font-semibold">Kz</span>
@@ -56,7 +64,7 @@ export default async function DefinicoesLoja({ searchParams }: Props) {
           <h2 className="font-semibold">Mercadorias</h2>
           <Input rotulo="Produto parado após (dias)" name="dias_parado" type="number" inputMode="numeric" min={1} max={365} step={1} defaultValue={def?.dias_parado ?? 30} required />
           <Input rotulo="Validade próxima em (dias)" name="dias_validade" type="number" inputMode="numeric" min={1} max={365} step={1} defaultValue={def?.dias_validade ?? 30} required />
-          {!erroStock ? (
+          {ehDono && !erroStock ? (
             <Input rotulo="Stock mínimo para reposição" name="stock_minimo" type="number" inputMode="decimal" min={0} step="any" defaultValue={stockMinimo ?? 5} required />
           ) : null}
         </Card>
