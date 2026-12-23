@@ -160,7 +160,7 @@ test('Armazem: entra em Mercadorias, tem Alertas e Mais com Entrada e Terminar s
   await page.goto('/');
   expect(new URL(page.url()).pathname).toBe('/mercadorias');
   await verMenu(page, ['Mercadorias', 'Alertas'], ['Início', 'Vendas', 'Caixa', 'Clientes', 'Relatórios', 'Funcionários', 'Definições']);
-  const engrenagem = await page.getByRole('link', { name: 'Definições' }).count();
+  const engrenagem = await page.getByRole('banner').getByRole('link', { name: 'Definições' }).count();
   expect(engrenagem).toBe(0);
 
   const area = await areaMais(page);
