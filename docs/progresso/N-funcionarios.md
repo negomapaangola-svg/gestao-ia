@@ -1,5 +1,11 @@
 # Sessão N — Gestão de funcionários
 
+## Estado (2026-12-23, 16:30 WAT)
+- PR #87 (`fix/migracao-1104-duplicada`) integrado na `main` com squash no commit `bf76559` (HEAD do PR: `3595eec`). Os quatro checks passaram: `sql`, `qualidade`, `verificar` e `e2e`. O Dono aprovou o merge.
+- Causa: a `main` tinha duas migrações `1104` (`1104_definicoes_armazem.sql` e `1104_editar_funcionario_papel_membros.sql`), o que fazia o `e2e` do PR #84 falhar com `duplicate key ... schema_migrations_pkey` (versão 1104). A segunda passou a `1106_editar_funcionario_papel_membros.sql`. O SQL é igual; só mudou o número no comentário inicial.
+- Migração `editar_funcionario_papel_membros_1106` aplicada em produção em 23/12 às 16:29 WAT, depois de aprovação do Dono, no projeto Supabase «Gestao IA». Recria `editar_funcionario` com a mesma assinatura e acrescenta a atualização de `membros.papel` quando o papel muda. A definição anterior foi lida em produção antes da aplicação e era igual, menos esse bloco. Não foi relida a definição depois de aplicar.
+- Divergência entre repositório e produção: o histórico do Supabase tem `dashboard_armazem_1105` e `acesso_proprio_activo_1106` (esta aplicada em 23/12 às 13:01 UTC), que não existem em `supabase/migrations` na `main`. A `1105_restringir_apagamento_e_privilegios.sql` da `main` não aparece em produção. O número `1106` existe nos dois lados com migrações diferentes.
+
 ## Estado (2026-12-23, 13:40 WAT)
 - PR #81 (`feat/n-entrada-turnos-v3`) integrado na `main` com merge normal no commit `232fea4` (HEAD do PR: `15868f4`). O Dono aprovou o merge. Substitui os PRs #60 e #71, fechados sem merge por conflitos com a `main`.
 - Os cinco checks do commit `15868f4` passaram antes do merge: `verificar`, `sql`, `e2e`, `qualidade` e `Vercel Preview Comments`. O GitHub indicava `clean` (sem conflitos).
@@ -65,3 +71,4 @@
 10. Preparar backup; não existia no último registo e o risco foi aceite pelo Dono.
 11. Limitações conhecidas da Fase 2: só o salário base é auditado (alterar apenas o período não gera evento) e a migração `1001` ainda não foi revista para decidir se o período também deve ser auditado. Fase 4: salários em Despesas e Lucro.
 12. Entrada: a verificação só corre ao abrir `/`, não em rotas diretas como `/vendas`. A rota `/definicoes/turnos` não passou para `/definicoes/utilizadores/turnos` e `/equipa` não tem ligação no menu.
+13. Reconciliar `supabase/migrations` com produção: localizar ou reconstruir `dashboard_armazem_1105` e `acesso_proprio_activo_1106`, decidir o que fazer com `1105_restringir_apagamento_e_privilegios` (não aplicada) e resolver o número `1106` duplicado. Reler `editar_funcionario` em produção depois da `1106`.
