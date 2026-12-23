@@ -35,14 +35,16 @@ export default async function Definicoes() {
           <ChevronRight size={20} />
         </Card>
       </Link>
-      <Link href="/definicoes/turnos">
-        <Card className="flex items-center justify-between">
-          <span className="flex items-center gap-3">
-            <Clock size={22} strokeWidth={1.8} /> Turnos
-          </span>
-          <ChevronRight size={20} />
-        </Card>
-      </Link>
+      {ctx.papel === "dono" ? (
+        <Link href="/definicoes/turnos">
+          <Card className="flex items-center justify-between">
+            <span className="flex items-center gap-3">
+              <Clock size={22} strokeWidth={1.8} /> Turnos
+            </span>
+            <ChevronRight size={20} />
+          </Card>
+        </Link>
+      ) : null}
       <BotaoTerminarSessao acao={sair} />
     </main>
   );
