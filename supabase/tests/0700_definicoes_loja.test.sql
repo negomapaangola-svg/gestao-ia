@@ -1,5 +1,6 @@
 -- Teste da 0700. Correr num ambiente de teste (branch Supabase), nunca em producao.
 -- Tudo dentro de uma transaccao revertida. Espera-se: nenhuma excecao inesperada e NOTICE 'OK' no fim.
+-- Desde a 1104 o Armazem tambem pode guardar definicoes e renomear armazens (ver supabase/tests/1104_definicoes_armazem.test.sql).
 begin;
 do $$
 declare
@@ -37,15 +38,12 @@ begin
   falhou := false; begin update public.armazens set loja_id = l2 where id = a1; exception when others then falhou := true; end;
   assert falhou, 'moveu armazem de loja';
 
-  -- Caixa e Armazem nao alteram
+  -- Caixa nao altera
   perform set_config('request.jwt.claims', json_build_object('sub', u_caixa, 'role', 'authenticated')::text, true);
   falhou := false; begin perform public.guardar_definicoes_loja(l1, 10, 10); exception when others then falhou := true; end;
   assert falhou, 'caixa guardou definicoes';
   falhou := false; begin perform public.renomear_armazem(l1, a1, 'X'); exception when others then falhou := true; end;
   assert falhou, 'caixa renomeou armazem';
-  perform set_config('request.jwt.claims', json_build_object('sub', u_arm, 'role', 'authenticated')::text, true);
-  falhou := false; begin perform public.guardar_definicoes_loja(l1, 10, 10); exception when others then falhou := true; end;
-  assert falhou, 'armazem guardou definicoes';
 
   -- Isolamento entre lojas
   perform set_config('request.jwt.claims', json_build_object('sub', u_outro, 'role', 'authenticated')::text, true);
