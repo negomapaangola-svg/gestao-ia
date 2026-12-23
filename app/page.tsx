@@ -9,6 +9,7 @@ import { Esqueleto } from "@/components/ui/esqueleto";
 import { VerMais } from "@/components/ui/ver-mais";
 import { exigirContexto } from "@/lib/sessao";
 import { createClient } from "@/lib/supabase/server";
+import { navegacaoDoPapel } from "@/lib/modulos";
 import { formatarKz } from "@/lib/format";
 import { AlertasLista } from "@/features/relatorios/alertas-lista";
 import { AtualizarAuto } from "@/features/relatorios/atualizar-auto";
@@ -20,7 +21,7 @@ import { lerAlertas, lerExtra, lerMes, lerResumo, lerTopProdutos } from "@/featu
 
 export const dynamic = "force-dynamic";
 
-// O funcionario com turno ativo e sem entrada marcada passa primeiro pelo ecra de entrada; «Agora não» adia por 2 horas.
+// O Caixa com turno ativo e sem entrada marcada passa primeiro pelo ecra de entrada; «Agora não» adia por 2 horas.
 async function entradaPendente(lojaId: string): Promise<boolean> {
   if ((await cookies()).get("entrada_adiada")) return false;
   const supabase = await createClient();
@@ -133,18 +134,10 @@ async function ConteudoInicio({ lojaId, ehDono }: { lojaId: string; ehDono: bool
 export default async function Inicio() {
   const ctx = await exigirContexto();
 
-  if (ctx.papel !== "dono" && (await entradaPendente(ctx.lojaId))) redirect("/entrada");
+  // O Armazem nao tem Inicio: entra em Mercadorias (ver navegacaoDoPapel) e marca a entrada pelo Mais.
+  if (ctx.papel === "armazem") redirect(navegacaoDoPapel(ctx.papel).entrada);
 
-  if (ctx.papel === "armazem") {
-    const alertas = await lerAlertas(ctx.lojaId).catch(() => null);
-    return (
-      <main className="mx-auto max-w-md p-4 pb-28 md:max-w-3xl">
-        <h1 className="text-lg font-semibold text-carvao">Alertas</h1>
-        <Card className="mt-2">{alertas ? <AlertasLista alertas={alertas} ligar /> : <ErroConsulta />}</Card>
-        <AtualizarAuto />
-      </main>
-    );
-  }
+  if (ctx.papel === "caixa" && (await entradaPendente(ctx.lojaId))) redirect("/entrada");
 
   return (
     <main className="mx-auto max-w-md p-4 pb-44 md:max-w-3xl md:pb-32">
