@@ -8,9 +8,9 @@ import { avaliarSenha } from "@/lib/seguranca/senha";
 import { lerCentimos } from "@/lib/valores";
 import type { Estado } from "@/app/(auth)/actions";
 
-const TURNOS = ["manha", "tarde", "dia_todo"];
 const PERIODOS = ["diario", "semanal", "mensal"];
 const ESTADOS = ["ativo", "suspenso", "desligado"];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function contextoDono() {
   const ctx = await getContexto();
@@ -19,6 +19,15 @@ async function contextoDono() {
 
 function ler(fd: FormData, campo: string): string {
   return String(fd.get(campo) ?? "").trim();
+}
+
+// Turno de entrada: o formulario so envia turno_id quando o campo existe (o Dono nao o tem). Vazio = sem turno.
+async function guardarTurnoFuncionario(supabase: Awaited<ReturnType<typeof createClient>>, lojaId: string, id: string, fd: FormData): Promise<boolean> {
+  if (!fd.has("turno_id")) return true;
+  const turno = ler(fd, "turno_id");
+  if (turno && !UUID.test(turno)) return false;
+  const { error } = await supabase.rpc("atribuir_turno", { p_loja: lojaId, p_funcionario: id, p_turno: turno || null });
+  return !error;
 }
 
 // Salario em Kz lido pelo modulo partilhado: "5.000", "5 000" e "5000,50" sao aceites; ponto decimal e recusado.
@@ -48,12 +57,12 @@ export async function adicionarUtilizador(_prev: EstadoCriar, fd: FormData): Pro
   const password = String(fd.get("password") ?? "");
   const papel = ler(fd, "papel");
   const temAcesso = ler(fd, "acesso") !== "nao";
-  const turno = ler(fd, "turno") || "dia_todo";
+  const turnoId = ler(fd, "turno_id");
   const inicio = ler(fd, "inicio");
   const sal = lerSalario(fd);
   if (nome.length < 1 || nome.length > 120) return { erro: "Escreve o nome." };
   if (papel !== "caixa" && papel !== "armazem") return { erro: "Escolhe o papel." };
-  if (!TURNOS.includes(turno)) return { erro: "Turno inválido." };
+  if (turnoId && !UUID.test(turnoId)) return { erro: "Turno inválido." };
   if (!sal.valido) return { erro: sal.erro };
   if (inicio && !/^\d{4}-\d{2}-\d{2}$/.test(inicio)) return { erro: "Data de início inválida." };
 
@@ -77,7 +86,7 @@ export async function adicionarUtilizador(_prev: EstadoCriar, fd: FormData): Pro
     p_papel: papel,
     p_inicio: inicio || null,
     p_salario: sal.valor ?? 0,
-    p_turno: turno,
+    p_turno: "dia_todo",
     p_tem_acesso: temAcesso,
   });
   if (error || typeof novoId !== "string") {
@@ -92,8 +101,10 @@ export async function adicionarUtilizador(_prev: EstadoCriar, fd: FormData): Pro
     p_usado: sal.usado,
     p_dias: sal.dias,
   });
+  const turnoOk = await guardarTurnoFuncionario(supabase, ctx.lojaId, novoId, fd);
   revalidatePath("/definicoes/utilizadores");
   if (erroSalario) return { erro: "Funcionário criado, mas o salário não ficou guardado. Abre Editar para o definir." };
+  if (!turnoOk) return { erro: "Funcionário criado, mas o turno não ficou guardado. Abre Editar para o definir." };
   return { ok: true, id: novoId };
 }
 
@@ -146,10 +157,10 @@ export async function editarFuncionario(id: string, _prev: Estado, fd: FormData)
   const ctx = await contextoDono();
   if (!ctx) return { erro: "Sem permissão." };
   const nome = ler(fd, "nome");
-  const turno = ler(fd, "turno") || null;
+  const turnoId = ler(fd, "turno_id");
   const sal = lerSalario(fd);
   if (nome.length < 1 || nome.length > 120) return { erro: "Escreve o nome." };
-  if (turno && !TURNOS.includes(turno)) return { erro: "Turno inválido." };
+  if (turnoId && !UUID.test(turnoId)) return { erro: "Turno inválido." };
   if (!sal.valido) return { erro: sal.erro };
   const supabase = await createClient();
   const { error } = await chamarRpc(supabase, "editar_funcionario", {
@@ -161,11 +172,12 @@ export async function editarFuncionario(id: string, _prev: Estado, fd: FormData)
     p_papel: ler(fd, "papel") || null,
     p_inicio: ler(fd, "inicio") || null,
     p_salario: sal.valor,
-    p_turno: turno,
+    p_turno: null,
   });
   if (error) return { erro: "Não foi possível guardar." };
+  let erroSalario = false;
   if (sal.valor !== null) {
-    const { error: erroSalario } = await chamarRpc(supabase, "definir_salario", {
+    const { error: erroDefinir } = await chamarRpc(supabase, "definir_salario", {
       p_loja: ctx.lojaId,
       p_id: id,
       p_valor: sal.valor,
@@ -173,8 +185,12 @@ export async function editarFuncionario(id: string, _prev: Estado, fd: FormData)
       p_usado: sal.usado,
       p_dias: sal.dias,
     });
-    if (erroSalario) return { erro: "Dados guardados, mas o salário não ficou guardado." };
+    erroSalario = Boolean(erroDefinir);
   }
+  const turnoOk = await guardarTurnoFuncionario(supabase, ctx.lojaId, id, fd);
   revalidatePath("/definicoes/utilizadores");
+  revalidatePath(`/definicoes/utilizadores/${id}`);
+  if (erroSalario) return { erro: "Dados guardados, mas o salário não ficou guardado." };
+  if (!turnoOk) return { erro: "Dados guardados, mas o turno não ficou guardado." };
   return { ok: true };
 }

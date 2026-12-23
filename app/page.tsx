@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Info } from "lucide-react";
 import { Badge, Card } from "@/components/ui";
@@ -7,6 +8,7 @@ import { BotaoNovaVenda } from "@/components/ui/botao-nova-venda";
 import { Esqueleto } from "@/components/ui/esqueleto";
 import { VerMais } from "@/components/ui/ver-mais";
 import { exigirContexto } from "@/lib/sessao";
+import { createClient } from "@/lib/supabase/server";
 import { navegacaoDoPapel } from "@/lib/modulos";
 import { formatarKz } from "@/lib/format";
 import { AlertasLista } from "@/features/relatorios/alertas-lista";
@@ -18,6 +20,16 @@ import { TopProdutos } from "@/features/relatorios/top-produtos";
 import { lerAlertas, lerExtra, lerMes, lerResumo, lerTopProdutos } from "@/features/relatorios/dados";
 
 export const dynamic = "force-dynamic";
+
+// O Caixa com turno ativo e sem entrada marcada passa primeiro pelo ecra de entrada; «Agora não» adia por 2 horas.
+async function entradaPendente(lojaId: string): Promise<boolean> {
+  if ((await cookies()).get("entrada_adiada")) return false;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("meu_turno", { p_loja: lojaId });
+  if (error) return false;
+  const turno = ((data ?? []) as { entrada_marcada: boolean }[])[0];
+  return Boolean(turno) && !turno.entrada_marcada;
+}
 
 function EsqueletoInicio() {
   return (
@@ -122,8 +134,10 @@ async function ConteudoInicio({ lojaId, ehDono }: { lojaId: string; ehDono: bool
 export default async function Inicio() {
   const ctx = await exigirContexto();
 
-  // O Armazem nao tem Inicio: entra em Mercadorias (ver navegacaoDoPapel).
+  // O Armazem nao tem Inicio: entra em Mercadorias (ver navegacaoDoPapel) e marca a entrada pelo Mais.
   if (ctx.papel === "armazem") redirect(navegacaoDoPapel(ctx.papel).entrada);
+
+  if (ctx.papel === "caixa" && (await entradaPendente(ctx.lojaId))) redirect("/entrada");
 
   return (
     <main className="mx-auto max-w-md p-4 pb-44 md:max-w-3xl md:pb-32">
