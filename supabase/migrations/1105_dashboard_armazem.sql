@@ -2,6 +2,7 @@
 -- O Armazem passa a ler o Dashboard como o Caixa: vendas de hoje, caixa em dinheiro, caixa fechado,
 -- pagamentos de clientes de hoje e total a receber. Lucro continua so para o Dono (lucro_hoje fica nulo).
 -- Corpo igual ao da 0600 (dashboard_resumo) e da 0802 (resumo_extra); so muda a verificacao do papel.
+-- O Armazem NAO ganha acesso a Clientes: total_a_receber e fiado_clientes continuam so Dono e Caixa.
 
 create or replace function public.dashboard_resumo(p_loja uuid, p_agora timestamptz default now())
 returns table (vendas_hoje numeric, lucro_hoje numeric, caixa numeric, vendas_sem_custo numeric)
@@ -50,5 +51,25 @@ begin
     public.f_ler_total_a_receber(p_loja);
 end $$;
 
--- create or replace preserva os grants (authenticated; sem public nem anon).
--- Reversao: recriar as duas funcoes a partir da 0600 e da 0802 (papeis 'dono','caixa').
+-- A 0601 ligava f_ler_total_a_receber a total_a_receber, que exige Dono ou Caixa e falha para o Armazem.
+-- Aqui o total e somado directamente (mesma conta de fiado_clientes: fiado menos recebimentos, so clientes com falta > 0).
+-- Continua sem execute para authenticated e anon: so resumo_extra a chama, e ja verifica o papel.
+create or replace function public.f_ler_total_a_receber(p_loja uuid)
+returns numeric language sql stable security definer set search_path = '' as $$
+  select coalesce(sum(t.deve - coalesce(r.pago, 0)), 0)::numeric
+  from (
+    select v.cliente_id, sum(pv.valor) as deve
+    from public.pagamentos_venda pv join public.vendas v on v.id = pv.venda_id
+    where pv.metodo = 'fiado' and pv.loja_id = p_loja and v.cliente_id is not null
+    group by v.cliente_id
+  ) t
+  join public.clientes c on c.id = t.cliente_id and c.loja_id = p_loja
+  left join (
+    select rf.cliente_id, sum(rf.valor) as pago
+    from public.recebimentos_fiado rf where rf.loja_id = p_loja group by rf.cliente_id
+  ) r on r.cliente_id = t.cliente_id
+  where t.deve - coalesce(r.pago, 0) > 0
+$$;
+
+-- create or replace preserva os grants (authenticated; sem public nem anon; f_ler_* sem execute).
+-- Reversao: recriar dashboard_resumo e resumo_extra a partir da 0600 e da 0802 (papeis 'dono','caixa') e f_ler_total_a_receber a partir da 0601.
