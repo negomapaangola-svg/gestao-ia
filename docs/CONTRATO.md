@@ -141,3 +141,44 @@ Decisao do Dono em 2026-12-22. A migracao 1005 so se aplica em producao com apro
 - Uma entrada antes do inicio ou depois do fim do turno (incluindo o fim do dia seguinte nos turnos de meia-noite) fica como fora do turno, sem atraso.
 - O alerta de atraso e o historico agrupam as entradas pelo dia do turno e nao pelo dia civil.
 - O turno do funcionario e a coluna funcionarios.turno_id. A coluna de texto funcionarios.turno (manha, tarde, dia_todo) fica como estava e nao e usada para turnos novos.
+
+## Fase 3 - Sessao H (Melhorias operacionais e informacao nos ecras), migracoes 1100-1199
+
+Proposta, a aguardar OK do Dono antes de implementar. Parte da main atual. Nao confundir com o trabalho anterior da H (vendas em espera, extras do Dashboard, historico de fechos, editar/transferir mercadorias e lista de compras), ja integrado nos PR #9 e #10 com as migracoes 0800-0804, que se mantem. Intervalos ja usados: 0001-0700, 0800-0804, k_0900-k_0903, 1000-1005.
+
+### Objetivo
+O Dono ve em cada ecra o que precisa para decidir (o que repor, o que esta parado, quem deve, quanto lucrou), sem sair do fluxo atual.
+
+### Ecras
+- Mercadorias, lista (/mercadorias): mostra o estado de cada produto: stock por armazem, dias de validade e as palavras Falta ou Parado quando se aplicam; a margem de lucro so ao Dono. Acao principal: Entrada de mercadoria.
+- Vendas, carrinho (/vendas): produto, quantidade e total juntos; aviso de stock insuficiente; aviso de preco abaixo do custo e margem do item so ao Dono (o Caixa nunca ve custo nem margem, nem por aviso). Acao principal: Confirmar venda.
+- Clientes, aba Fiados (/clientes): mostra o ultimo pagamento (ou 'Sem pagamentos'), deve, pago e falta juntos e os dias de atraso. Acao principal: Registar pagamento.
+- Relatorios (/relatorios): lista de reposicao (produtos com falta ou pouco stock) e produtos mais lucrativos, por lucro e nao por vendas. Acao principal: Ver mais.
+- Regras: maximo de 7 elementos por ecra, o resto em Ver mais; 1 acao principal por ecra.
+
+### Dados e migracoes
+- So leitura. Sem tabelas novas e sem nova escrita em tabelas existentes. Nao altera tabelas de A a K nem de N.
+- Funcoes novas, se necessarias, so de leitura (por exemplo lista_reposicao(p_loja)): SECURITY DEFINER, search_path vazio, execute revogado a anon, papel validado, no intervalo 1100-1199.
+- confirmar_venda continua a ser o unico ponto que efetiva vendas. Pagamentos de Clientes nao contam como venda nem alteram Lucro = Venda - Custo - Despesas.
+
+### Permissoes
+- Dono: ve tudo, incluindo margem, lucro e lista de reposicao.
+- Caixa: vende e ve o caixa. Nao ve margem, lucro, custo nem lista de reposicao. Nao apaga.
+- Armazem: so mexe em Mercadorias. Ve stock e validade, nao ve margem.
+
+### Pastas e exclusoes
+- Pode alterar: /app/mercadorias, /app/vendas, /app/clientes, /app/relatorios e as respetivas pastas em /features.
+- Fica de fora: Caixa e fecho, funcionarios e turnos, Definicoes, identidade visual e escrita em qualquer tabela existente. O fecho do Caixa entra so na regressao do fluxo existente.
+
+### Regras fixas
+- Identidade da Sessao J: 3 cores por ecra, alerta so nos casos deste contrato, dinheiro sempre na cor do texto. O aviso de preco abaixo do custo leva texto e icone e nao acrescenta um novo uso da cor de alerta.
+- A cor nunca e o unico sinal: palavra e icone. Kz, fuso Africa/Luanda, RLS com e_membro(loja_id). Totais atualizam na hora, sem botao Calcular.
+
+### Producao e dados
+- Dados reais de lojas nao permitidos: nao existe backup com restauro testado (pendente da Sessao G). A H corre so com dados de teste.
+- Migracoes em producao e merge so com aprovacao explicita e separada do Dono.
+
+### Criterio de conclusao
+- Testes automaticos a passar, incluindo permissoes por papel.
+- Fluxo principal verificado no browser com dados de teste: entrada de mercadoria, venda, fiado, pagamento parcial e fecho do Caixa.
+- Evidencias no PR e docs/progresso/H-*.md atualizado.
