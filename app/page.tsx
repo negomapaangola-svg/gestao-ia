@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { Info } from "lucide-react";
 import { Badge, Card } from "@/components/ui";
 import { BotaoNovaVenda } from "@/components/ui/botao-nova-venda";
 import { Esqueleto } from "@/components/ui/esqueleto";
@@ -13,6 +14,7 @@ import { AlertasLista } from "@/features/relatorios/alertas-lista";
 import { AtualizarAuto } from "@/features/relatorios/atualizar-auto";
 import { maisUrgentes } from "@/features/relatorios/apresentacao";
 import { BarraLucro, SinalLucro } from "@/features/relatorios/cartao-lucro";
+import { ErroConsulta } from "@/features/relatorios/erro-consulta";
 import { TopProdutos } from "@/features/relatorios/top-produtos";
 import { lerAlertas, lerExtra, lerMes, lerResumo, lerTopProdutos } from "@/features/relatorios/dados";
 
@@ -42,16 +44,27 @@ function EsqueletoInicio() {
 }
 
 async function ConteudoInicio({ lojaId, ehDono }: { lojaId: string; ehDono: boolean }) {
-  const [resumo, alertas, mes, top, extra] = await Promise.all([
+  const dados = await Promise.all([
     lerResumo(lojaId),
     lerAlertas(lojaId),
     ehDono ? lerMes(lojaId) : Promise.resolve(null),
     ehDono ? lerTopProdutos(lojaId, 3) : Promise.resolve([]),
     lerExtra(lojaId),
-  ]);
+  ]).catch(() => null);
+
+  if (!dados) return <ErroConsulta />;
+  const [resumo, alertas, mes, top, extra] = dados;
 
   return (
     <div className="space-y-4">
+      {ehDono && (resumo.vendasSemCusto ?? 0) > 0 && (
+        <Card>
+          <p className="flex items-center gap-2 text-sm text-carvao">
+            <Info size={16} strokeWidth={1.8} aria-hidden className="shrink-0" />
+            Aviso: existem vendas sem custo, fora do lucro
+          </p>
+        </Card>
+      )}
       <section aria-labelledby="hoje" className="space-y-3">
         <h2 id="hoje" className="text-sm font-semibold text-carvao">Hoje</h2>
         {resumo.lucroHoje !== null && (
@@ -123,13 +136,11 @@ export default async function Inicio() {
   if (ctx.papel !== "dono" && (await entradaPendente(ctx.lojaId))) redirect("/entrada");
 
   if (ctx.papel === "armazem") {
-    const alertas = await lerAlertas(ctx.lojaId);
+    const alertas = await lerAlertas(ctx.lojaId).catch(() => null);
     return (
       <main className="mx-auto max-w-md p-4 pb-28 md:max-w-3xl">
         <h1 className="text-lg font-semibold text-carvao">Alertas</h1>
-        <Card className="mt-2">
-          <AlertasLista alertas={alertas} ligar />
-        </Card>
+        <Card className="mt-2">{alertas ? <AlertasLista alertas={alertas} ligar /> : <ErroConsulta />}</Card>
         <AtualizarAuto />
       </main>
     );
