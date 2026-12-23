@@ -8,6 +8,7 @@ import { formatarKz } from "@/lib/format";
 import { AlertasLista } from "@/features/relatorios/alertas-lista";
 import { AtualizarAuto } from "@/features/relatorios/atualizar-auto";
 import { maisUrgentes } from "@/features/relatorios/apresentacao";
+import { ErroConsulta } from "@/features/relatorios/erro-consulta";
 import { PeriodoVisao } from "@/features/relatorios/periodo";
 import { TopProdutos } from "@/features/relatorios/top-produtos";
 import { lerAlertas, lerDia, lerExtra, lerMes, lerSemanas, lerSemCusto, lerSerie, lerTopProdutos } from "@/features/relatorios/dados";
@@ -26,13 +27,22 @@ function EsqueletoRelatorios() {
   );
 }
 
+// Uma consulta que falha nao deve derrubar o ecra: devolve null e cada bloco mostra o seu erro.
+async function tentar<T>(consulta: Promise<T>): Promise<T | null> {
+  try {
+    return await consulta;
+  } catch {
+    return null;
+  }
+}
+
 async function ConteudoRelatorios({ lojaId }: { lojaId: string }) {
   const [mes, top, alertas, semCusto, extra, semanas, dia, serieDia, serieSemana, serieMes] = await Promise.all([
-    lerMes(lojaId),
-    lerTopProdutos(lojaId, 3),
-    lerAlertas(lojaId),
-    lerSemCusto(lojaId),
-    lerExtra(lojaId),
+    tentar(lerMes(lojaId)),
+    tentar(lerTopProdutos(lojaId, 3)),
+    tentar(lerAlertas(lojaId)),
+    tentar(lerSemCusto(lojaId)),
+    tentar(lerExtra(lojaId)),
     lerSemanas(lojaId),
     lerDia(lojaId),
     lerSerie(lojaId, "dia"),
@@ -48,9 +58,19 @@ async function ConteudoRelatorios({ lojaId }: { lojaId: string }) {
     ? semanas.map((s) => ({ rotulo: `Sem${s.semana}`, titulo: `Sem${s.semana}`, vendas: s.vendas, lucro: s.lucro, despesas: s.despesas }))
     : null;
 
+  const temVendasSemCusto = (semCusto !== null && semCusto.length > 0) || (mes !== null && mes.vendasSemCusto > 0);
+
   return (
     <div className="space-y-4">
-      {(semCusto.length > 0 || mes.vendasSemCusto > 0) && (
+      {semCusto === null && (
+        <Card>
+          <p className="flex items-center gap-2 text-sm text-carvao">
+            <Info size={16} strokeWidth={1.8} aria-hidden className="shrink-0" />
+            Não foi possível verificar vendas sem custo
+          </p>
+        </Card>
+      )}
+      {semCusto !== null && temVendasSemCusto && (
         <Card>
           <p className="flex items-center gap-2 text-sm text-carvao">
             <Info size={16} strokeWidth={1.8} aria-hidden className="shrink-0" />
@@ -59,30 +79,38 @@ async function ConteudoRelatorios({ lojaId }: { lojaId: string }) {
         </Card>
       )}
 
-      <PeriodoVisao
-        dia={dia}
-        semana={atual ? { vendas: atual.vendas, lucro: atual.lucro, despesas: atual.despesas } : null}
-        mes={{ vendas: mes.vendas, lucro: mes.lucro, despesas: mes.despesas }}
-        series={{ dia: serieDia, semana: serieSemana, mes: serieMes ?? mesPorSemanas }}
-      />
+      {mes ? (
+        <PeriodoVisao
+          dia={dia}
+          semana={atual ? { vendas: atual.vendas, lucro: atual.lucro, despesas: atual.despesas } : null}
+          mes={{ vendas: mes.vendas, lucro: mes.lucro, despesas: mes.despesas }}
+          series={{ dia: serieDia, semana: serieSemana, mes: serieMes ?? mesPorSemanas }}
+        />
+      ) : (
+        <ErroConsulta />
+      )}
 
       <Card>
         <h2 className="mb-2 text-sm font-semibold text-carvao">Top Produtos por Lucro</h2>
-        <TopProdutos top={top} />
+        {top ? <TopProdutos top={top} /> : <ErroConsulta />}
       </Card>
 
       <VerMais>
         <Card>
           <h2 className="text-sm font-semibold text-carvao">Caixa e Clientes</h2>
-          <dl className="mt-2 space-y-2 text-sm text-carvao">
-            <div className="flex justify-between"><dt>{extra.pagamentosClientesMes === null ? "Pagamentos de Clientes hoje" : "Pagamentos de Clientes"}</dt><dd className="tabular-nums">{formatarKz(extra.pagamentosClientesMes ?? extra.pagamentosClientesHoje)}</dd></div>
-            <div className="flex justify-between"><dt>Total a receber</dt><dd className="tabular-nums">{formatarKz(extra.totalAReceber)}</dd></div>
-          </dl>
+          {extra ? (
+            <dl className="mt-2 space-y-2 text-sm text-carvao">
+              <div className="flex justify-between"><dt>{extra.pagamentosClientesMes === null ? "Pagamentos de Clientes hoje" : "Pagamentos de Clientes"}</dt><dd className="tabular-nums">{formatarKz(extra.pagamentosClientesMes ?? extra.pagamentosClientesHoje)}</dd></div>
+              <div className="flex justify-between"><dt>Total a receber</dt><dd className="tabular-nums">{formatarKz(extra.totalAReceber)}</dd></div>
+            </dl>
+          ) : (
+            <div className="mt-2"><ErroConsulta /></div>
+          )}
         </Card>
         <Card>
           <h2 className="text-sm font-semibold text-carvao">Alertas</h2>
           <div className="mt-2">
-            <AlertasLista alertas={maisUrgentes(alertas, 3)} compacto ligar />
+            {alertas ? <AlertasLista alertas={maisUrgentes(alertas, 3)} compacto ligar /> : <ErroConsulta />}
           </div>
         </Card>
       </VerMais>
