@@ -16,7 +16,7 @@ export default async function Utilizadores() {
     return (
       <main className="mx-auto flex max-w-md flex-col gap-4 p-4">
         <BotaoVoltar href="/definicoes" />
-        <h1 className="text-xl font-semibold">Utilizadores</h1>
+        <h1 className="text-xl font-semibold">Funcionários</h1>
         <Card>Não foi possível carregar a equipa.</Card>
       </main>
     );

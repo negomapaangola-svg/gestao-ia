@@ -1,9 +1,10 @@
 import { exigirContexto } from "@/lib/sessao";
+import { PAPEIS_ROTA } from "@/lib/modulos";
 import { listarMercadorias } from "@/features/mercadorias/dados";
 import { ListaMercadorias } from "@/features/mercadorias/lista-mercadorias";
 
 export default async function PaginaMercadorias() {
-  const ctx = await exigirContexto();
+  const ctx = await exigirContexto([...PAPEIS_ROTA["/mercadorias"]]);
   const { produtos, armazens, erroLista, erroArmazens } = await listarMercadorias(ctx.lojaId, ctx.papel);
   return (
     <main className="mx-auto max-w-md px-4 pb-40 pt-6">

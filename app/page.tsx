@@ -1,11 +1,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Info } from "lucide-react";
 import { Badge, Card } from "@/components/ui";
 import { BotaoNovaVenda } from "@/components/ui/botao-nova-venda";
 import { Esqueleto } from "@/components/ui/esqueleto";
 import { VerMais } from "@/components/ui/ver-mais";
 import { exigirContexto } from "@/lib/sessao";
+import { navegacaoDoPapel } from "@/lib/modulos";
 import { formatarKz } from "@/lib/format";
 import { AlertasLista } from "@/features/relatorios/alertas-lista";
 import { AtualizarAuto } from "@/features/relatorios/atualizar-auto";
@@ -120,16 +122,8 @@ async function ConteudoInicio({ lojaId, ehDono }: { lojaId: string; ehDono: bool
 export default async function Inicio() {
   const ctx = await exigirContexto();
 
-  if (ctx.papel === "armazem") {
-    const alertas = await lerAlertas(ctx.lojaId).catch(() => null);
-    return (
-      <main className="mx-auto max-w-md p-4 pb-28 md:max-w-3xl">
-        <h1 className="text-lg font-semibold text-carvao">Alertas</h1>
-        <Card className="mt-2">{alertas ? <AlertasLista alertas={alertas} ligar /> : <ErroConsulta />}</Card>
-        <AtualizarAuto />
-      </main>
-    );
-  }
+  // O Armazem nao tem Inicio: entra em Mercadorias (ver navegacaoDoPapel).
+  if (ctx.papel === "armazem") redirect(navegacaoDoPapel(ctx.papel).entrada);
 
   return (
     <main className="mx-auto max-w-md p-4 pb-44 md:max-w-3xl md:pb-32">
