@@ -27,14 +27,14 @@ export function PeriodoVisao({ dia, semana, mes, series }: { dia: Valores | null
   // Sem valores do periodo escolhido nao se mostra outro periodo sob o mesmo titulo.
   const v: Valores | null = modo === "dia" ? dia : modo === "semana" ? semana : mes;
   const serie = series[modo];
-  const botao = (m: Modo, texto: string, desativado = false) => (
+  // Os botoes ficam sempre ativos: sem dados, o cartao explica em vez de um botao apagado sem motivo.
+  const botao = (m: Modo, texto: string) => (
     <button
       type="button"
       aria-pressed={modo === m}
-      disabled={desativado}
       onClick={() => setModo(m)}
       className={cn(
-        "min-h-12 flex-1 rounded-2xl border border-cinza text-base font-medium disabled:opacity-50",
+        "min-h-12 flex-1 rounded-2xl border border-cinza text-base font-medium",
         modo === m ? "bg-carvao text-branco" : "bg-branco text-carvao",
       )}
     >
@@ -44,8 +44,8 @@ export function PeriodoVisao({ dia, semana, mes, series }: { dia: Valores | null
   return (
     <>
       <div className="flex gap-3">
-        {botao("dia", "Dia", dia === null)}
-        {botao("semana", "Semana", semana === null)}
+        {botao("dia", "Dia")}
+        {botao("semana", "Semana")}
         {botao("mes", "Mês")}
       </div>
       <Card className="relative overflow-hidden">
