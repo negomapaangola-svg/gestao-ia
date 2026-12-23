@@ -8,10 +8,11 @@ import { EmptyState } from "@/components/ui/estados";
 import { formatarKz } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { diasParaValidade, formatarQuantidade } from "./util";
-import type { Armazem, Produto } from "./tipos";
+import type { Armazem } from "./tipos";
+import type { ProdutoEstado } from "./estado";
 
 type Props = {
-  produtos: Produto[];
+  produtos: ProdutoEstado[];
   armazens: Armazem[];
   podeEntrada: boolean;
   erroLista?: boolean;
@@ -29,7 +30,8 @@ export function ListaMercadorias({ produtos, armazens, podeEntrada, erroLista = 
       .filter((p) => p.nome.toLowerCase().includes(termo))
       .map((p) => {
         const qtd = armazemId ? (p.stock[armazemId] ?? 0) : Object.values(p.stock).reduce((a, b) => a + b, 0);
-        return { p, qtd, dias: diasParaValidade(p.validade) };
+        const dias = p.diasValidade !== undefined ? p.diasValidade : diasParaValidade(p.validade);
+        return { p, qtd, dias };
       });
   }, [produtos, busca, armazemId]);
 
@@ -99,21 +101,25 @@ export function ListaMercadorias({ produtos, armazens, podeEntrada, erroLista = 
         <ul>
           {linhas.map(({ p, qtd, dias }) => {
             const semStock = qtd <= 0;
-            const alertaValidade = dias !== null && dias <= 30;
+            // Alerta so em validade vencida ou a 7 dias ou menos; a validade proxima (limiar da loja) e neutra.
+            const alertaValidade = dias !== null && dias <= 7;
+            const mostrarValidade = dias !== null && (alertaValidade || (p.validadeProxima ?? dias <= 30));
             return (
               <li key={p.id} className="flex items-center justify-between gap-3 border-b border-cinza py-3">
                 <div className="min-w-0">
                   <p className="truncate text-base font-medium text-carvao">{p.nome}</p>
                   <div className="mt-1 flex flex-wrap gap-2">
-                    {semStock ? <Badge alerta>Sem stock</Badge> : null}
-                    {alertaValidade ? (
-                      <Badge alerta>{dias < 0 ? "Vencido" : `Validade em ${dias} dias`}</Badge>
+                    {semStock ? <Badge alerta>{p.falta === true ? "Falta" : "Sem stock"}</Badge> : null}
+                    {mostrarValidade && dias !== null ? (
+                      <Badge alerta={alertaValidade}>{dias < 0 ? "Vencido" : `Validade em ${dias} dias`}</Badge>
                     ) : null}
+                    {p.parado === true ? <Badge>{p.diasParado != null ? `Parado há ${p.diasParado} dias` : "Parado"}</Badge> : null}
                   </div>
                 </div>
                 <div className="shrink-0 text-right">
                   <p className="text-base text-carvao">{formatarQuantidade(qtd, p.unidade)}</p>
                   <p className="text-sm text-carvao">{formatarKz(p.preco_venda)}</p>
+                  {p.margemPct != null ? <p className="text-sm text-carvao">{`Margem ${String(p.margemPct).replace(".", ",")}%`}</p> : null}
                 </div>
               </li>
             );
