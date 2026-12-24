@@ -62,10 +62,10 @@ export function navegacaoDoPapel(papel: Papel): Navegacao {
     };
   }
   return {
-    barra: [MERCADORIAS, ALERTAS, MAIS],
+    barra: [INICIO, MERCADORIAS, ALERTAS, MAIS],
     mais: [{ titulo: "Operação", itens: [ENTRADA] }],
     canto: PERFIL_DISPONIVEL ? PERFIL : null,
-    entrada: "/mercadorias",
+    entrada: "/",
   };
 }
 

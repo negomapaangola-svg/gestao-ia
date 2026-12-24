@@ -155,11 +155,12 @@ test('Caixa: barra curta, Mais com Caixa, Clientes e Entrada e sem engrenagem', 
   evidencia(info, 'navegacao do caixa', 'barra Inicio, Vendas, Mais; quadrados Caixa, Clientes e Entrada; sem engrenagem; Terminar sessao vermelho com confirmacao', JSON.stringify({ engrenagem }));
 });
 
-test('Armazem: entra em Mercadorias, tem Alertas e Mais com Entrada e Terminar sessao', async ({ page }, info) => {
+test('Armazem: entra em Inicio, tem Mercadorias e Alertas e Mais com Entrada e Terminar sessao', async ({ page }, info) => {
   await entrarNaUI(page, mailArm);
   await page.goto('/');
-  expect(new URL(page.url()).pathname).toBe('/mercadorias');
-  await verMenu(page, ['Mercadorias', 'Alertas'], ['Início', 'Vendas', 'Caixa', 'Clientes', 'Relatórios', 'Funcionários', 'Definições']);
+  expect(new URL(page.url()).pathname).toBe('/');
+  await verMenu(page, ['Início', 'Mercadorias', 'Alertas'], ['Vendas', 'Caixa', 'Clientes', 'Relatórios', 'Funcionários', 'Definições']);
+  await expect(page.getByText('Nova venda')).toHaveCount(0);
   const engrenagem = await page.getByRole('banner').getByRole('link', { name: 'Definições' }).count();
   expect(engrenagem).toBe(0);
 
@@ -173,7 +174,7 @@ test('Armazem: entra em Mercadorias, tem Alertas e Mais com Entrada e Terminar s
   await expect(page.getByRole('main').getByText('Produto Alerta')).toBeVisible();
   const texto = await page.getByRole('main').innerText();
   expect(/Kz|Lucro|Venda|Cliente/i.test(texto)).toBe(false);
-  evidencia(info, 'navegacao do armazem', 'entra em Mercadorias; barra Mercadorias, Alertas, Mais; Mais com Entrada; Alertas sem Kz, lucro, venda nem cliente', JSON.stringify({ engrenagem, semDinheiro: !/Kz|Lucro|Venda|Cliente/i.test(texto) }));
+  evidencia(info, 'navegacao do armazem', 'entra em Inicio; barra Inicio, Mercadorias, Alertas, Mais; sem Nova venda; Mais com Entrada; Alertas sem Kz, lucro, venda nem cliente', JSON.stringify({ engrenagem, semDinheiro: !/Kz|Lucro|Venda|Cliente/i.test(texto) }));
 });
 
 test('Caixa abre enderecos escritos a mao: todos bloqueados', async ({ page }, info) => {
@@ -186,6 +187,6 @@ test('Caixa abre enderecos escritos a mao: todos bloqueados', async ({ page }, i
 test('Armazem abre enderecos escritos a mao: todos bloqueados', async ({ page }, info) => {
   await entrarNaUI(page, mailArm);
   const rotas = ['/vendas', '/caixa', '/clientes', '/relatorios', '/definicoes', '/definicoes/utilizadores'];
-  for (const r of rotas) await bloqueada(page, r, '/mercadorias');
-  evidencia(info, 'acesso por endereco do armazem', 'Vendas, Caixa, Clientes, Relatorios e Definicoes bloqueados', JSON.stringify(rotas));
+  for (const r of rotas) await bloqueada(page, r, '/');
+  evidencia(info, 'acesso por endereco do armazem', 'Vendas, Caixa, Clientes, Relatorios e Definicoes bloqueados; voltam ao Inicio', JSON.stringify(rotas));
 });
