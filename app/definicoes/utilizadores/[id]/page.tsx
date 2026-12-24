@@ -41,7 +41,7 @@ export default async function Funcionario({ params, searchParams }: Props) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("funcionarios")
-    .select("id, nome, telefone, funcao, papel, data_inicio, estado, estado_motivo, estado_alterado_em, funcionarios_salario(salario_base, periodo, periodo_usado, dias_semana)")
+    .select("id, nome, telefone, funcao, papel, data_inicio, estado, estado_motivo, estado_alterado_em, funcionarios_salario!funcionarios_salario_funcionario_id_fkey(salario_base, periodo, periodo_usado, dias_semana)")
     .eq("id", id)
     .eq("loja_id", ctx.lojaId)
     .maybeSingle();
