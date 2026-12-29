@@ -1,4 +1,5 @@
 "use server";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { exigirContexto } from "@/lib/sessao";
@@ -19,4 +20,17 @@ export async function marcarEntrada() {
   if (error) redirect("/entrada?erro=" + encodeURIComponent(mensagem(error.code, error.message)));
   revalidatePath("/entrada");
   redirect("/entrada?ok=1");
+}
+
+// «Agora não»: adia o ecra de entrada por 2 horas neste dispositivo; nao regista nada.
+export async function adiarEntrada() {
+  await exigirContexto();
+  (await cookies()).set("entrada_adiada", "1", {
+    maxAge: 7200,
+    path: "/",
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+  });
+  redirect("/");
 }

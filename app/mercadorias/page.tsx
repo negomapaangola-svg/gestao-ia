@@ -20,6 +20,7 @@ export default async function PaginaMercadorias() {
         <nav className="mt-4 flex flex-col text-carvao" aria-label="Gestão de mercadorias">
           <a className="py-3 text-center underline" href="/mercadorias/gerir">Editar e transferir</a>
           <a className="py-3 text-center underline" href="/mercadorias/compras">Lista de compras</a>
+          <a className="py-3 text-center underline" href="/mercadorias/definicoes">Definições</a>
         </nav>
       )}
     </main>

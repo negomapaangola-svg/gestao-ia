@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { BotaoSubmit } from "@/components/ui/botao-submit";
+import { BotaoVoltar } from "@/components/ui/botao-voltar";
 import { guardarTolerancia, guardarTurno } from "./actions";
 
 type Props = { searchParams: Promise<{ ok?: string; erro?: string }> };
@@ -22,6 +23,7 @@ export default async function DefinicoesTurnos({ searchParams }: Props) {
   const lista = turnos ?? [];
   return (
     <main className="mx-auto flex max-w-md flex-col gap-4 p-4">
+      <BotaoVoltar href="/definicoes/utilizadores" />
       <h1 className="text-xl font-semibold">Turnos</h1>
       {sp.erro ? <p className="text-sm text-vermelho">{sp.erro}</p> : null}
       {sp.ok ? <p className="text-sm text-carvao">Alterações guardadas.</p> : null}
