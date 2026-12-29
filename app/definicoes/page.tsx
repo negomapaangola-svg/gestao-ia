@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, Clock, LogIn, Store } from "lucide-react";
+import { ChevronRight, Store } from "lucide-react";
 import { exigirContexto } from "@/lib/sessao";
 import { PAPEIS_ROTA } from "@/lib/modulos";
 import { sair } from "@/app/(auth)/actions";
@@ -19,14 +19,6 @@ export default async function Definicoes() {
         </div>
         <Badge>{ctx.papel}</Badge>
       </Card>
-      <Link href="/entrada">
-        <Card className="flex items-center justify-between">
-          <span className="flex items-center gap-3">
-            <LogIn size={22} strokeWidth={1.8} /> Entrada
-          </span>
-          <ChevronRight size={20} />
-        </Card>
-      </Link>
       <Link href="/definicoes/loja">
         <Card className="flex items-center justify-between">
           <span className="flex items-center gap-3">
@@ -35,16 +27,6 @@ export default async function Definicoes() {
           <ChevronRight size={20} />
         </Card>
       </Link>
-      {ctx.papel === "dono" ? (
-        <Link href="/definicoes/turnos">
-          <Card className="flex items-center justify-between">
-            <span className="flex items-center gap-3">
-              <Clock size={22} strokeWidth={1.8} /> Turnos
-            </span>
-            <ChevronRight size={20} />
-          </Card>
-        </Link>
-      ) : null}
       <BotaoTerminarSessao acao={sair} />
     </main>
   );
