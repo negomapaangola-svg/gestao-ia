@@ -33,11 +33,25 @@ export async function criarUtilizador(mail) {
   return data.user.id;
 }
 
-export async function entrarNaUI(page, mail) {
+// Entra e deixa o modal do criador (Sessao Q) como esta.
+export async function entrarSemFecharModal(page, mail) {
   await page.context().clearCookies();
   await page.goto('/login');
   await page.locator('input[name=email]').fill(mail);
   await page.locator('input[name=password]').fill(SENHA);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await page.waitForURL((u) => u.pathname !== '/login');
+}
+
+// Entra e fecha o modal do criador, para os restantes testes nao serem bloqueados pelo overlay.
+export async function entrarNaUI(page, mail) {
+  await entrarSemFecharModal(page, mail);
+  const modal = page.getByRole('dialog', { name: 'Criador do Gestão IA' });
+  try {
+    await modal.waitFor({ state: 'visible', timeout: 3000 });
+    await modal.getByRole('button', { name: 'Fechar' }).click();
+    await modal.waitFor({ state: 'hidden' });
+  } catch {
+    // sem modal (por exemplo conta suspensa): segue
+  }
 }
