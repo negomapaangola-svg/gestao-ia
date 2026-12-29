@@ -1,4 +1,4 @@
--- Teste SQL da migracao 1104 (editar_funcionario sincroniza membros.papel).
+-- Teste SQL da migracao 1108 (editar_funcionario sincroniza membros.papel).
 -- Corre numa transacao e termina em ROLLBACK. Usar so em base de testes ou branch Supabase.
 begin;
 
@@ -10,7 +10,7 @@ declare
 begin
   insert into auth.users (id, email, encrypted_password) values
     (ud, ud||'@teste.local', 'h-ud'), (uc, uc||'@teste.local', 'h-uc');
-  insert into public.lojas (id, nome, dono_id) values (l1, 'Teste 1104', ud);
+  insert into public.lojas (id, nome, dono_id) values (l1, 'Teste 1108', ud);
   insert into public.membros (loja_id, user_id, papel) values (l1, uc, 'caixa');
   select id into f_conta from public.funcionarios where loja_id = l1 and user_id = uc;
   select id into f_dono from public.funcionarios where loja_id = l1 and user_id = ud;
@@ -31,7 +31,7 @@ begin
   -- T2 funcionario sem conta: muda a ficha e nao cria membro
   perform set_config('request.jwt.claims', json_build_object('sub', ud, 'role', 'authenticated')::text, true);
   set local role authenticated;
-  f_sem := public.registar_funcionario(l1, null::uuid, 'Sem conta 1104', null::text, null::text, 'caixa', null::date, 0, null::text, false);
+  f_sem := public.registar_funcionario(l1, null::uuid, 'Sem conta 1108', null::text, null::text, 'caixa', null::date, 0, null::text, false);
   select count(*) into n from public.membros where loja_id = l1;
   perform public.editar_funcionario(l1, f_sem, null::text, null::text, null::text, 'armazem', null::date, null::numeric, null::text);
   reset role;
@@ -73,7 +73,7 @@ begin
   end;
   reset role;
 
-  raise notice 'TESTE 1104 OK';
+  raise notice 'TESTE 1108 OK';
 end $$;
 
 rollback;

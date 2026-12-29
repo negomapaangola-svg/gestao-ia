@@ -9,7 +9,6 @@ import { Esqueleto } from "@/components/ui/esqueleto";
 import { VerMais } from "@/components/ui/ver-mais";
 import { exigirContexto } from "@/lib/sessao";
 import { createClient } from "@/lib/supabase/server";
-import { navegacaoDoPapel } from "@/lib/modulos";
 import { formatarKz } from "@/lib/format";
 import { AlertasLista } from "@/features/relatorios/alertas-lista";
 import { AtualizarAuto } from "@/features/relatorios/atualizar-auto";
@@ -134,9 +133,6 @@ async function ConteudoInicio({ lojaId, ehDono }: { lojaId: string; ehDono: bool
 export default async function Inicio() {
   const ctx = await exigirContexto();
 
-  // O Armazem nao tem Inicio: entra em Mercadorias (ver navegacaoDoPapel) e marca a entrada pelo Mais.
-  if (ctx.papel === "armazem") redirect(navegacaoDoPapel(ctx.papel).entrada);
-
   if (ctx.papel === "caixa" && (await entradaPendente(ctx.lojaId))) redirect("/entrada");
 
   return (
@@ -144,7 +140,7 @@ export default async function Inicio() {
       <Suspense fallback={<EsqueletoInicio />}>
         <ConteudoInicio lojaId={ctx.lojaId} ehDono={ctx.papel === "dono"} />
       </Suspense>
-      <BotaoNovaVenda />
+      {ctx.papel !== "armazem" && <BotaoNovaVenda />}
       <AtualizarAuto />
     </main>
   );
