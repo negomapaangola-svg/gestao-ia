@@ -110,10 +110,24 @@ test('Dashboard do Caixa nao mostra lucro nem Visao do Mes', async ({ page }, in
   expect(top).toBe(0);
 });
 
-test('Armazem so atua em Mercadorias: transfere e edita pela interface', async ({ page }, info) => {
+test('Armazem ve o Inicio do Caixa sem lucro nem Nova venda e atua em Mercadorias: transfere e edita pela interface', async ({ page }, info) => {
   await entrarNaUI(page, mailArm);
   await page.goto('/');
-  expect(new URL(page.url()).pathname).toBe('/mercadorias');
+  expect(new URL(page.url()).pathname).toBe('/');
+  const vendasArm = await cartao(page, 'Vendas de Hoje');
+  const caixaArm = await cartao(page, 'Caixa');
+  const lucroArm = await page.getByText('Lucro de Hoje').count();
+  const visaoArm = await page.getByText('Visão do Mês').count();
+  const topArm = await page.getByText('Top Produtos por Lucro').count();
+  const novaVenda = await page.getByText('Nova venda').count();
+  evidencia(info, 'inicio do armazem', 'vendas 400 e caixa 300; sem Lucro de Hoje, Visao do Mes, Top Produtos nem Nova venda', JSON.stringify({ vendasArm, caixaArm, lucroArm, visaoArm, topArm, novaVenda }));
+  expect(vendasArm).toBe(400);
+  expect(caixaArm).toBe(300);
+  expect(lucroArm).toBe(0);
+  expect(visaoArm).toBe(0);
+  expect(topArm).toBe(0);
+  expect(novaVenda).toBe(0);
+
   await page.goto('/alertas');
   await expect(page.getByRole('heading', { name: 'Alertas', exact: true })).toBeVisible();
   const semVendas = await page.getByText('Vendas de Hoje').count();

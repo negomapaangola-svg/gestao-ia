@@ -1,4 +1,4 @@
--- 1106: editar_funcionario passa a atualizar tambem membros.papel (fonte de papel_na_loja).
+-- 1118: editar_funcionario passa a atualizar tambem membros.papel (fonte de papel_na_loja).
 -- Mesma assinatura e mesmas verificacoes; so acrescenta a sincronizacao quando ha conta.
 create or replace function public.editar_funcionario(p_loja uuid, p_id uuid, p_nome text, p_telefone text, p_funcao text, p_papel text, p_inicio date, p_salario numeric, p_turno text)
 returns void language plpgsql security definer set search_path = '' as $$
