@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+// @ts-ignore extensao .ts so para o runner do Node
 import { CRIADOR, linkWhatsApp, rotaPermiteModal } from "./config.ts";
 
 test("textos exatos do modal", () => {
