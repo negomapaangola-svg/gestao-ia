@@ -1,24 +1,17 @@
-# Sessao H - numeracao das migracoes
+# Sessão H — Numeração das migrações
 
-Data: 2026-12-23
+Revisão: 2026-12-29.
 
-## Intervalo 1100-1103 ja ocupado
+## Numeração
 
-A main ja tem estas migracoes no intervalo que o contrato reservou a Sessao H:
+O intervalo 1104–1199 é uma proposta para a Sessão H, não uma lista de versões livres nem uma alteração ao `docs/CONTRATO.md`.
 
-- 1100_troca_palavra_passe_segura.sql
-- 1101_search_path_definer.sql
-- 1102_registar_funcionario_conta_nova.sql
-- 1103_privacidade_integridade.sql
+Na `main`, os prefixos 1100–1105, 1107, 1108 e 1118 já estão ocupados. Não há prefixos repetidos na listagem consultada. Os ficheiros 1108 e 1118 têm o mesmo sufixo (`editar_funcionario_papel_membros`); isso não é uma colisão de versão nem confirma que o SQL seja idêntico. Comparar ambos antes de propor qualquer alteração.
 
-## Decisao
+Antes de reservar um número, verificar novamente a `main`, os PRs abertos e o histórico de produção. A ausência de um prefixo na `main` não garante que esteja disponível.
 
-A Sessao H usa 1104-1199. O docs/CONTRATO.md ainda diz 1100-1199; ate o contrato ser atualizado, esta nota prevalece quanto a numeracao.
+## Dependência e produção
 
-## Dependencia
+Os alertas de produto parado e validade leem `dias_parado` e `dias_validade` de `definicoes_loja` (migração `0700_definicoes_loja.sql`, Sessão G). O ficheiro consta da `main`; a aplicação em produção não foi confirmada nesta revisão. Validar com a 0700 aplicada numa base de teste, sem criar dados em produção.
 
-Os alertas de parado e validade leem dias_parado e dias_validade de definicoes_loja (0700, Sessao G). A 0700 nao esta aplicada em producao. A H corre so com dados de teste, com a 0700 aplicada na base de teste.
-
-## Producao
-
-Migracoes em producao e merge so com aprovacao explicita e separada do Dono.
+Merge e aplicação de migrações em produção exigem aprovações explícitas e separadas do Dono.
