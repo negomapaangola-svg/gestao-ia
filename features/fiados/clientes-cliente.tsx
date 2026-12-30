@@ -9,9 +9,15 @@ import { createClient } from "@/lib/supabase/client";
 import { formatarCent } from "@/features/vendas/calculo";
 
 export type ClienteLinha = { id: string; nome: string; telefone: string | null; faltaCent: number };
-export type FiadoLinha = { id: string; nome: string; telefone: string | null; deveCent: number; pagoCent: number; faltaCent: number; dias: number };
+export type FiadoLinha = { id: string; nome: string; telefone: string | null; deveCent: number; pagoCent: number; faltaCent: number; dias: number; ultimo?: string | null };
 
 const classeCampo = "h-12 w-full rounded-xl border border-cinza bg-bege px-4 text-base text-carvao outline-none focus:border-verde";
+
+function rotuloUltimo(v: string | null | undefined): string {
+  if (v === undefined) return "—";
+  if (v === null) return "Sem pagamentos";
+  return new Date(v).toLocaleDateString("pt-AO", { day: "numeric", month: "short", timeZone: "Africa/Luanda" });
+}
 
 type Props = {
   lojaId: string;
@@ -43,6 +49,8 @@ export default function ClientesCliente({ lojaId, clientes, fiado, totalCent, cl
         : null;
   const lista = aba === "fiado" ? fiado : clientes;
   const visiveis = listaErro ? [] : verMais ? lista : lista.slice(0, 7);
+  // A lista de fiado vem ordenada por maior atraso: o primeiro é o cliente mais urgente.
+  const registarPagamento = aba === "fiado" && !fiadoErro && fiado.length > 0;
 
   async function guardar() {
     if (!nome.trim()) {
@@ -78,6 +86,9 @@ export default function ClientesCliente({ lojaId, clientes, fiado, totalCent, cl
         </div>
       ) : (
         <>
+          {registarPagamento ? (
+            <Button variante="secundario" type="button" onClick={() => setAAdicionar(true)}><Plus size={20} />Adicionar cliente</Button>
+          ) : null}
           <div className="flex gap-2">
             <button type="button" onClick={() => { setAba("fiado"); setVerMais(false); }} className={abaClasse(aba === "fiado")}>Fiado</button>
             <button type="button" onClick={() => { setAba("todos"); setVerMais(false); }} className={abaClasse(aba === "todos")}>Todos</button>
@@ -109,6 +120,7 @@ export default function ClientesCliente({ lojaId, clientes, fiado, totalCent, cl
                       <span>Pago {formatarCent(c.pagoCent)}</span>
                       <span className="font-semibold">Falta {formatarCent(c.faltaCent)}</span>
                     </span>
+                    <span className="text-sm">Último pagamento: {rotuloUltimo(c.ultimo)}</span>
                   </Link>
                 ))
               : (visiveis as ClienteLinha[]).map((c) => (
@@ -121,7 +133,11 @@ export default function ClientesCliente({ lojaId, clientes, fiado, totalCent, cl
               <button type="button" onClick={() => setVerMais(true)} className="h-12 rounded-xl border border-cinza">Ver mais</button>
             ) : null}
           </div>
-          <Button fixo onClick={() => setAAdicionar(true)}><Plus size={22} />Adicionar cliente</Button>
+          {registarPagamento ? (
+            <Button fixo onClick={() => router.push(`/clientes/${fiado[0].id}`)}>Registar pagamento</Button>
+          ) : (
+            <Button fixo onClick={() => setAAdicionar(true)}><Plus size={22} />Adicionar cliente</Button>
+          )}
         </>
       )}
     </main>

@@ -38,3 +38,10 @@
 - Sem evidência registada de: `typecheck` e `test` locais, execução do teste SQL 0800, concorrência (vendas em espera, transferências), isolamento entre duas lojas (a base tem 1 loja) e regeneração dos tipos TypeScript do Supabase.
 - Histórico de transferências e stock mínimo por produto: não implementados.
 - Migrações 0800–0804 foram aplicadas em produção antes do merge, sem dump prévio. Novas migrações em produção requerem aprovação separada. CI permanente, E2E, identidade visual, domínio e piloto ficam para a Sessão I.
+
+## Ecrãs e migrações 1108–1111 — 2026-12-30 (WAT)
+- Branch `feat/sessao-h-ecras`, PR #99 em rascunho para a `main`. A branch foi atualizada com a `main` pelo PR #92 (merge `72e4b1d`). As migrações antigas 1104–1107 foram apagadas e renumeradas para 1108–1111, porque a `main` já usa 1104–1107.
+- Produção Supabase `ilvwgmttdcrbhgepfpfi`, aplicadas com aprovação do Dono, uma a uma: 1111 `stock_minimo` (29/12, 21:54 WAT), 1108 `estado_mercadorias` e 1110 `ultimo_pagamento_fiado` (30/12, cerca das 20:08 WAT) e 1109 `custos_para_dono` (30/12, cerca das 20:55 WAT). São só funções de leitura, mais uma coluna (`definicoes_loja.stock_minimo`, padrão 5) na 1111. Sem backup prévio, porque não alteram dados. O Supabase confirmou sucesso; o catálogo não foi relido depois.
+- Exceção ao contrato da H, autorizada pelo Dono: limiar de reposição configurável (`stock_minimo`), em `/definicoes/loja`, só para o Dono, gravado por `guardar_stock_minimo`.
+- Acesso: o Armazém não acede a `/definicoes`. As definições dele (nome dos armazéns, dias de parado e de validade) ficam em `/mercadorias/definicoes` (PR #70). A margem, `Parado` e os custos só saem para o Dono, calculados no servidor.
+- Testes manuais do Dono no preview do commit `b87e6c4`: stock mínimo, acessos por papel e ficha do funcionário, sem detalhe por item. `typecheck`, testes e lint não foram executados por mim. Os checks do PR #99 estão por ver. Os ecrãs que usam as migrações 1108, 1109 e 1110 estão por testar.

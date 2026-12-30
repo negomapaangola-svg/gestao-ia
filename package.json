@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test features/fiados/calculo.test.ts lib/seguranca/senha.test.ts lib/valores.test.ts lib/modulos.test.ts",
+    "test": "node --experimental-strip-types --test features/fiados/calculo.test.ts lib/seguranca/senha.test.ts lib/valores.test.ts lib/modulos.test.ts lib/h-permissoes.test.ts",
     "verificar:seguranca": "node scripts/verificar-seguranca.mjs"
   },
   "dependencies": {

@@ -11,6 +11,7 @@ import { AtualizarAuto } from "@/features/relatorios/atualizar-auto";
 import { maisUrgentes } from "@/features/relatorios/apresentacao";
 import { ErroConsulta } from "@/features/relatorios/erro-consulta";
 import { PeriodoVisao } from "@/features/relatorios/periodo";
+import { Reposicao } from "@/features/relatorios/reposicao";
 import { TopProdutos } from "@/features/relatorios/top-produtos";
 import { lerAlertas, lerDia, lerExtra, lerMes, lerSemanas, lerSemCusto, lerSerie, lerTopProdutos } from "@/features/relatorios/dados";
 import type { Ponto } from "@/features/relatorios/dados";
@@ -95,6 +96,8 @@ async function ConteudoRelatorios({ lojaId }: { lojaId: string }) {
         <h2 className="mb-2 text-sm font-semibold text-carvao">Top Produtos por Lucro</h2>
         {top ? <TopProdutos top={top} /> : <ErroConsulta />}
       </Card>
+
+      <Reposicao lojaId={lojaId} />
 
       <VerMais>
         <Card>
