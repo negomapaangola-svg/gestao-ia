@@ -7,6 +7,8 @@ const RAIZ = path.resolve(process.cwd(), '..');
 const PASTAS = ['app', 'components', 'features', 'lib'];
 const EXTENSOES = ['.ts', '.tsx', '.css'];
 const CORES_PERMITIDAS = ['F8FAFC', '0B3F43', '0F766E', 'B4534B', 'E2E8E6'];
+// Excecao da Sessao Q (decisao do Dono, 2026-12-24): o modal do criador tem cores proprias, so neste ficheiro.
+const CORES_EXTRA_POR_FICHEIRO = { 'features/criador/config.ts': ['F5F0E8', '1E1E1E', '0E9A6B', 'E8E2D6'] };
 const FAMILIAS = ['red', 'green', 'blue', 'gray', 'grey', 'slate', 'zinc', 'neutral', 'stone', 'yellow', 'orange', 'amber', 'lime', 'emerald', 'teal', 'cyan', 'sky', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose'];
 const PREFIXOS = ['text-', 'bg-', 'border-', 'ring-', 'fill-', 'stroke-', 'from-', 'to-', 'via-', 'divide-', 'outline-', 'shadow-', 'decoration-', 'accent-', 'caret-', 'placeholder-'];
 const CARACTERES_CLASSE = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_:/[]#-';
@@ -72,11 +74,13 @@ test('so as cores do contrato (hex, sem amarelo) em app, components, features e 
   const fora = [];
   for (const f of todos()) {
     const texto = fs.readFileSync(f, 'utf8');
+    const rel = path.relative(RAIZ, f).split(path.sep).join('/');
+    const permitidas = [...CORES_PERMITIDAS, ...(CORES_EXTRA_POR_FICHEIRO[rel] ?? [])];
     for (const h of hexEncontrados(texto)) {
-      if (!CORES_PERMITIDAS.includes(h)) fora.push(`${path.relative(RAIZ, f)}: #${h}`);
+      if (!permitidas.includes(h)) fora.push(`${rel}: #${h}`);
     }
   }
-  evidencia(info, 'contrato visual: hex', 'nenhuma cor hex fora de F8FAFC, 0B3F43, 0F766E, B4534B e E2E8E6 (sem amarelo)', fora.length ? fora.join('; ') : 'nenhuma');
+  evidencia(info, 'contrato visual: hex', 'nenhuma cor hex fora de F8FAFC, 0B3F43, 0F766E, B4534B e E2E8E6 (sem amarelo); excecao so do modal do criador em features/criador/config.ts', fora.length ? fora.join('; ') : 'nenhuma');
   expect(fora).toEqual([]);
 });
 

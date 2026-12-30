@@ -50,6 +50,15 @@ async function entrarNaUI(page, mail) {
   await page.locator('input[name=password]').fill(SENHA);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await page.waitForURL((u) => u.pathname !== '/login');
+  // Sessao Q: fecha o modal do criador para nao bloquear os cliques seguintes.
+  const modal = page.getByRole('dialog', { name: 'Criador do Gestão IA' });
+  try {
+    await modal.waitFor({ state: 'visible', timeout: 3000 });
+    await modal.getByRole('button', { name: 'Fechar' }).click();
+    await modal.waitFor({ state: 'hidden' });
+  } catch {
+    // sem modal (por exemplo, utilizador ainda sem loja): segue
+  }
 }
 
 test('registo publico fechado', async ({ page }, info) => {
