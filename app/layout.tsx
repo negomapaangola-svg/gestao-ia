@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Sora } from "next/font/google";
 import "./globals.css";
 import { RegistarSW } from "@/components/registar-sw";
+import { ModalCriador } from "@/components/modal-criador";
 import { BarraNavegacao } from "@/components/ui/barra-navegacao";
 import { BotaoTerminarSessao } from "@/components/ui/botao-terminar-sessao";
 import { CabecalhoMarca } from "@/components/ui/cabecalho-marca";
@@ -61,6 +62,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             rodape={ctx.papel === "dono" ? null : <BotaoTerminarSessao acao={sair} />}
           />
         ) : null}
+        {ctx ? <ModalCriador /> : null}
         <RegistarSW />
       </body>
     </html>

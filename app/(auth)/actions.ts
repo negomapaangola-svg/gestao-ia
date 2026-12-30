@@ -1,8 +1,10 @@
 "use server";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { chamarRpc } from "@/lib/funcionarios-rpc";
+import { CRIADOR } from "@/features/criador/config";
 
 export type Estado = { erro?: string; ok?: boolean } | undefined;
 
@@ -16,6 +18,8 @@ export async function entrar(_prev: Estado, fd: FormData): Promise<Estado> {
   revalidatePath("/", "layout");
   const { data: bloqueio } = await chamarRpc(supabase, "dados_acesso_bloqueado");
   if (Array.isArray(bloqueio) && bloqueio.length > 0) redirect("/acesso-suspenso");
+  // Sessao Q: marca o modal do criador como pendente (cookie de ponte, lido e apagado pelo browser).
+  (await cookies()).set(CRIADOR.cookiePendente, "1", { path: "/", sameSite: "lax", httpOnly: false });
   redirect("/");
 }
 
