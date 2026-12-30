@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui";
+import { BotaoAcao } from "@/components/ui/botao-acao";
 import { formatarCent, totalLinhaCent } from "../calculo";
 import { CabecalhoFluxo, RodapeFixo } from "./comum";
 import type { Linha } from "./tipos";
@@ -45,7 +46,7 @@ export function TelaConfirmacao({ linhas, total, formas, troco, clienteNome, err
         {erro ? <p role="alert" className="text-sm text-vermelho">{erro}</p> : null}
       </main>
       <RodapeFixo>
-        <Button disabled={aEnviar} onClick={onConfirmar}>{aEnviar ? "A confirmar" : "Confirmar venda"}</Button>
+        <BotaoAcao pendente={aEnviar} rotuloPendente="A confirmar" onClick={onConfirmar}>Confirmar venda</BotaoAcao>
         <Button variante="secundario" disabled={aEnviar} onClick={onEditar}>Editar</Button>
         <button type="button" disabled={aEnviar} onClick={onEspera} className="h-12 text-center text-sm underline disabled:opacity-50">Pôr em espera</button>
       </RodapeFixo>
